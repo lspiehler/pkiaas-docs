@@ -38,8 +38,8 @@ Get-CertificateEnrollmentPolicyServer -Scope All -context User
 
 Change the address in the same place it was added. For the computer's policies, the registry tells which place that was:
 
-* Under `HKLM\SOFTWARE\Policies\Microsoft\Cryptography\PolicyServers`: it was added in **Local Security Policy** or **Group Policy**. Follow [A](#a-local-security-policy-or-group-policy).
-* Under `HKLM\SOFTWARE\Microsoft\Cryptography\PolicyServers`: it was added with **PowerShell** or the **Certificates snap-in**. Follow [B](#b-powershell-or-the-certificates-snap-in).
+* Under `HKLM\SOFTWARE\Policies\Microsoft\Cryptography\PolicyServers`: it was added in **Local Security Policy** or **Group Policy**. Follow [A](move-from-classic-addresses.md#a-local-security-policy-or-group-policy).
+* Under `HKLM\SOFTWARE\Microsoft\Cryptography\PolicyServers`: it was added with **PowerShell** or the **Certificates snap-in**. Follow [B](move-from-classic-addresses.md#b-powershell-or-the-certificates-snap-in).
 
 ### A. Local Security Policy or Group Policy
 1. Run `secpol.msc`, or edit the Group Policy object in Group Policy Management, and go to **Security Settings -> Public Key Policies** (in a Group Policy object: **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies**). Open **Certificate Services Client - Certificate Enrollment Policy**.
