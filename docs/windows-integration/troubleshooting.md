@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Find out why a Windows client can't enroll or renew a PKIaaS.io certificate: error codes, the CA log, the enrollment debug log and the policy cache.
+description: "Find out why a Windows client can't enroll or renew a PKIaaS.io certificate: error codes, the CA log, the enrollment debug log and the policy cache."
 ---
 ## Start with the CA log
 Most refusals are explained in the CA's log, even when Windows shows only a generic error. Log in to PKIaaS.io, choose the CA in the top bar and open **Logs**. Lines from Windows enrollment name the policy, the credential and the template, never a username or password. For example:
