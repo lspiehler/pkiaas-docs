@@ -1,19 +1,67 @@
 ---
-title: Add Enrollment Policy
-description: Add the PKIaaS.io certificate enrollment policy to a Windows client, using username and password or X.509 certificate authentication.
+title: Add the Policy on Windows
+description: Trust your PKIaaS.io CA on a Windows client and add the PKIaaS.io certificate enrollment policy, with the Certificates snap-in or PowerShell, for users or computers.
 ---
-Before adding an enrollment policy and configuring Windows to request certificates from PKIaaS.io, CEP and CES must be enabled on your CA and templates. See [Enabling Windows Integration](overview.md#enable-windows-integration) if this step hasn't been completed yet.
+Before adding the policy to Windows, set up an enrollment policy with at least one template and a credential. See [Set Up an Enrollment Policy](set-up-enrollment-policy.md) if this step hasn't been completed yet.
 
-## Client Configuration
-To configure Windows clients for certificate issuance and renewal with PKIaaS.io, follow these steps:
+Commands on this page use these placeholders:
 
-1. **Install the Root CA Certificate**: Download the root CA certificate from PKIaaS.io and install it on the Windows client. This is necessary to trust the certificates issued by PKIaaS.io. The root CA certificate can be downloaded by navigating to **Certificate Authorities -> Manage CAs** in the navigation pane on the left side of the page. Click on the CA you want to download, and select **Get CA Certificate(s)**. A download option is available beneath the "Certificate" tab. Import the certificate into the "Trusted Root Certification Authorities" store on the Windows client.
-2. **Configure Certificate Enrollment Policy**: 
+* `<CEP_URL>` - the policy's CEP address, from its **Connection** tab, such as `https://cep.pkiaas.io/policies/<policy ID>/password` for username and password logins.
+* `<TEMPLATE>` - the template's **Windows name**, from **Windows (CEP/CES) -> Templates**.
 
-    * Use the command certmgr.msc (for user certificates) or certlm.msc (for machine certificates) to open the Certificate Manager. Right-click on "Personal" and select "All Tasks -> Advanced Operations -> Manage Enrollment Policies...". This will open the Certificate Enrollment wizard. Click "Next" to proceed.
+## 1. Trust the CA
+Windows enrolls only for a CA it trusts. Log in to PKIaaS.io and navigate to **Certificate Authorities -> Manage CAs**, click the CA and select **Get CA Certificate(s)**, and download the certificate. Then, in a command prompt running as administrator, add it to the computer's Trusted Root Certification Authorities:
+
+```
+certutil -addstore Root <ca.crt>
+```
+
+Adding it to the computer's store makes it trusted for users of the computer too.
+
+## 2. Add the enrollment policy
+Windows keeps enrollment policies separately for the computer (machine certificates) and for each user (user certificates). Add the policy in the context of the certificates you want.
+
+### With PowerShell
+For machine certificates, in PowerShell running as administrator:
+
+```powershell
+Add-CertificateEnrollmentPolicyServer -Url <CEP_URL> -context Machine -Credential (Get-Credential) -AutoEnrollmentEnabled
+```
+
+For user certificates, as the user (no administrator rights needed):
+
+```powershell
+Add-CertificateEnrollmentPolicyServer -Url <CEP_URL> -context User -Credential (Get-Credential) -AutoEnrollmentEnabled
+```
+
+Enter the credential's username and password when asked. A wrong password shows `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005`.
+
+To check that it was added:
+
+```powershell
+Get-CertificateEnrollmentPolicyServer -Scope All -context Machine
+Get-CertificateEnrollmentPolicyServer -Scope All -context User
+```
+
+**Note:** `-Credential` keeps the username and password for the account that runs the command only. Machine autoenrollment runs as SYSTEM, so for computers that should enroll and renew on their own, add the policy as SYSTEM instead: see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#computers).
+
+### With the Certificates snap-in
+1. Run `certlm.msc` (machine certificates) or `certmgr.msc` (user certificates). Right-click **Personal** and select **All Tasks -> Advanced Operations -> Manage Enrollment Policies...**.
 
     ![Manage enrollment Policies](../images/manage-enrollment-policies.png)
 
-    * Click "Add" to add a new enrollment policy server. Enter the URL of the PKIaaS.io CEP service. The URL can be found by navigating to **Certificate Authorities -> Manage CAs** in the navigation pane on the left side of the page. Click on a CA, and select **Show CA Service URLs**. Use the "CEP (User/Pass)" or "CEP (Cert Auth)" URL, depending on the authentication method you want to use. Select "Username/password" or "X.509 Certificate" as the authentication type, based on the desired configuration and the URL supplied, and click "Validate Server". You will be prompted to enter the username and password for the CEP service. If you are using X.509 Certificate authentication, you will need to select the certificate to use for authentication. Click "Add" to save the enrollment policy server.
+2. Click **Add** and enter the CEP address. Select **Username/password** as the authentication type for the username and password address, or **X.509 Certificate** for the client certificate address, and click **Validate Server**. Enter the credential's username and password, or select the certificate, when asked. Click **Add** to save the enrollment policy server.
 
     ![Add Enrollment Policy Server](../images/add-enrollment-policy-server.png)
+
+### Domain-joined computers
+Computers in a domain can get the policy from Group Policy. In a Group Policy object, under **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies**, open **Certificate Services Client - Certificate Enrollment Policy**, set **Configuration Model** to **Enabled** and add the CEP address. With username and password logins, each computer also needs the credential added as SYSTEM (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#computers)).
+
+## Remove the policy
+```powershell
+Remove-CertificateEnrollmentPolicyServer -Url <CEP_URL> -context Machine
+```
+
+Use `-context User` for a user's policy.
+
+Next, see [Request Certificates](request-certificates.md).

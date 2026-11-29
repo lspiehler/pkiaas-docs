@@ -68,8 +68,13 @@ nav:
     - Security: scep/security.md
   - Windows Integration:
       - Overview: windows-integration/overview.md
-      - Add Enrollment Policy: windows-integration/add-enrollment-policy.md
+      - Set Up an Enrollment Policy: windows-integration/set-up-enrollment-policy.md
+      - Windows Template Settings: windows-integration/windows-template-settings.md
+      - Add the Policy on Windows: windows-integration/add-enrollment-policy.md
       - Request Certificates: windows-integration/request-certificates.md
+      - Autoenrollment and Renewal: windows-integration/autoenrollment-and-renewal.md
+      - Move from the Classic Addresses: windows-integration/move-from-classic-addresses.md
+      - Troubleshooting: windows-integration/troubleshooting.md
   - OCSP: ocsp.md
   - CRL: crl.md
   - Timestamping: timestamping.md

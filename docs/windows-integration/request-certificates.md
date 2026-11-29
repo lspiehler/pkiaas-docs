@@ -1,17 +1,47 @@
 ---
 title: Request Certificates
-description: Request certificates on a Windows client from PKIaaS.io using the Certificate Manager snap-in and a CES-enabled certificate template.
+description: Request certificates on a Windows client from PKIaaS.io with the Certificates snap-in or PowerShell, using a template offered by a Windows enrollment policy.
 ---
-Before requesting certificates using the PKIaaS.io native Windows integration, an enrollment policy must be added to the Windows client. See [Add Enrollment Policy](add-enrollment-policy.md) if this step hasn't been completed yet.
+Before requesting certificates, the enrollment policy must be added to the Windows client. See [Add the Policy on Windows](add-enrollment-policy.md) if this step hasn't been completed yet.
 
-1. Use the command certmgr.msc (for user certificates) or certlm.msc (for machine certificates) to open the Certificate Manager. Right-click on "Personal" and select "All Tasks -> Advanced Operations -> Manage Enrollment Policies...". This will open the Certificate Enrollment wizard.  
-![Request New Certificate](../images/request-new-certificate.png)
-2. Click "Next" to continue, and select the enrollment policy server that was added previously. You may be prompted to enter the username and password for the CEP service if you are using Username/Password authentication. If you are using X.509 Certificate authentication, select the certificate to use for authentication.  
-![Enrollment Policies](../images/enrollment-policies.png)
-3. A list of CES-enabled certificate templates will be displayed. If the template you want to use is not listed, ensure that the template is CES-enabled and that it is configured with the correct template type (Computer or User) for the certificate you want to request. Select the template you want to use and click "Next".  
-![CES Enabled Templates](../images/ces-enabled-templates.png)  
-**Note:** If a template was added or modified recently, it may take up to an hour for the changes to propagate to the Windows client due to caching. For immediate access to the new or modified template, the enrollment policy must be removed and re-added on the Windows client.
-4. Click the warning link beneath the template "More information is required to enroll for this certificate. Click here to configure settings." This will open the certificate properties dialog where you can configure the certificate request settings including subject attributes, subject alternative names (SANs), and cryptographic options. The options available will depend on the template configuration. Once you have configured the settings, click "OK" to close the dialog.  
-![Certificate Properties Dialog](../images/certificate-properties-dialog.png)
-5. Finally, click "Enroll" to request the certificate. The certificate will be requested from the PKIaaS.io CES service using the selected template and the configured settings. Unless it is cached from a previous request, you will be prompted to enter the username and password associated with the template for the CES service. If the request is successful, the certificate will be issued and added to the "Personal" store in the Certificate Manager.
-![Certificate Enrollment](../images/certificate-enrollment.png)
+Windows is offered the templates of the policy that are for the context it enrolls in (computer templates for machine certificates, user templates for user certificates) and that the credential it logged in with may request.
+
+## With PowerShell
+For a machine certificate, in PowerShell running as administrator:
+
+```powershell
+Get-Certificate -Template <TEMPLATE> -Url <CEP_URL> -Credential (Get-Credential) -SubjectName "CN=<name>" -DnsName <dns name> -CertStoreLocation Cert:\LocalMachine\My
+```
+
+For a user certificate, as the user:
+
+```powershell
+Get-Certificate -Template <TEMPLATE> -Url <CEP_URL> -Credential (Get-Credential) -SubjectName "CN=<name>" -CertStoreLocation Cert:\CurrentUser\My
+```
+
+`<TEMPLATE>` is the template's **Windows name**. The result shows `Status: Issued` and the certificate is in the store. If the request waits for approval, approve it in **X509 Certificates -> Pending Requests**.
+
+## With the Certificates snap-in
+1. Run `certlm.msc` (machine certificates) or `certmgr.msc` (user certificates). Right-click **Personal** and select **All Tasks -> Request New Certificate...**.
+
+    ![Request New Certificate](../images/request-new-certificate.png)
+
+2. Click **Next**, and select the enrollment policy that was added. Enter the credential's username and password if asked.
+
+    ![Enrollment Policies](../images/enrollment-policies.png)
+
+3. The templates offered to you are listed. Select the template you want and click **Next**. If a template isn't listed, check that the policy offers it, that it is **Compatible**, that it is for the right context (**Computers** or **Users**), and that the credential may request it.
+
+    ![Templates](../images/ces-enabled-templates.png)
+
+    **Note:** Windows keeps the policy for the policy's **Refresh interval**, 8 hours by default, so a template added or changed recently may not show yet. To see changes at once, delete the cached policy (see [Troubleshooting](troubleshooting.md#policy-cache)) or remove and add the policy again.
+
+4. If the template takes names from the request, click the link "More information is required to enroll for this certificate. Click here to configure settings." and enter the subject and alternative names, then click **OK**.
+
+    ![Certificate Properties Dialog](../images/certificate-properties-dialog.png)
+
+5. Click **Enroll**. The certificate is issued and added to the **Personal** store.
+
+    ![Certificate Enrollment](../images/certificate-enrollment.png)
+
+Next, see [Autoenrollment and Renewal](autoenrollment-and-renewal.md).
