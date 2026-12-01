@@ -26,7 +26,7 @@ pkiaas
 │   ├── order
 │   │   └── list               --acme-account=STRING --ca=STRING --limit=INT --order=STRING --policy=STRING --search=STRING --sort=STRING --status=STRING
 │   ├── policy
-│   │   ├── create             --ca=STRING --idempotency-key=STRING --name=STRING --pre-approved=STRING --template=STRING
+│   │   ├── create             --authz-reuse-hours=STRING --ca=STRING --idempotency-key=STRING --name=STRING --pre-approved=STRING --template=STRING
 │   │   ├── delete NAME|ID     --ca=STRING --dry-run --move-accounts-to=STRING --yes
 │   │   ├── list               --ca=STRING --limit=INT --order=STRING --search=STRING --sort=STRING
 │   │   ├── revision
@@ -34,21 +34,21 @@ pkiaas
 │   │   │   ├── restore POLICY N --ca=STRING --dry-run
 │   │   │   └── show POLICY N  --ca=STRING
 │   │   ├── show NAME|ID       --ca=STRING
-│   │   └── update NAME|ID     --ca=STRING --dry-run --name=STRING --pre-approved=STRING --template=STRING
+│   │   └── update NAME|ID     --authz-reuse-hours=STRING --ca=STRING --dry-run --name=STRING --pre-approved=STRING --template=STRING
 │   └── provisioning-url
 │       ├── delete ID          --ca=STRING --yes
 │       ├── list               --ca=STRING --limit=INT --order=STRING --policy=STRING --search=STRING --sort=STRING --status=STRING
 │       ├── show ID            --ca=STRING
 │       └── update ID          --ca=STRING --dry-run --enabled=STRING
 ├── ca
-│   ├── create                 --csr-only --days=INT --extended-key-usage=STRING --idempotency-key=STRING --iot-hsm --key-type=STRING --key-usage=STRING --name=STRING --path-length=INT --set --signature-algorithm=STRING --subject=STRING --yes
+│   ├── create                 --csr-only --days=INT --extended-key-usage=STRING --idempotency-key=STRING --iot-hsm --key=STRING --key-passphrase-env=STRING --key-passphrase-file=STRING --key-type=STRING --key-usage=STRING --name=STRING --path-length=INT --set --signature-algorithm=STRING --subject=STRING --yes
 │   ├── delete NAME|ID         --dry-run --yes
 │   ├── export                 --ca=STRING --chain --cps --csr --force --format=STRING --out=STRING --provisioning-certificate
 │   ├── import                 --ca=STRING --cert=STRING --chain-file=STRING
 │   ├── list
 │   ├── set NAME|ID
 │   ├── show                   --ca=STRING
-│   └── update                 --ca=STRING --cep=STRING --cep-password-env=STRING --cep-password-file=STRING --cep-username=STRING --cps-file=STRING --dry-run --policy-oid=STRING --service-key-type=STRING --service-signature-algorithm=STRING
+│   └── update                 --ca=STRING --cps-file=STRING --dry-run --policy-oid=STRING --service-key-type=STRING --service-signature-algorithm=STRING
 ├── cert
 │   ├── export SERIAL          --ca=STRING --chain --csr --force --format=STRING --out=STRING
 │   ├── list                   --ca=STRING --expires-within=INT --key-type=STRING --limit=INT --match=STRING --order=STRING --reason=STRING --search=STRING --sort=STRING --status=STRING --template=STRING
@@ -80,15 +80,53 @@ pkiaas
 │   ├── resend ID              --ca=STRING --idempotency-key=STRING --yes
 │   └── show ID                --ca=STRING
 ├── template
+│   ├── create                 --ca=STRING --idempotency-key=STRING --name=STRING --starter=STRING
+│   ├── delete TEMPLATE        --ca=STRING --dry-run --yes
+│   ├── invite TEMPLATE EMAIL... --ca=STRING --idempotency-key=STRING
 │   ├── list                   --ca=STRING --limit=INT
 │   ├── revision
 │   │   ├── list TEMPLATE      --ca=STRING --limit=INT
 │   │   ├── restore TEMPLATE N --ca=STRING --dry-run
 │   │   └── show TEMPLATE N    --ca=STRING
 │   ├── show TEMPLATE          --ca=STRING
-│   └── update TEMPLATE        --ca=STRING --dry-run --enabled=STRING --file=STRING --force --out=STRING --policy-oid=STRING --public-requests=STRING --scep=STRING --scep-passphrase=STRING --scep-passphrase-env=STRING --scep-passphrase-file=STRING --signing-algorithm=STRING --validity-days=INT
+│   ├── starter
+│   │   └── list
+│   └── update TEMPLATE        --ca=STRING --dry-run --enabled=STRING --file=STRING --force --intune=STRING --intune-app-id=STRING --intune-client-secret-env=STRING --intune-client-secret-file=STRING --intune-tenant=STRING --out=STRING --policy-oid=STRING --public-requests=STRING --scep=STRING --scep-basic-auth=STRING --scep-basic-auth-password-env=STRING --scep-basic-auth-password-file=STRING --scep-basic-auth-username=STRING --scep-passphrase=STRING --scep-passphrase-env=STRING --scep-passphrase-file=STRING --signing-algorithm=STRING --validity-days=INT
 ├── version                    --licenses
-└── whoami
+├── whoami
+└── windows
+    ├── credential
+    │   ├── create             --all-templates --allow-wildcards=STRING --ca=STRING --enabled=STRING --expires=STRING --force --idempotency-key=STRING --name=STRING --out=STRING --permit=STRING --policy=STRING --requires-approval=STRING --templates=STRING --username=STRING
+    │   ├── delete ID          --ca=STRING --policy=STRING --yes
+    │   ├── list               --ca=STRING --limit=INT --policy=STRING
+    │   ├── show ID            --ca=STRING --policy=STRING
+    │   └── update ID          --all-templates --allow-wildcards=STRING --ca=STRING --dry-run --enabled=STRING --expires=STRING --force --idempotency-key=STRING --name=STRING --new-secret --out=STRING --permit=STRING --policy=STRING --requires-approval=STRING --templates=STRING --username=STRING
+    ├── issuance
+    │   └── list               --ca=STRING --credential=STRING --limit=INT --method=STRING --policy=STRING --since=STRING --template=STRING --until=STRING
+    ├── issuance-policy
+    │   ├── create             --ca=STRING --cps-url=STRING --idempotency-key=STRING --name=STRING --oid=STRING
+    │   ├── delete OID         --ca=STRING --yes
+    │   ├── list               --ca=STRING --limit=INT
+    │   ├── show OID           --ca=STRING
+    │   └── update OID         --ca=STRING --cps-url=STRING --dry-run --name=STRING
+    ├── policy
+    │   ├── create             --allow-certificate=STRING --allow-password=STRING --allow-renewal=STRING --ca=STRING --dry-run --enabled=STRING --friendly-name=STRING --idempotency-key=STRING --name=STRING --refresh-hours=INT --revoke-on-renewal=STRING --templates=STRING
+    │   ├── delete NAME|ID     --ca=STRING --yes
+    │   ├── list               --ca=STRING --limit=INT
+    │   ├── revision
+    │   │   ├── list POLICY    --ca=STRING --limit=INT
+    │   │   ├── restore POLICY N --ca=STRING --dry-run
+    │   │   └── show POLICY N  --ca=STRING
+    │   ├── show NAME|ID       --ca=STRING
+    │   └── update NAME|ID     --allow-certificate=STRING --allow-password=STRING --allow-renewal=STRING --ca=STRING --dry-run --enabled=STRING --friendly-name=STRING --name=STRING --refresh-hours=INT --revoke-on-renewal=STRING --templates=STRING
+    └── template
+        ├── delete TEMPLATE    --ca=STRING --yes
+        ├── revision
+        │   ├── list TEMPLATE  --ca=STRING --limit=INT
+        │   ├── restore TEMPLATE N --ca=STRING --dry-run
+        │   └── show TEMPLATE N --ca=STRING
+        ├── show TEMPLATE      --ca=STRING
+        └── update TEMPLATE    --ca=STRING --dry-run --file=STRING
 ```
 
 ## Global flags
@@ -860,7 +898,7 @@ Commands:
 Create an ACME policy.
 
 ```
-pkiaas acme policy create --name NAME --template NAME|ID [--pre-approved DOMAIN,...] [--ca NAME|ID] [--idempotency-key KEY] [flags]
+pkiaas acme policy create --name NAME --template NAME|ID [--pre-approved DOMAIN,...] [--authz-reuse-hours HOURS|default] [--ca NAME|ID] [--idempotency-key KEY] [flags]
 ```
 
 Create an ACME policy in a CA, by default the active CA, as the website's ACME Policies page does. ACME clients
@@ -875,6 +913,13 @@ refused (error template_ambiguous): give the ID then.
 any text, dots included, and *.example.com also matches example.com. They are stored in lowercase; duplicates are
 dropped. Other names need an http-01, dns-01 or tls-alpn-01 challenge. Without it, every name needs a challenge.
 
+`--authz-reuse-hours` is how long a name an ACME account proved by a challenge stays proven for that account:
+its later orders under this policy skip the challenge for that name within HOURS hours of the validation. 0 makes
+every order prove its names again; default follows the server's default. The server refuses more than its maximum,
+and can have reuse switched off: `pkiaas acme policy show` prints what the policy's orders use now. Pre-approved
+domains are different: those names never need a challenge, whichever account orders them; reuse skips the challenge
+only for names this account already proved, within the window. Without it, the policy follows the server's default.
+
 Each run is a new policy, unless it has the `--idempotency-key` of an earlier run (any text, e.g. a UUID) and the
 same flags: within 24 hours that gives the earlier result instead of a second policy. Without `--idempotency-key`,
 the CLI makes a key and reports it (idempotencyKey), and uses it when it retries by itself. A key used for
@@ -886,6 +931,7 @@ Flags:
 
 | Flag | Type | Description |
 |---|---|---|
+| `--authz-reuse-hours` | string | how long a name proven by a challenge stays proven for the same account: its later orders under this policy skip the challenge for that name within HOURS hours of the validation (0 = always challenge; at most the server's maximum); default = follow the server's default. pkiaas acme policy show prints the server's current values |
 | `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
 | `--idempotency-key` | string | repeat an earlier run with this key instead of creating a second policy (default: a new random key) |
 | `--name` | string | the policy's name: 1 to 50 letters, digits, spaces, hyphens and underscores |
@@ -898,6 +944,7 @@ Examples:
 ```sh
 pkiaas acme policy create --name "Web servers" --template "Web Server"
 pkiaas acme policy create --name "Web servers" --template "Web Server" --pre-approved "*.example.com,example.org" --json
+pkiaas acme policy create --name Lab --template "Web Server" --authz-reuse-hours 48
 pkiaas acme policy create --name Intranet --template f5IK8ghmT0 --ca a1B2c3D4e5 --idempotency-key 8e03978e-40d5-43e8-bc93-6894a57f9324 --json
 ```
 
@@ -914,6 +961,8 @@ With `--json`, the result is an object with these fields:
 | `template.id` | string | the template's ID, which `--template` takes |
 | `template.name` | string or null | the template's name |
 | `preApprovedDomains` | string[] | names an order may have without a challenge: * matches any text, dots included, and *.example.com also matches example.com; other names need an http-01, dns-01 or tls-alpn-01 challenge |
+| `authzReuseHours` | integer, optional or null | the policy's own authorization reuse window in hours: a name an ACME account proved by a challenge stays proven for that account's later orders under the policy for this long, so they skip the challenge for it; 0 = every order needs a challenge; null = follows the server's default (`--authz-reuse-hours` default); absent when the server doesn't support authorization reuse |
+| `effectiveAuthzReuseHours` | integer, optional | the window the policy's orders use now: authzReuseHours or the server's default, at most the server's maximum; 0 when reuse is off, for the policy or on the whole server; absent when the server doesn't support authorization reuse |
 | `eabCount` | integer | external account bindings (EABs) of the policy, which ACME clients register with |
 | `provisioningUrlCount` | integer | provisioning URLs of the policy (deprecated: no new ones can be made) |
 | `accountCount` | integer | ACME accounts registered under the policy |
@@ -1050,6 +1099,8 @@ With `--json`, the result is an object with these fields:
 | `policies[].template.id` | string | the template's ID, which `--template` takes |
 | `policies[].template.name` | string or null | the template's name |
 | `policies[].preApprovedDomains` | string[] | names an order may have without a challenge: * matches any text, dots included, and *.example.com also matches example.com; other names need an http-01, dns-01 or tls-alpn-01 challenge |
+| `policies[].authzReuseHours` | integer, optional or null | the policy's own authorization reuse window in hours: a name an ACME account proved by a challenge stays proven for that account's later orders under the policy for this long, so they skip the challenge for it; 0 = every order needs a challenge; null = follows the server's default (`--authz-reuse-hours` default); absent when the server doesn't support authorization reuse |
+| `policies[].effectiveAuthzReuseHours` | integer, optional | the window the policy's orders use now: authzReuseHours or the server's default, at most the server's maximum; 0 when reuse is off, for the policy or on the whole server; absent when the server doesn't support authorization reuse |
 | `policies[].eabCount` | integer | external account bindings (EABs) of the policy, which ACME clients register with |
 | `policies[].provisioningUrlCount` | integer | provisioning URLs of the policy (deprecated: no new ones can be made) |
 | `policies[].accountCount` | integer | ACME accounts registered under the policy |
@@ -1079,9 +1130,9 @@ pkiaas acme policy revision list POLICY [--limit N] [--ca NAME|ID] [flags]
 
 List the saved versions of an ACME policy, newest first: when each was saved, by whom, from where, and what
 changed. POLICY is its name in any case or its ID, in the CA `--ca` names (by default the active CA). Creating the
-policy and every change of its name, template or pre-approved domains adds one revision, from the website, the
-CLI or the API. A policy saved before its history started has none until its next change, which first records it
-as it was (via found).
+policy and every change of its name, template, pre-approved domains or authorization reuse adds one revision, from
+the website, the CLI or the API. A policy saved before its history started has none until its next change, which
+first records it as it was (via found).
 
 It lists the first `--limit` revisions (default 50, at most 1000); total says how many there are. `pkiaas acme
 policy revision show POLICY N` shows one, and `pkiaas acme policy revision restore POLICY N` puts it back.
@@ -1119,7 +1170,7 @@ With `--json`, the result is an object with these fields:
 | `items[].savedAt` | string | when it was saved, RFC 3339 UTC |
 | `items[].by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
 | `items[].via` | string | where it was saved: app (the website), admin (the website's classic page), cli, api (another API client); found: the policy as it was when its history started, recorded at its first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
-| `items[].changed` | string[] | added for the first revision, else the settings that changed from the revision before: name, template, preApprovedDomains |
+| `items[].changed` | string[] | added for the first revision, else the settings that changed from the revision before: name, template, preApprovedDomains, authzReuseHours |
 | `items[].restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
 
 ## pkiaas acme policy revision restore
@@ -1132,8 +1183,9 @@ pkiaas acme policy revision restore POLICY N [--dry-run] [--ca NAME|ID] [flags]
 
 Save revision N of an ACME policy as its newest revision, marked as restored from N; history is never rewritten.
 POLICY is its name in any case or its ID, in the CA `--ca` names (by default the active CA). The revision's name,
-template and pre-approved domains come back; accounts, EABs and orders stay as they are, and the template and
-domains apply to the orders that follow. A revision whose template was deleted since is refused
+template, pre-approved domains and authorization reuse come back (a revision saved before authorization reuse
+existed keeps the current setting); accounts, EABs and orders stay as they are, and the template, domains and
+reuse apply to the orders that follow. A revision whose template was deleted since is refused
 (template_not_found), and nothing is saved.
 
 If someone changed the policy since the command read it, nothing is saved and it fails with acme_changed: run it
@@ -1170,20 +1222,22 @@ With `--json`, the result is an object with these fields:
 | `template.id` | string | the template's ID, which `--template` takes |
 | `template.name` | string or null | the template's name |
 | `preApprovedDomains` | string[] | names an order may have without a challenge: * matches any text, dots included, and *.example.com also matches example.com; other names need an http-01, dns-01 or tls-alpn-01 challenge |
+| `authzReuseHours` | integer, optional or null | the policy's own authorization reuse window in hours: a name an ACME account proved by a challenge stays proven for that account's later orders under the policy for this long, so they skip the challenge for it; 0 = every order needs a challenge; null = follows the server's default (`--authz-reuse-hours` default); absent when the server doesn't support authorization reuse |
+| `effectiveAuthzReuseHours` | integer, optional | the window the policy's orders use now: authzReuseHours or the server's default, at most the server's maximum; 0 when reuse is off, for the policy or on the whole server; absent when the server doesn't support authorization reuse |
 | `eabCount` | integer | external account bindings (EABs) of the policy, which ACME clients register with |
 | `provisioningUrlCount` | integer | provisioning URLs of the policy (deprecated: no new ones can be made) |
 | `accountCount` | integer | ACME accounts registered under the policy |
 | `validOrderCount` | integer | orders of the policy's accounts that were issued a certificate |
 | `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the policy is as it is now |
 | `changes` | object[], optional | `--dry-run` only: the settings that would change; empty if none would |
-| `changes[].field` | string | the setting: name, template or preApprovedDomains |
-| `changes[].from` | string or null | its value now, as text: for template the template's ID, for preApprovedDomains the domains separated by commas; null if none |
+| `changes[].field` | string | the setting: name, template, preApprovedDomains or authzReuseHours |
+| `changes[].from` | string or null | its value now, as text: for template the template's ID, for preApprovedDomains the domains separated by commas, for authzReuseHours the hours or default; null if none |
 | `changes[].to` | string or null | its new value, as from |
 
 Side effects:
 
-- saves the revision's name, template and pre-approved domains as the policy's newest revision, marked as restored; nothing when they are current already, or with `--dry-run`
-- the template and pre-approved domains apply to the orders that follow; accounts, EABs and orders stay as they are
+- saves the revision's name, template, pre-approved domains and authorization reuse (when it recorded it) as the policy's newest revision, marked as restored; nothing when they are current already, or with `--dry-run`
+- the template, pre-approved domains and authorization reuse apply to the orders that follow; accounts, EABs and orders stay as they are
 - the CA's log records the restore
 
 ## pkiaas acme policy revision show
@@ -1228,7 +1282,7 @@ With `--json`, the result is an object with these fields:
 | `savedAt` | string | when it was saved, RFC 3339 UTC |
 | `by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
 | `via` | string | where it was saved: app (the website), admin (the website's classic page), cli, api (another API client); found: the policy as it was when its history started, recorded at its first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
-| `changed` | string[] | added for the first revision, else the settings that changed from the revision before: name, template, preApprovedDomains |
+| `changed` | string[] | added for the first revision, else the settings that changed from the revision before: name, template, preApprovedDomains, authzReuseHours |
 | `restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
 | `readable` | boolean | false when a later release of the server saved the revision, which this one can't read; settings is null then |
 | `settings` | object or null | the policy as the revision saved it: what `pkiaas acme policy revision restore` would put back |
@@ -1237,6 +1291,8 @@ With `--json`, the result is an object with these fields:
 | `settings.template.id` | string | the template's ID, which `--template` takes |
 | `settings.template.name` | string or null | the template's name |
 | `settings.preApprovedDomains` | string[] | the names that needed no challenge |
+| `settings.authzReuseHours` | integer or null | the policy's own authorization reuse window in hours; null = followed the server's default, or not recorded (see notRecorded) |
+| `settings.notRecorded` | string[] | settings the revision was saved without because they didn't exist yet: authzReuseHours for revisions saved before it; a restore keeps their current values |
 
 ## pkiaas acme policy show
 
@@ -1247,7 +1303,9 @@ pkiaas acme policy show NAME|ID [--ca NAME|ID] [flags]
 ```
 
 Show an ACME policy of a CA, by default the active CA's, by its name or ID from `pkiaas acme policy list`: its template,
-its pre-approved domains, and how many EABs, provisioning URLs, ACME accounts and valid orders it has.
+its pre-approved domains, its authorization reuse (how long a name an account proved by a challenge stays proven
+for its later orders, and whether the server has reuse off), and how many EABs, provisioning URLs, ACME accounts
+and valid orders it has.
 
 This command calls the PKIaaS server and needs a login.
 
@@ -1279,6 +1337,8 @@ With `--json`, the result is an object with these fields:
 | `template.id` | string | the template's ID, which `--template` takes |
 | `template.name` | string or null | the template's name |
 | `preApprovedDomains` | string[] | names an order may have without a challenge: * matches any text, dots included, and *.example.com also matches example.com; other names need an http-01, dns-01 or tls-alpn-01 challenge |
+| `authzReuseHours` | integer, optional or null | the policy's own authorization reuse window in hours: a name an ACME account proved by a challenge stays proven for that account's later orders under the policy for this long, so they skip the challenge for it; 0 = every order needs a challenge; null = follows the server's default (`--authz-reuse-hours` default); absent when the server doesn't support authorization reuse |
+| `effectiveAuthzReuseHours` | integer, optional | the window the policy's orders use now: authzReuseHours or the server's default, at most the server's maximum; 0 when reuse is off, for the policy or on the whole server; absent when the server doesn't support authorization reuse |
 | `eabCount` | integer | external account bindings (EABs) of the policy, which ACME clients register with |
 | `provisioningUrlCount` | integer | provisioning URLs of the policy (deprecated: no new ones can be made) |
 | `accountCount` | integer | ACME accounts registered under the policy |
@@ -1286,21 +1346,28 @@ With `--json`, the result is an object with these fields:
 
 ## pkiaas acme policy update
 
-Change an ACME policy's name, template or pre-approved domains.
+Change an ACME policy's name, template, pre-approved domains or authorization reuse.
 
 ```
-pkiaas acme policy update NAME|ID [--name NAME] [--template NAME|ID] [--pre-approved DOMAIN,...] [--ca NAME|ID] [--dry-run] [flags]
+pkiaas acme policy update NAME|ID [--name NAME] [--template NAME|ID] [--pre-approved DOMAIN,...] [--authz-reuse-hours HOURS|default] [--ca NAME|ID] [--dry-run] [flags]
 ```
 
 Change the settings of an ACME policy of a CA, by default the active CA's, by its name or ID from `pkiaas acme policy
 list`, as the website's Edit button does. Only the settings whose flags are given change; the others stay as they
-are. Accounts, EABs and orders stay as they are; a new template and new pre-approved domains apply to the orders
-that follow.
+are. Accounts, EABs and orders stay as they are; a new template, new pre-approved domains and a new authorization
+reuse window apply to the orders that follow.
 
 `--name` is the new name: 1 to 50 letters, digits, spaces, hyphens and underscores. `--template` is the name (any
 case) or ID of one of the CA's templates, as for `pkiaas acme policy create`. `--pre-approved` replaces the whole
 list of domains that need no challenge, comma-separated or repeated (* matches any text); `--pre-approved` ""
 clears it, so that every name needs a challenge.
+
+`--authz-reuse-hours` is how long a name an ACME account proved by a challenge stays proven for that account:
+its later orders under this policy skip the challenge for that name within HOURS hours of the validation. 0 makes
+every order prove its names again; default follows the server's default. The server refuses more than its maximum,
+and can have reuse switched off: `pkiaas acme policy show` prints what the policy's orders use now. Pre-approved
+domains are different: those names never need a challenge, whichever account orders them; reuse skips the challenge
+only for names this account already proved, within the window. Without it, the policy keeps its setting.
 
 The command reads the policy, changes the settings given, and sends them all back with the version it read. If
 someone changed the policy in between, nothing is saved and it fails with acme_changed: run it again. When the
@@ -1314,6 +1381,7 @@ Flags:
 
 | Flag | Type | Description |
 |---|---|---|
+| `--authz-reuse-hours` | string | how long a name proven by a challenge stays proven for the same account: its later orders under this policy skip the challenge for that name within HOURS hours of the validation (0 = always challenge; at most the server's maximum); default = follow the server's default. pkiaas acme policy show prints the server's current values |
 | `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
 | `--dry-run` | bool | send nothing; show what would change |
 | `--name` | string | the policy's new name: 1 to 50 letters, digits, spaces, hyphens and underscores |
@@ -1327,6 +1395,8 @@ Examples:
 pkiaas acme policy update 205 --pre-approved "*.example.com,example.org" --dry-run
 pkiaas acme policy update 205 --name "Web servers 2" --template "Web Server" --json
 pkiaas acme policy update "Web servers" --pre-approved "*.example.com"
+pkiaas acme policy update 205 --authz-reuse-hours 0
+pkiaas acme policy update 205 --authz-reuse-hours default --dry-run --json
 pkiaas acme policy update 205 --pre-approved "" --ca a1B2c3D4e5 --json
 ```
 
@@ -1343,20 +1413,22 @@ With `--json`, the result is an object with these fields:
 | `template.id` | string | the template's ID, which `--template` takes |
 | `template.name` | string or null | the template's name |
 | `preApprovedDomains` | string[] | names an order may have without a challenge: * matches any text, dots included, and *.example.com also matches example.com; other names need an http-01, dns-01 or tls-alpn-01 challenge |
+| `authzReuseHours` | integer, optional or null | the policy's own authorization reuse window in hours: a name an ACME account proved by a challenge stays proven for that account's later orders under the policy for this long, so they skip the challenge for it; 0 = every order needs a challenge; null = follows the server's default (`--authz-reuse-hours` default); absent when the server doesn't support authorization reuse |
+| `effectiveAuthzReuseHours` | integer, optional | the window the policy's orders use now: authzReuseHours or the server's default, at most the server's maximum; 0 when reuse is off, for the policy or on the whole server; absent when the server doesn't support authorization reuse |
 | `eabCount` | integer | external account bindings (EABs) of the policy, which ACME clients register with |
 | `provisioningUrlCount` | integer | provisioning URLs of the policy (deprecated: no new ones can be made) |
 | `accountCount` | integer | ACME accounts registered under the policy |
 | `validOrderCount` | integer | orders of the policy's accounts that were issued a certificate |
 | `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the policy is as it is now |
 | `changes` | object[], optional | `--dry-run` only: the settings that would change; empty if none would |
-| `changes[].field` | string | the setting: name, template or preApprovedDomains |
-| `changes[].from` | string or null | its value now, as text: for template the template's ID, for preApprovedDomains the domains separated by commas; null if none |
+| `changes[].field` | string | the setting: name, template, preApprovedDomains or authzReuseHours |
+| `changes[].from` | string or null | its value now, as text: for template the template's ID, for preApprovedDomains the domains separated by commas, for authzReuseHours the hours or default; null if none |
 | `changes[].to` | string or null | its new value, as from |
 
 Side effects:
 
 - changes the policy's settings on the server, only those given; nothing when the policy already has them, or with `--dry-run`
-- a new template and new pre-approved domains apply to the orders that follow; accounts, EABs and orders stay as they are
+- a new template, new pre-approved domains and a new authorization reuse window apply to the orders that follow; accounts, EABs and orders stay as they are
 - the CA's log records the change
 
 ## pkiaas acme provisioning-url
@@ -1646,15 +1718,15 @@ Commands:
 
 ## pkiaas ca create
 
-Create a CA: self-signed, waiting for another CA to sign it (--csr-only), or with its key on an IoT HSM (--iot-hsm).
+Create a CA: self-signed, waiting for another CA to sign it (--csr-only), with a key you import (--key), or with its key on an IoT HSM (--iot-hsm).
 
 ```
-pkiaas ca create --name NAME [--subject DN] [--key-type TYPE | --iot-hsm] [--signature-algorithm sha256|sha384|sha512] [--days N] [--path-length N] [--key-usage USAGE]... [--extended-key-usage USAGE]... [--csr-only] [--set] [--idempotency-key KEY] [--yes] [flags]
+pkiaas ca create --name NAME [--subject DN] [--key-type TYPE | --key FILE [--key-passphrase-env NAME | --key-passphrase-file FILE] | --iot-hsm] [--signature-algorithm sha256|sha384|sha512] [--days N] [--path-length N] [--key-usage USAGE]... [--extended-key-usage USAGE]... [--csr-only] [--set] [--idempotency-key KEY] [--yes] [flags]
 ```
 
 Create a certificate authority owned by you, as the website's "Create a Managed CA" form does. The platform
-makes the CA's key, which never leaves it, and self-signs the CA's certificate, so the new CA is a root CA. It
-also makes the CA's OCSP responder certificate and gives it a copy of the "Web Server" template, so it can issue
+makes the CA's key (unless `--key` imports yours), which never leaves it, and self-signs the CA's certificate, so
+the new CA is a root CA. It also makes the CA's OCSP responder certificate and gives it a copy of the "Web Server" template, so it can issue
 certificates at once. It takes a few seconds (SLH-DSA keys up to about 5). The result is the new CA, as `pkiaas
 ca show` describes it; commands take its id (or name) with `--ca`. It doesn't become the active CA unless `--set` is
 given, which sets it as `pkiaas ca set` does.
@@ -1676,6 +1748,16 @@ limit every certificate it issues, and Windows and some other clients enforce th
 With `--csr-only`, the CA isn't signed: it waits for another CA to sign its CSR, which `pkiaas ca export --csr`
 exports, and for the signed certificate to be imported with `pkiaas ca import`. Until then it can't issue certificates.
 
+With `--key`, the CA gets a private key you already have instead of a new one: `--key` is a PEM or DER file (PKCS#8,
+PKCS#1 or SEC1), or - for standard input. Its key type comes from the key, so `--key-type` doesn't go with it: RSA
+(2048 to 8192 bits), EC (P-256, P-384 or P-521), ML-DSA or SLH-DSA. An encrypted key is decrypted on this computer
+with its passphrase, which is asked for on the terminal or read with `--key-passphrase-env` or `--key-passphrase-file`;
+the passphrase is never sent. The key is sent to the platform, which keeps it encrypted as it keeps the keys it
+makes. After making the CA, the platform signs a test certificate with the key; if that fails, it removes the CA
+and the command fails with ca_key_unusable. A key the platform can't use is refused with http_400, naming the
+problem. Never put the key or its passphrase in a command: give the file's path, and the passphrase in an
+environment variable or a file.
+
 With `--iot-hsm`, the CA's key is made on your HSM by the IoT-HSM agent, not on the platform, so `--key-type` and
 `--csr-only` don't go with it. The platform makes the CA's provisioning certificate: a certificate with the CA's
 subject and extensions, self-signed with a throwaway key, which the agent copies into the HSM's own certificate.
@@ -1683,7 +1765,7 @@ It then signs test certificates with that subject and those extensions (never wi
 signed, it removes the CA and fails with ca_settings_unusable. It makes no OCSP responder certificate, which needs
 the HSM, and contacts no HSM. The CA waits for the HSM's certificate: export the provisioning certificate with
 `pkiaas ca export --provisioning-certificate` (nextStep has the command), give it to the IoT-HSM agent's
-provisioning wizard, and import the HSM's certificate on the website. Until then it can't issue certificates.
+provisioning wizard, and import the HSM's certificate with `pkiaas ca import`. Until then it can't issue certificates.
 
 Each run is a new CA, unless it has the `--idempotency-key` of an earlier run (any text, e.g. a UUID) and the same
 flags: within 24 hours that gives the earlier result instead of a second CA. Without `--idempotency-key`, the CLI
@@ -1705,6 +1787,9 @@ Flags:
 | `--extended-key-usage` | string, repeatable | an extended key usage (repeatable): serverAuth, clientAuth, codeSigning, emailProtection, timeStamping, OCSPSigning, msCodeInd, msCodeCom, msCTLSign, msEFS, ipsecIKE, ipsecEndSystem, ipsecTunnel, ipsecUser |
 | `--idempotency-key` | string | repeat an earlier run with this key instead of creating a second CA (default: a new random key) |
 | `--iot-hsm` | bool | make the CA's key on your HSM with the IoT-HSM agent, not on the platform; the CA waits for the HSM's certificate (`pkiaas ca export --provisioning-certificate`) |
+| `--key` | string | import the CA's private key from this file (PEM or DER, - for standard input) instead of having the platform make one |
+| `--key-passphrase-env` | string | read the key passphrase from this environment variable. Not with `--key-passphrase-file`. |
+| `--key-passphrase-file` | string | read the key passphrase from this file's first line (- for standard input). Not with `--key-passphrase-env`. |
 | `--key-type` | string | the CA's key, made on the platform: rsa-2048, rsa-4096, ec-p256, ec-p384, ec-p521, ml-dsa-44, ml-dsa-65, ml-dsa-87, slh-dsa-sha2-128s, slh-dsa-sha2-128f, slh-dsa-sha2-192s, slh-dsa-sha2-192f, slh-dsa-sha2-256s, slh-dsa-sha2-256f, slh-dsa-shake-128s, slh-dsa-shake-128f, slh-dsa-shake-192s, slh-dsa-shake-192f, slh-dsa-shake-256s, slh-dsa-shake-256f. Default: `rsa-2048`. |
 | `--key-usage` | string, repeatable | a key usage to add (repeatable): digitalSignature, keyCertSign, cRLSign, keyEncipherment, nonRepudiation, dataEncipherment, keyAgreement, encipherOnly, decipherOnly |
 | `--name` | string | the CA's name: its certificate's common name (at most 64 characters) |
@@ -1722,6 +1807,8 @@ pkiaas ca create --name "Example Root CA" --subject "O=Example,C=US"
 pkiaas ca create --name "Example Root CA" --key-type ec-p384 --signature-algorithm sha384 --days 7300 --set --json
 pkiaas ca create --name "Example Issuing CA" --subject "O=Example,OU=IT,C=US" --path-length 0 --csr-only --json
 pkiaas ca create --name "Example HSM Root CA" --subject "O=Example,C=US" --iot-hsm --json
+pkiaas ca create --name "Example Root CA" --subject "O=Example,C=US" --key ca.key --signature-algorithm sha384
+pkiaas ca create --name "Example Root CA" --key ca.key --key-passphrase-env CA_KEY_PASSPHRASE --json
 pkiaas ca create --name "Test CA $RUN" --key-type ec-p256 --days 7 --idempotency-key "$KEY" --json
 pkiaas ca create --name "SHA-1 test CA" --signature-algorithm sha1 --days 7 --yes
 ```
@@ -1745,7 +1832,6 @@ With `--json`, the result is an object with these fields:
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `policyOid` | string or null | the certificate policy OID the CA puts in the certificates it issues; null if none |
-| `cep` | boolean or null | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
 | `urls.chain` | string | the CA's certificate and those that issued it (PKCS#7, DER) |
@@ -1753,16 +1839,11 @@ With `--json`, the result is an object with these fields:
 | `urls.ocsp` | string | the OCSP responder (AIA OCSP) |
 | `urls.timestamp` | string | the RFC 3161 time-stamping service |
 | `urls.cps` | string | the CA's public page: its certification practice statement and downloads |
-| `urls.cep` | string | Windows certificate enrollment (CEP/CES) with a user name and password; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
-| `urls.cepCertificate` | string | Windows certificate enrollment (CEP/CES) with a client certificate; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
 | `settings` | object or null | the CA's settings, which `pkiaas ca update` changes (the website's Edit CA page); null if the account has no CAs |
 | `settings.policyOid` | string or null | the certificate policy OID the CA puts in certificates from templates with policies, next to the address of its CPS page; null if none is set |
 | `settings.cps` | object | the certification practice statement on the CA's public page (urls.cps) |
 | `settings.cps.format` | string | markdown, or html for a CPS written in the website's old editor (shown as it is until someone converts it to Markdown) |
 | `settings.cps.text` | string | the CPS as stored; `pkiaas ca export --cps` writes it to a file |
-| `settings.cep` | object | Windows certificate enrollment (CEP/CES) with a user name and password |
-| `settings.cep.enabled` | boolean | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
-| `settings.cep.credentialsSet` | boolean | whether a CEP user name and password are stored (they are never shown) |
 | `settings.serviceCertificates` | object | the key the OCSP responder and time-stamping certificates get when they are next made: when they expire (yearly) or are revoked |
 | `settings.serviceCertificates.keyType` | string or null | the key type, as `pkiaas key types` names it; null if the stored one is none of them (e.g. the retired dilithium) |
 | `settings.serviceCertificates.signatureAlgorithm` | string or null | the hash they are signed with: sha1, sha256, sha384 or sha512; null for ML-DSA and SLH-DSA keys, which have their own |
@@ -1772,7 +1853,8 @@ With `--json`, the result is an object with these fields:
 Side effects:
 
 - creates a CA owned by the user's account on the server; with the `--idempotency-key` of an earlier run (within 24 hours), nothing new
-- without `--iot-hsm`, the platform makes the CA's private key and keeps it; it never leaves the platform
+- without `--iot-hsm` or `--key`, the platform makes the CA's private key and keeps it; it never leaves the platform
+- with `--key`, reads the key file (and decrypts it with its passphrase, asked for on the terminal if no flag gives it) on this computer and sends the key, never the passphrase, to the platform, which keeps it encrypted; the platform then signs a test certificate with it and removes the CA if that fails
 - with `--iot-hsm`, the platform makes only the provisioning certificate, self-signed with a throwaway key, then signs test certificates with its subject and extensions and removes the CA if they can't be signed; the CA's key is made on the HSM later, and no HSM is contacted
 - for a signed CA (without `--csr-only` or `--iot-hsm`), the platform also makes the CA's OCSP responder certificate
 - the platform copies the "Web Server" template to the CA
@@ -1877,8 +1959,9 @@ A CA whose key is on an IoT HSM (hsm is true in `pkiaas ca show --json`) has no 
 `--provisioning-certificate`, it exports such a CA's provisioning certificate while it waits for the HSM's
 certificate: a self-signed certificate the platform made when the CA was created, which the IoT-HSM agent's
 provisioning wizard takes as the template for the HSM's own certificate (its subject and extensions). The HSM's
-certificate is then imported on the website, twice, with an agent restart between; after the first import, until
-the second, this exports the HSM's certificate instead. A signed CA has none to export (error conflict), nor has a CA whose
+certificate is then imported with `pkiaas ca import`, twice, with a click on Reload in the IoT-HSM agent's web
+interface (or an agent restart) between; after the first import, until the second, this exports the HSM's
+certificate instead. A signed CA has none to export (error conflict), nor has a CA whose
 key is on the platform (error ca_not_hsm).
 
 With `--cps`, it exports the CA's certification practice statement, the text of its public page, as stored:
@@ -1953,7 +2036,7 @@ pkiaas ca import --cert FILE [--chain-file FILE] [--ca NAME|ID] [flags]
 
 Import the certificate another CA signed for a CA, by default the active CA, as the website's Import Signed
 Certificate page does. The CA was made with `pkiaas ca create --csr-only`, and its CSR (`pkiaas ca export --csr`)
-was signed by another CA. Once imported, the CA is signed and can issue certificates.
+was signed by another CA. Once imported, the CA is signed and can issue certificates (status imported).
 
 `--cert` is the signed certificate: PEM, DER or PKCS#7 (- for standard input). If the file holds more than one
 certificate, the first is the CA's and the others are taken as its chain. `--chain-file` holds the certificates that
@@ -1966,10 +2049,22 @@ for the CA's key, valid now, and certificates must be signable with it; its chai
 A refused certificate fails with ca_certificate_refused, and the message says what to change. The CA's name
 becomes the certificate's common name. Importing needs the modify privilege in the CA.
 
-Running the command again with the same certificate is safe: on a signed CA it changes nothing, and it finishes an
-import that stopped after the certificate was stored (ca_import_unfinished). A signed CA's certificate is never
-replaced (error conflict). A CA whose key is on an IoT HSM (hsm is true in `pkiaas ca show --json`) fails with
-ca_on_hsm: its certificate is imported on the website for now.
+Running the command again with the same certificate is safe: on a signed CA it changes nothing (status
+unchanged), and it finishes an import that stopped after the certificate was stored (ca_import_unfinished). A
+signed CA's certificate is never replaced (error conflict).
+
+A CA whose key is on an IoT HSM (made with `pkiaas ca create --iot-hsm`; hsm is true in `pkiaas ca show --json`)
+gets the HSM's certificate, which the IoT-HSM agent's provisioning wizard made from the CA's provisioning
+certificate (`pkiaas ca export --provisioning-certificate`). It takes the same command twice, because the agent
+looks for its CAs only when it starts or when Reload is clicked in its web interface. The first run checks the
+certificate as above, except for the key, which is on the HSM, stores it, and exits 0 with status awaiting-hsm:
+the CA isn't signed yet. Then click Reload in the menu bar at the top of the IoT-HSM agent's web interface, or
+restart the agent, and run the same command again: the HSM signs the CA's OCSP responder certificate, which
+proves it holds the key, and the CA is signed (status imported). If the HSM doesn't answer, the command fails
+with hsm_unreachable, the certificate stays stored, and the same command can run again once the agent has found
+the CA; if it answers without signing (e.g. its token rejected the PIN), it fails with hsm_refused and says what
+to fix first. The CLI retries neither by itself. The provisioning certificate itself is refused
+(ca_certificate_refused). A different certificate before the second run starts over with it.
 
 You can import at most 20 CA certificates an hour, refused ones included; beyond that the server refuses with
 http_429 and says when to try again.
@@ -1992,6 +2087,7 @@ pkiaas ca import --cert signed.pem --chain-file chain.pem
 pkiaas ca import --ca "Example Issuing CA" --cert signed.pem --json
 pkiaas ca import --ca a1B2c3D4e5 --cert fullchain.pem
 pkiaas ca import --ca "Example Issuing CA" --cert - --json < fullchain.pem
+pkiaas ca import --ca "Example HSM CA" --cert hsm.crt --json
 ```
 
 With `--json`, the result is an object with these fields:
@@ -2013,7 +2109,6 @@ With `--json`, the result is an object with these fields:
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `policyOid` | string or null | the certificate policy OID the CA puts in the certificates it issues; null if none |
-| `cep` | boolean or null | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
 | `urls.chain` | string | the CA's certificate and those that issued it (PKCS#7, DER) |
@@ -2021,27 +2116,25 @@ With `--json`, the result is an object with these fields:
 | `urls.ocsp` | string | the OCSP responder (AIA OCSP) |
 | `urls.timestamp` | string | the RFC 3161 time-stamping service |
 | `urls.cps` | string | the CA's public page: its certification practice statement and downloads |
-| `urls.cep` | string | Windows certificate enrollment (CEP/CES) with a user name and password; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
-| `urls.cepCertificate` | string | Windows certificate enrollment (CEP/CES) with a client certificate; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
 | `settings` | object or null | the CA's settings, which `pkiaas ca update` changes (the website's Edit CA page); null if the account has no CAs |
 | `settings.policyOid` | string or null | the certificate policy OID the CA puts in certificates from templates with policies, next to the address of its CPS page; null if none is set |
 | `settings.cps` | object | the certification practice statement on the CA's public page (urls.cps) |
 | `settings.cps.format` | string | markdown, or html for a CPS written in the website's old editor (shown as it is until someone converts it to Markdown) |
 | `settings.cps.text` | string | the CPS as stored; `pkiaas ca export --cps` writes it to a file |
-| `settings.cep` | object | Windows certificate enrollment (CEP/CES) with a user name and password |
-| `settings.cep.enabled` | boolean | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
-| `settings.cep.credentialsSet` | boolean | whether a CEP user name and password are stored (they are never shown) |
 | `settings.serviceCertificates` | object | the key the OCSP responder and time-stamping certificates get when they are next made: when they expire (yearly) or are revoked |
 | `settings.serviceCertificates.keyType` | string or null | the key type, as `pkiaas key types` names it; null if the stored one is none of them (e.g. the retired dilithium) |
 | `settings.serviceCertificates.signatureAlgorithm` | string or null | the hash they are signed with: sha1, sha256, sha384 or sha512; null for ML-DSA and SLH-DSA keys, which have their own |
+| `status` | string | imported: the certificate is the CA's and the CA is signed; unchanged: the CA already had this certificate and was signed, so nothing changed; awaiting-hsm: the first of an IoT HSM CA's two imports stored the HSM's certificate, and the CA isn't signed until the IoT-HSM agent has found it and the same command runs again (see nextStep) |
+| `nextStep` | string or null | for awaiting-hsm, what to do next, in the server's words: click Reload in the IoT-HSM agent's web interface (or restart the agent), then run the same command again; null otherwise |
 
 Side effects:
 
 - makes the certificate the CA's certificate on the server, with its chain; nothing changes when it is refused, or when the CA already has it
 - the server gives the CA its OCSP responder certificate, and the CA is signed: it can issue certificates
+- for an IoT HSM CA, the first run only stores the HSM's certificate (status awaiting-hsm); the second, after the IoT-HSM agent has found the CA, has the HSM sign the OCSP responder certificate (one HSM signature) and signs the CA
 - the CA's name becomes the certificate's common name
 - the server may fetch missing issuers from the URLs in the certificates (Authority Information Access)
-- the CA's log records the import, or why the certificate was refused
+- the CA's log records the import, or why the certificate was refused or the HSM didn't answer
 - counts toward the limit of 20 CA certificate imports per user an hour
 
 ## pkiaas ca list
@@ -2176,7 +2269,6 @@ With `--json`, the result is an object with these fields:
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `policyOid` | string or null | the certificate policy OID the CA puts in the certificates it issues; null if none |
-| `cep` | boolean or null | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
 | `urls.chain` | string | the CA's certificate and those that issued it (PKCS#7, DER) |
@@ -2184,26 +2276,21 @@ With `--json`, the result is an object with these fields:
 | `urls.ocsp` | string | the OCSP responder (AIA OCSP) |
 | `urls.timestamp` | string | the RFC 3161 time-stamping service |
 | `urls.cps` | string | the CA's public page: its certification practice statement and downloads |
-| `urls.cep` | string | Windows certificate enrollment (CEP/CES) with a user name and password; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
-| `urls.cepCertificate` | string | Windows certificate enrollment (CEP/CES) with a client certificate; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
 | `settings` | object or null | the CA's settings, which `pkiaas ca update` changes (the website's Edit CA page); null if the account has no CAs |
 | `settings.policyOid` | string or null | the certificate policy OID the CA puts in certificates from templates with policies, next to the address of its CPS page; null if none is set |
 | `settings.cps` | object | the certification practice statement on the CA's public page (urls.cps) |
 | `settings.cps.format` | string | markdown, or html for a CPS written in the website's old editor (shown as it is until someone converts it to Markdown) |
 | `settings.cps.text` | string | the CPS as stored; `pkiaas ca export --cps` writes it to a file |
-| `settings.cep` | object | Windows certificate enrollment (CEP/CES) with a user name and password |
-| `settings.cep.enabled` | boolean | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
-| `settings.cep.credentialsSet` | boolean | whether a CEP user name and password are stored (they are never shown) |
 | `settings.serviceCertificates` | object | the key the OCSP responder and time-stamping certificates get when they are next made: when they expire (yearly) or are revoked |
 | `settings.serviceCertificates.keyType` | string or null | the key type, as `pkiaas key types` names it; null if the stored one is none of them (e.g. the retired dilithium) |
 | `settings.serviceCertificates.signatureAlgorithm` | string or null | the hash they are signed with: sha1, sha256, sha384 or sha512; null for ML-DSA and SLH-DSA keys, which have their own |
 
 ## pkiaas ca update
 
-Change a CA's settings: its CPS, policy identifier, Windows enrollment (CEP) and service certificate key.
+Change a CA's settings: its CPS, policy identifier and service certificate key.
 
 ```
-pkiaas ca update [--ca NAME|ID] [--cps-file FILE] [--policy-oid OID] [--cep on|off] [--cep-username NAME --cep-password-env NAME | --cep-password-file FILE] [--service-key-type TYPE] [--service-signature-algorithm sha256|sha384|sha512|sha1] [--dry-run] [flags]
+pkiaas ca update [--ca NAME|ID] [--cps-file FILE] [--policy-oid OID] [--service-key-type TYPE] [--service-signature-algorithm sha256|sha384|sha512|sha1] [--dry-run] [flags]
 ```
 
 Change the settings of a CA, by default the active CA, as the website's Edit CA page does. Only the settings
@@ -2218,13 +2305,6 @@ Markdown you send; convert it on the website to keep its formatting.
 `--policy-oid` is the certificate policy OID (dotted, at most 50 characters) the CA puts in the certificates of
 templates with policies, next to the address of its CPS page. `--policy-oid` none removes it: certificates then get
 neither the policy nor the CPS address.
-
-`--cep` on\|off turns Windows certificate enrollment (CEP/CES) on or off. It needs a user name and password, which
-Windows clients enroll with: `--cep-username` with the password from `--cep-password-env` NAME (an environment
-variable) or `--cep-password-file` FILE (its first line; - for standard input), never as an argument. Both replace
-the stored ones; without them the stored ones are kept. The CA's CEP URLs are in `pkiaas ca show`. Deprecated:
-on a server with Windows enrollment policies (pkiaas windows), Windows enrollment is set up there, and these flags
-fail with cep_setting_moved.
 
 `--service-key-type` is the key of the CA's OCSP responder and time-stamping certificates, as `pkiaas key types`
 names it. `--service-signature-algorithm` is the hash they are signed with; ML-DSA and SLH-DSA keys have their own,
@@ -2245,10 +2325,6 @@ Flags:
 | Flag | Type | Description |
 |---|---|---|
 | `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--cep` | string | turn Windows certificate enrollment (CEP/CES) on or off |
-| `--cep-password-env` | string | read the CEP password from this environment variable. Not with `--cep-password-file`. |
-| `--cep-password-file` | string | read the CEP password from this file's first line (- for standard input). Not with `--cep-password-env`. |
-| `--cep-username` | string | the CEP user name, with the password from `--cep-password-env` or `--cep-password-file`; replaces the stored ones |
 | `--cps-file` | string | the new CPS, in Markdown, from this file (- for standard input); `pkiaas ca export --cps` exports the current one |
 | `--dry-run` | bool | send nothing; show what would change |
 | `--policy-oid` | string | the certificate policy OID, in dotted form, e.g. 2.5.29.32.0 (at most 50 characters), or none |
@@ -2261,8 +2337,6 @@ Examples:
 ```sh
 pkiaas ca update --cps-file cps.md
 pkiaas ca update --cps-file cps.md --dry-run
-pkiaas ca update --cep on --cep-username enroll --cep-password-env CEP_PASSWORD --json
-pkiaas ca update --cep off
 pkiaas ca update --ca a1B2c3D4e5 --policy-oid 1.3.6.1.4.1.99999.1 --json
 pkiaas ca update --ca "Example CA" --policy-oid none --dry-run
 pkiaas ca update --service-key-type ec-p384 --service-signature-algorithm sha384 --dry-run --json
@@ -2287,7 +2361,6 @@ With `--json`, the result is an object with these fields:
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `policyOid` | string or null | the certificate policy OID the CA puts in the certificates it issues; null if none |
-| `cep` | boolean or null | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
 | `urls.chain` | string | the CA's certificate and those that issued it (PKCS#7, DER) |
@@ -2295,29 +2368,23 @@ With `--json`, the result is an object with these fields:
 | `urls.ocsp` | string | the OCSP responder (AIA OCSP) |
 | `urls.timestamp` | string | the RFC 3161 time-stamping service |
 | `urls.cps` | string | the CA's public page: its certification practice statement and downloads |
-| `urls.cep` | string | Windows certificate enrollment (CEP/CES) with a user name and password; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
-| `urls.cepCertificate` | string | Windows certificate enrollment (CEP/CES) with a client certificate; works when cep is true; deprecated: on a server with Windows enrollment policies, these classic URLs lead to the CA's default Windows policy while it is enabled |
 | `settings` | object or null | the CA's settings, which `pkiaas ca update` changes (the website's Edit CA page); null if the account has no CAs |
 | `settings.policyOid` | string or null | the certificate policy OID the CA puts in certificates from templates with policies, next to the address of its CPS page; null if none is set |
 | `settings.cps` | object | the certification practice statement on the CA's public page (urls.cps) |
 | `settings.cps.format` | string | markdown, or html for a CPS written in the website's old editor (shown as it is until someone converts it to Markdown) |
 | `settings.cps.text` | string | the CPS as stored; `pkiaas ca export --cps` writes it to a file |
-| `settings.cep` | object | Windows certificate enrollment (CEP/CES) with a user name and password |
-| `settings.cep.enabled` | boolean | Deprecated: whether the CA's legacy CEP setting is on. On a server with Windows enrollment policies it no longer changes, and the classic URLs answer while the CA's default Windows policy is enabled |
-| `settings.cep.credentialsSet` | boolean | whether a CEP user name and password are stored (they are never shown) |
 | `settings.serviceCertificates` | object | the key the OCSP responder and time-stamping certificates get when they are next made: when they expire (yearly) or are revoked |
 | `settings.serviceCertificates.keyType` | string or null | the key type, as `pkiaas key types` names it; null if the stored one is none of them (e.g. the retired dilithium) |
 | `settings.serviceCertificates.signatureAlgorithm` | string or null | the hash they are signed with: sha1, sha256, sha384 or sha512; null for ML-DSA and SLH-DSA keys, which have their own |
 | `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the CA is as it is now |
 | `changes` | object[], optional | `--dry-run` only: the settings that would change; empty if none would |
-| `changes[].field` | string | the setting, as in settings: policyOid, cps.format, cps.text, cep.enabled, cep.credentials, serviceCertificates.keyType or serviceCertificates.signatureAlgorithm |
-| `changes[].from` | string or null | its value now, as text: for cps.text the size, e.g. "2153 bytes"; for cep.enabled on or off; for cep.credentials set, or null if none are stored; null if not set |
-| `changes[].to` | string or null | its new value, as from; for cep.credentials always "replaced" (the user name and password are never shown) |
+| `changes[].field` | string | the setting, as in settings: policyOid, cps.format, cps.text, serviceCertificates.keyType or serviceCertificates.signatureAlgorithm |
+| `changes[].from` | string or null | its value now, as text: for cps.text the size, e.g. "2153 bytes"; null if not set |
+| `changes[].to` | string or null | its new value, as from |
 
 Side effects:
 
 - changes the CA's settings on the server, only those given; nothing when the CA already has them, or with `--dry-run`
-- with `--cep-username`, replaces the stored CEP user name and password, which Windows clients enroll with
 - OCSP and time-stamping certificates use the new key from their next renewal (yearly, or when revoked)
 - an HTML CPS written in the website's old editor is replaced by the Markdown you send; convert it on the website to keep its formatting
 - the CA's log records the change
@@ -3591,7 +3658,9 @@ Only a request that waits for approval (pendingApproval) can be approved; otherw
 request_not_approvable (pending email confirmation, pre-approved for SCEP or an Apple profile, no valid email
 address for the voucher, or changes to a request that can't take them), request_declined, or request_processing while it is being signed. If
 the CA can't sign it (e.g. its IoT HSM doesn't answer), the error is signing_failed: the request waits for
-approval again, and the CA's log on the website says why.
+approval again, and the CA's log on the website says why. With a template that logs certificates to CT logs, the
+error may be ct_failed: the CA signed a precertificate, but a CT log or the final certificate's signature failed, so
+the request was declined; its precertificateSerial is the precertificate's serial number, for cert revoke.
 
 Approving a request that is issued, or approved without a CSR, already changes nothing and succeeds, so the
 command is safe to run again, e.g. after a lost connection; the certificate is never signed again and no second
@@ -3669,9 +3738,10 @@ approving it issues the certificate. No email is sent.
 
 With `--approve`, the command approves the request too, as `pkiaas request approve` does, and ends once the
 certificate is issued: serial is the certificate's. If approving fails, the request stays, waiting for approval:
-the error says its ID. To get the certificate in the same command, add `--out` (see below). `--subject`, `--san`,
-`--not-before` and `--not-after` change what it is issued with, as for `pkiaas request approve` (see its help); they
-need `--approve`.
+the error says its ID. After ct_failed (a template with CT logs) the request is declined instead (rarely it stays
+processing; see `pkiaas request show`): make a new request. To get the certificate in the same command, add `--out`
+(see below). `--subject`, `--san`, `--not-before` and `--not-after` change what it is issued with, as for `pkiaas request
+approve` (see its help); they need `--approve`.
 
 `--csr` is a PEM or DER file (e.g. from `pkiaas csr create`), or - for standard input. Only the CSR is sent, never
 anything else in the file. The server checks its signature (error invalid_csr). `--template` is the name of one of
@@ -4030,7 +4100,7 @@ With `--json`, the result is an object with these fields:
 
 ## pkiaas template
 
-Show and change a CA's certificate templates, and their revisions.
+Create, show and change a CA's certificate templates, and their revisions.
 
 ```
 pkiaas template [flags]
@@ -4038,10 +4108,254 @@ pkiaas template [flags]
 
 Commands:
 
+- [`pkiaas template create`](reference.md#pkiaas-template-create)
+- [`pkiaas template delete`](reference.md#pkiaas-template-delete)
+- [`pkiaas template invite`](reference.md#pkiaas-template-invite)
 - [`pkiaas template list`](reference.md#pkiaas-template-list)
 - [`pkiaas template revision`](reference.md#pkiaas-template-revision)
 - [`pkiaas template show`](reference.md#pkiaas-template-show)
+- [`pkiaas template starter`](reference.md#pkiaas-template-starter)
 - [`pkiaas template update`](reference.md#pkiaas-template-update)
+
+## pkiaas template create
+
+Create a template from a starter.
+
+```
+pkiaas template create --name NAME [--starter NAME|ID] [--ca NAME|ID] [--idempotency-key KEY] [flags]
+```
+
+Create a certificate template in a CA (by default the active CA), as the website's Create Template page
+does: it copies the settings of a starter (`pkiaas template starter list`; default "Web Server"), enabled, without
+a SCEP passphrase. The server first tries the starter's settings with the CA's on a throwaway certificate, and
+refuses a starter that couldn't sign. Change the new template afterwards with `pkiaas template update`; its history
+(`pkiaas template revision list`) starts with revision 1, as created. Needs the CA's modify privilege.
+
+`--name` takes letters, digits, spaces, - and _. Another template of the CA may have the same name; commands then
+need the template's ID (template_ambiguous). `--starter` takes a starter's name in any case or its ID.
+
+Each run creates a template, unless it has the `--idempotency-key` of an earlier run (any text, e.g. a UUID) and the
+same arguments: within 24 hours that gives the earlier template and creates nothing. Without `--idempotency-key`, the
+CLI makes a key and reports it (idempotencyKey), and uses it when it retries by itself.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--idempotency-key` | string | repeat an earlier run with this key instead of creating again (default: a new random key) |
+| `--name` | string | the template's name: letters, digits, spaces, - and _ |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--starter` | string | the starter to copy, by name or ID (`pkiaas template starter list`). Default: `Web Server`. |
+
+Examples:
+
+```sh
+pkiaas template create --name "VPN Users" --starter "OpenVPN Client"
+pkiaas template create --name "Web Servers 2" --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template was created in |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `starter` | object | the starter its settings were copied from |
+| `starter.id` | integer | the starter's ID; `pkiaas template create --starter` takes it or the name |
+| `starter.name` | string or null | the starter's name |
+| `id` | string | the template's ID (read-only) |
+| `name` | string or null | the template's name |
+| `revision` | integer | the revision of these settings (read-only); every change of settings adds one |
+| `modifiedAt` | string | when the settings last changed, RFC 3339 UTC (read-only) |
+| `enabled` | boolean | only enabled templates take requests |
+| `publicRequests` | boolean | anyone may request a certificate on the CA's public page; approval still applies |
+| `renewal` | object | automatic renewal with a valid certificate |
+| `renewal.allowed` | boolean | a valid certificate may be renewed with itself |
+| `renewal.revokeOld` | boolean | the renewed certificate is revoked |
+| `renewal.requireWithinDays` | boolean | as stored by the website; renewal always keeps to withinDays |
+| `renewal.withinDays` | integer or null | renewal is allowed this many days before expiry |
+| `renewal.copyNames` | boolean | the new certificate gets the subject and alternative names of the old one |
+| `signingAlgorithm` | string or null | the signature hash, e.g. sha256 |
+| `validityDays` | integer or null | how many days certificates are valid |
+| `subject` | object | the certificate's subject |
+| `subject.fromRequest` | boolean | the website's Supplied by the CSR box; certificates always start from the request's subject, with attributes over it |
+| `subject.attributes` | object[] | attributes the template sets over the request's, in certificate order |
+| `subject.attributes[].type` | string | the attribute, e.g. organizationName, countryName |
+| `subject.attributes[].value` | string | its value |
+| `keyUsage` | object or null | the key usage extension (RFC 5280 names); null for none |
+| `keyUsage.critical` | boolean | the extension is critical |
+| `keyUsage.usages` | string[] | the usages |
+| `extendedKeyUsage` | object or null | the extended key usage extension: OpenSSL names (serverAuth, clientAuth …) or OIDs; null for none |
+| `extendedKeyUsage.critical` | boolean | the extension is critical |
+| `extendedKeyUsage.usages` | string[] | the usages |
+| `basicConstraints` | object or null | the basic constraints extension; null for none |
+| `basicConstraints.critical` | boolean | the extension is critical |
+| `basicConstraints.ca` | boolean | certificates are CA certificates |
+| `basicConstraints.pathLength` | integer or null | for a CA: how many CAs may follow it; null for no limit |
+| `authorityInfoAccess` | object | the authority information access extension |
+| `authorityInfoAccess.caIssuers` | boolean | certificates get the address of the CA certificate |
+| `authorityInfoAccess.caIssuersUrls` | string[] | own CA issuers addresses; empty for the platform's |
+| `authorityInfoAccess.ocsp` | boolean | certificates get the OCSP address |
+| `crlDistributionPoints` | boolean | certificates get the CA's CRL address |
+| `certificatePolicies` | object | the certificate policies extension |
+| `certificatePolicies.enabled` | boolean | certificates get the CA's policy and the template's |
+| `certificatePolicies.policyOid` | string or null | the template's own policy OID; null for none |
+| `certificatePolicies.issued` | string[] | the policies certificates really get, in order (read-only) |
+| `ctLogs` | string[] | the Certificate Transparency logs certificates are submitted to (https addresses) |
+| `scep` | object | SCEP enrollment |
+| `scep.enabled` | boolean | SCEP enrollment is on |
+| `scep.staticPassphraseSet` | boolean | a static challenge passphrase is set (read-only; `--scep-passphrase` sets it) |
+| `scep.stripRootFromGetCaCert` | boolean | GetCACert leaves out the root certificate |
+| `scep.microsoftCompatibility` | object | the Microsoft (NDES-style) endpoints |
+| `scep.microsoftCompatibility.enabled` | boolean | the Microsoft endpoints are on |
+| `scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (`--scep-basic-auth`) |
+| `scep.microsoftCompatibility.basicAuth.enabled` | boolean | basic authentication is on; it needs a stored username and password |
+| `scep.microsoftCompatibility.basicAuth.credentialsSet` | boolean | a username and password are stored (read-only; never shown; `--scep-basic-auth-username` sets them) |
+| `scep.ipAcl` | object | which IPv4 addresses may use SCEP |
+| `scep.ipAcl.scepRequests` | boolean | the ACL applies to SCEP requests |
+| `scep.ipAcl.microsoftUi` | boolean | the ACL applies to the Microsoft pages |
+| `scep.ipAcl.allowedIps` | string[] | the addresses allowed |
+| `scep.intune` | object | Intune (read-only here; `--intune` changes it) |
+| `scep.intune.enabled` | boolean | the template is connected to Intune |
+| `scep.intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
+| `scep.intune.tenant` | string or null | the Intune tenant; null when off |
+| `rules` | object | request rules; always {} in this version |
+| `idempotencyKey` | string | the Idempotency-Key it was sent with: the same command with `--idempotency-key` and this key, within 24 hours, creates nothing again and gives this template |
+
+Side effects:
+
+- creates a template in the CA, a copy of the starter, with revision 1 in its history; with the `--idempotency-key` of an earlier run (within 24 hours), nothing
+- the CA's log records it
+
+## pkiaas template delete
+
+Delete a template that nothing uses any more.
+
+```
+pkiaas template delete TEMPLATE [--ca NAME|ID] [--dry-run] [--yes] [flags]
+```
+
+Delete a certificate template, as the website's Edit Template page does. TEMPLATE is its name in any case or
+its ID, in the CA `--ca` names (by default the active CA). Its SCEP IP list and its Microsoft SCEP and CES
+credentials are deleted with it, and its SCEP URL stops answering. Certificates issued from it keep working;
+requests still waiting for approval can no longer be approved (decline them). It can't be undone. Deleting a
+template needs the modify privilege in its CA (error forbidden without it).
+
+The server refuses to delete a template that something still uses (error template_in_use; the message names what
+and how to fix it): certificates issued from it that are still valid or on hold (revoke them, or wait until they
+expire; `pkiaas cert list --template TEMPLATE` lists the template's certificates), ACME policies that use it
+(give them another template: `pkiaas acme policy update POLICY --template NAME`), or enabled Windows enrollment
+policies that offer it (`pkiaas windows policy update POLICY --templates ...`).
+
+The command first asks the server whether the delete would go through (a dry run, which changes nothing) and
+prints the template. `--dry-run` stops there; with `--json`, the result is the dry run. Otherwise, on a terminal, it
+asks for confirmation; without a terminal, give `--yes`, which deletes without asking; without it, the command stops
+with a usage error.
+
+The delete is sent with the version of the template the dry run saw: if someone changed the template in between,
+nothing is deleted and it fails with template_changed: run the command again. Running it again after it succeeded
+fails with template_not_found, as for a template that never existed; if a retry of the same delete finds the
+template gone, the result says it is deleted.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | check whether the delete would go through, and delete nothing |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | delete without asking; only after the person saw which template the delete removes and agreed |
+
+Examples:
+
+```sh
+pkiaas template delete "Old VPN" --dry-run
+pkiaas template delete "old vpn" --ca "Example CA" --dry-run --json
+pkiaas template delete "Old VPN"
+pkiaas template delete Qw3rTy9UiO --ca a1B2c3D4e5 --yes --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was deleted |
+| `deleted` | boolean | true: the template is deleted, also when an earlier try of the same delete did it; false with `--dry-run` |
+
+Side effects:
+
+- deletes the template on the server, with its SCEP IP list and its Microsoft SCEP and CES credentials; nothing with `--dry-run`
+- its SCEP URL and request page stop answering; certificates issued from it keep working, and requests still waiting for approval can no longer be approved
+- it can't be undone; the CA's log records it, and every refusal
+
+## pkiaas template invite
+
+Email people a link to request a certificate from a template.
+
+```
+pkiaas template invite TEMPLATE EMAIL... [--ca NAME|ID] [flags]
+```
+
+Email each address an invitation to request a certificate from a template, as the website's Public
+Certificate Request dialog does: the link opens the template's request page with the address already confirmed,
+whether or not the template takes public requests. The CA's approval still applies. TEMPLATE is its name in any case
+or its ID, in the CA `--ca` names (by default the active CA); any member of the CA may invite.
+
+Give 1 to 10 addresses, as arguments or comma-separated; a repeat is invited once. An address the server doesn't
+take as one is refused before anyone is invited. The emails are sent after the server answers; one the mail
+server refuses is noted in the CA's log. Each address counts against your 50 invitations an hour.
+
+Each run invites again, unless it has the `--idempotency-key` of an earlier run (any text, e.g. a UUID) and the same
+arguments: within 24 hours that gives the earlier result and sends nothing. Without `--idempotency-key`, the CLI makes
+a key and reports it (idempotencyKey), and uses it when it retries by itself.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--idempotency-key` | string | repeat an earlier run with this key instead of inviting again (default: a new random key) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas template invite "Web Server" alice@example.com bob@example.com
+pkiaas template invite f5IK8ghmT0 alice@example.com,bob@example.com --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template the invited people may request a certificate from |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `invited` | string[] | the addresses invited, each once; their emails are being sent, and one the mail server refuses is noted in the CA's log |
+| `requestUrl` | string | the template's request page, which the emails link to with each person's own invitation |
+| `idempotencyKey` | string | the Idempotency-Key it was sent with: the same command with `--idempotency-key` and this key, within 24 hours, invites nobody again |
+
+Side effects:
+
+- emails each address a link to request a certificate from the template (an email validation is stored for each); with the `--idempotency-key` of an earlier run (within 24 hours), nothing
+- the CA's log records it
 
 ## pkiaas template list
 
@@ -4054,7 +4368,9 @@ pkiaas template list [--ca NAME|ID] [--limit N] [flags]
 List the certificate templates of a CA, by default the active CA's, by name, enabled or not. A template says
 what the certificates it issues hold; `pkiaas request create --template` takes its name or ID, and only enabled
 templates take requests. `pkiaas template show` shows one's settings and `pkiaas template update` changes them;
-templates are made on the website.
+`pkiaas template create` makes one. Each has its certificates that are valid now and not revoked, whether
+anyone may request on its request page (requestUrl; `pkiaas template invite` emails that page), and the days
+certificates are valid (while no subscription covers the CA, they may get fewer).
 
 It lists the first `--limit` templates (default 50, at most 1000); total says how many there are.
 
@@ -4087,6 +4403,12 @@ With `--json`, the result is an object with these fields:
 | `templates[].id` | string | the template's ID; `pkiaas request create --template` takes it or the name |
 | `templates[].name` | string or null | the template's name |
 | `templates[].enabled` | boolean | whether it takes requests; a disabled template is refused (template_not_found) |
+| `templates[].activeCertificates` | integer | the CA's certificates from the template that are valid now and not revoked |
+| `templates[].publicRequests` | boolean | anyone may request a certificate on its request page (requestUrl); approval still applies |
+| `templates[].validityDays` | integer or null | how many days certificates are valid, as the template says; null for none. While no subscription covers the CA, certificates may get fewer |
+| `templates[].signingAlgorithm` | string or null | the signature hash, e.g. sha256 |
+| `templates[].modifiedAt` | string | when the settings last changed, RFC 3339 UTC |
+| `templates[].requestUrl` | string | the template's request page; `pkiaas template invite` emails it to people, who may then request whether or not publicRequests is on |
 
 ## pkiaas template revision
 
@@ -4112,7 +4434,7 @@ pkiaas template revision list TEMPLATE [--limit N] [--ca NAME|ID] [flags]
 
 List the saved versions of a template's settings, newest first: when each was saved, by whom, and what
 changed. TEMPLATE is its name in any case or its ID, in the CA `--ca` names (by default the active CA). Every
-change of settings adds a revision; secrets (the SCEP passphrase, Intune, Microsoft basic auth) add none.
+change of settings adds a revision; secrets (the SCEP passphrase, Intune, the Microsoft basic auth username and password) add none.
 History starts with the settings as they were when the server began keeping it (revision 1).
 
 It lists the first `--limit` revisions (default 50, at most 1000); total says how many there are. `pkiaas template
@@ -4164,7 +4486,7 @@ pkiaas template revision restore TEMPLATE N [--dry-run] [--ca NAME|ID] [flags]
 
 Save the settings of revision N as the template's newest revision, marked as restored from N; history is
 never rewritten. TEMPLATE is its name in any case or its ID, in the CA `--ca` names (by default the active CA). The
-SCEP passphrase, Intune, Microsoft basic auth and CES stay as they are. Restoring needs the modify privilege in
+SCEP passphrase, Intune, the Microsoft basic auth username and password, and CES stay as they are. Restoring needs the modify privilege in
 the template's CA (error forbidden without it).
 
 The restored settings are signed on a throwaway CA first, as `pkiaas template update` does, so a revision that
@@ -4243,17 +4565,28 @@ With `--json`, the result is an object with these fields:
 | `scep.stripRootFromGetCaCert` | boolean | GetCACert leaves out the root certificate |
 | `scep.microsoftCompatibility` | object | the Microsoft (NDES-style) endpoints |
 | `scep.microsoftCompatibility.enabled` | boolean | the Microsoft endpoints are on |
-| `scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (read-only; changed on the website) |
-| `scep.microsoftCompatibility.basicAuth.enabled` | boolean | it is on |
+| `scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (`--scep-basic-auth`) |
+| `scep.microsoftCompatibility.basicAuth.enabled` | boolean | basic authentication is on; it needs a stored username and password |
+| `scep.microsoftCompatibility.basicAuth.credentialsSet` | boolean | a username and password are stored (read-only; never shown; `--scep-basic-auth-username` sets them) |
 | `scep.ipAcl` | object | which IPv4 addresses may use SCEP |
 | `scep.ipAcl.scepRequests` | boolean | the ACL applies to SCEP requests |
 | `scep.ipAcl.microsoftUi` | boolean | the ACL applies to the Microsoft pages |
 | `scep.ipAcl.allowedIps` | string[] | the addresses allowed |
-| `scep.intune` | object | Intune (read-only; changed on the website) |
+| `scep.intune` | object | Intune (read-only here; `--intune` changes it) |
 | `scep.intune.enabled` | boolean | the template is connected to Intune |
 | `scep.intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
 | `scep.intune.tenant` | string or null | the Intune tenant; null when off |
 | `rules` | object | request rules; always {} in this version |
+| `intune` | object, optional | 'template show' only: the Intune connection in detail, with the tenants the CA's other templates use; left out by servers without it |
+| `intune.enabled` | boolean | the template is connected to Intune |
+| `intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
+| `intune.tenant` | string or null | the Microsoft tenant (ID, or a domain name for an app registration); null when off |
+| `intune.applicationId` | string or null | the app registration's application (client) ID; null for the connector or when off |
+| `intune.clientSecretSet` | boolean | the app registration's client secret is stored (it is never shown) |
+| `intune.connectorAvailable` | boolean | the server offers the PKIaaS.io Intune Connector (`--intune` connector) |
+| `intune.connectedTenants` | object[] | tenants the CA's other templates are connected to with the connector: `--intune` connector `--intune-tenant` ID uses one without another consent |
+| `intune.connectedTenants[].tenant` | string | the tenant ID |
+| `intune.connectedTenants[].templates` | string[] | the CA's other templates connected to it |
 | `changes` | object[] | the settings that changed (or would); empty when none |
 | `changes[].field` | string | what changed, as the CA log names it: name, enabled, public requests, renewal, signing algorithm, validity, subject, key usage, extended key usage, basic constraints, authority information access, CRL distribution point, certificate policies, template policy, CT logs, SCEP, SCEP IP ACL |
 | `changes[].from` | string | its value before, as text |
@@ -4270,11 +4603,16 @@ With `--json`, the result is an object with these fields:
 | `trial.certificate.extensions[].value` | string | its value, as text |
 | `scepPassphrase` | string, optional | what happened to the SCEP passphrase: set, removed, or with `--dry-run` would be set or would be removed (never the passphrase) |
 | `scepPassphraseFile` | string, optional | with `--scep-passphrase` new, the `--out` file it was written to, alone on one line, readable by its owner only |
+| `scepIntune` | string, optional | what `--intune` did: connected, set, turned off, consent started (finish it with intuneConsent.url), or with `--dry-run` would be connected, would be connected through the consent, would be set, would be turned off |
+| `intuneConsent` | object, optional | with `--intune` connector and no `--intune-tenant`: the link a Microsoft tenant admin opens to approve the PKIaaS.io Intune Connector |
+| `intuneConsent.url` | string | Microsoft's admin consent page: open it in a browser logged in to the server as the same user, and sign in as an admin of the Microsoft tenant |
+| `intuneConsent.expiresAt` | string | finish the consent before this time, RFC 3339 UTC |
+| `scepBasicAuthCredentials` | string, optional | what happened to the Microsoft SCEP basic auth username and password: set, or with `--dry-run` would be set (never the values) |
 
 Side effects:
 
 - saves the revision's settings as the template's newest revision, marked as restored; nothing when they are current already, or with `--dry-run`
-- leaves the SCEP passphrase, Intune, Microsoft basic auth and CES as they are
+- leaves the SCEP passphrase, Intune, the Microsoft basic auth username and password, and CES as they are
 - Windows clients see changed settings in their next policy answer
 - the CA's log records the restore
 
@@ -4289,7 +4627,8 @@ pkiaas template revision show TEMPLATE N [--ca NAME|ID] [flags]
 Show one saved version of a template's settings: what `pkiaas template revision restore TEMPLATE N` would put
 back. TEMPLATE is its name in any case or its ID, in the CA `--ca` names (by default the active CA); N is the
 revision number from `pkiaas template revision list`. Revisions keep no secrets, so the SCEP passphrase, Intune
-and Microsoft basic auth are shown as they are now.
+and the Microsoft basic auth username and password are shown as they are now (basic auth on or off is the
+revision's).
 
 This command calls the PKIaaS server and needs a login.
 
@@ -4320,7 +4659,7 @@ With `--json`, the result is an object with these fields:
 | `via` | string | where it was saved: admin (the website's classic pages), app (the website), cli, api; migration: the settings when history started; created: as the template was made; outside: a change an older version of the server made |
 | `changed` | string[] | what changed from the revision before, as the CA log names it |
 | `restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
-| `template` | object | the revision's settings, as `pkiaas template show --json` has them; the SCEP passphrase, Intune and Microsoft basic auth as they are now, since revisions keep no secrets |
+| `template` | object | the revision's settings, as `pkiaas template show --json` has them; the SCEP passphrase, Intune and the Microsoft basic auth username and password as they are now, since revisions keep no secrets |
 | `template.id` | string | the template's ID (read-only) |
 | `template.name` | string or null | the template's name |
 | `template.revision` | integer | the revision of these settings (read-only); every change of settings adds one |
@@ -4366,13 +4705,14 @@ With `--json`, the result is an object with these fields:
 | `template.scep.stripRootFromGetCaCert` | boolean | GetCACert leaves out the root certificate |
 | `template.scep.microsoftCompatibility` | object | the Microsoft (NDES-style) endpoints |
 | `template.scep.microsoftCompatibility.enabled` | boolean | the Microsoft endpoints are on |
-| `template.scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (read-only; changed on the website) |
-| `template.scep.microsoftCompatibility.basicAuth.enabled` | boolean | it is on |
+| `template.scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (`--scep-basic-auth`) |
+| `template.scep.microsoftCompatibility.basicAuth.enabled` | boolean | basic authentication is on; it needs a stored username and password |
+| `template.scep.microsoftCompatibility.basicAuth.credentialsSet` | boolean | a username and password are stored (read-only; never shown; `--scep-basic-auth-username` sets them) |
 | `template.scep.ipAcl` | object | which IPv4 addresses may use SCEP |
 | `template.scep.ipAcl.scepRequests` | boolean | the ACL applies to SCEP requests |
 | `template.scep.ipAcl.microsoftUi` | boolean | the ACL applies to the Microsoft pages |
 | `template.scep.ipAcl.allowedIps` | string[] | the addresses allowed |
-| `template.scep.intune` | object | Intune (read-only; changed on the website) |
+| `template.scep.intune` | object | Intune (read-only here; `--intune` changes it) |
 | `template.scep.intune.enabled` | boolean | the template is connected to Intune |
 | `template.scep.intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
 | `template.scep.intune.tenant` | string or null | the Intune tenant; null when off |
@@ -4387,11 +4727,14 @@ pkiaas template show TEMPLATE [--ca NAME|ID] [flags]
 ```
 
 Show a template's settings, as the website's Edit Template page has them: who may request with it, how
-long certificates are valid, their subject and extensions, and SCEP. TEMPLATE is its name in any case or its ID,
-in the CA `--ca` names (by default the active CA). Secrets are never shown: only whether a SCEP passphrase is set.
+long certificates are valid, their subject and extensions, and SCEP with Intune and Microsoft basic auth. TEMPLATE is
+its name in any case or its ID, in the CA `--ca` names (by default the active CA). Secrets are never shown: only
+whether a SCEP passphrase, an Intune client secret or a basic auth username and password are stored.
 
-With `--json`, the result is the template as the API has it, with the CA. Edit that JSON and send it back with
-`pkiaas template update TEMPLATE --file FILE` to change several settings at once.
+With `--json`, the result is the template as the API has it, with the CA and, in intune, the Intune connection in
+detail: its app registration and the tenants the CA's other templates are connected to with the PKIaaS.io Intune
+Connector (for 'template update `--intune` connector `--intune-tenant` ID'). Edit that JSON and send it back with
+`pkiaas template update TEMPLATE --file FILE` to change several settings at once; ca and intune are ignored there.
 
 This command calls the PKIaaS server and needs a login.
 
@@ -4461,24 +4804,82 @@ With `--json`, the result is an object with these fields:
 | `scep.stripRootFromGetCaCert` | boolean | GetCACert leaves out the root certificate |
 | `scep.microsoftCompatibility` | object | the Microsoft (NDES-style) endpoints |
 | `scep.microsoftCompatibility.enabled` | boolean | the Microsoft endpoints are on |
-| `scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (read-only; changed on the website) |
-| `scep.microsoftCompatibility.basicAuth.enabled` | boolean | it is on |
+| `scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (`--scep-basic-auth`) |
+| `scep.microsoftCompatibility.basicAuth.enabled` | boolean | basic authentication is on; it needs a stored username and password |
+| `scep.microsoftCompatibility.basicAuth.credentialsSet` | boolean | a username and password are stored (read-only; never shown; `--scep-basic-auth-username` sets them) |
 | `scep.ipAcl` | object | which IPv4 addresses may use SCEP |
 | `scep.ipAcl.scepRequests` | boolean | the ACL applies to SCEP requests |
 | `scep.ipAcl.microsoftUi` | boolean | the ACL applies to the Microsoft pages |
 | `scep.ipAcl.allowedIps` | string[] | the addresses allowed |
-| `scep.intune` | object | Intune (read-only; changed on the website) |
+| `scep.intune` | object | Intune (read-only here; `--intune` changes it) |
 | `scep.intune.enabled` | boolean | the template is connected to Intune |
 | `scep.intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
 | `scep.intune.tenant` | string or null | the Intune tenant; null when off |
 | `rules` | object | request rules; always {} in this version |
+| `intune` | object, optional | 'template show' only: the Intune connection in detail, with the tenants the CA's other templates use; left out by servers without it |
+| `intune.enabled` | boolean | the template is connected to Intune |
+| `intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
+| `intune.tenant` | string or null | the Microsoft tenant (ID, or a domain name for an app registration); null when off |
+| `intune.applicationId` | string or null | the app registration's application (client) ID; null for the connector or when off |
+| `intune.clientSecretSet` | boolean | the app registration's client secret is stored (it is never shown) |
+| `intune.connectorAvailable` | boolean | the server offers the PKIaaS.io Intune Connector (`--intune` connector) |
+| `intune.connectedTenants` | object[] | tenants the CA's other templates are connected to with the connector: `--intune` connector `--intune-tenant` ID uses one without another consent |
+| `intune.connectedTenants[].tenant` | string | the tenant ID |
+| `intune.connectedTenants[].templates` | string[] | the CA's other templates connected to it |
+
+## pkiaas template starter
+
+List the starters templates are created from.
+
+```
+pkiaas template starter [flags]
+```
+
+Commands:
+
+- [`pkiaas template starter list`](reference.md#pkiaas-template-starter-list)
+
+## pkiaas template starter list
+
+List the starters templates are created from.
+
+```
+pkiaas template starter list [flags]
+```
+
+List the starters `pkiaas template create --starter` takes, as the website's Create Template page offers
+them: each holds the settings a new template starts with (key usage, extended key usage, validity, ...), which
+`pkiaas template update` changes afterwards. They are the same for every CA.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas template starter list
+pkiaas template starter list --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `starters` | object[] | the starters new templates are copied from, by ID |
+| `starters[].id` | integer | the starter's ID; `pkiaas template create --starter` takes it or the name |
+| `starters[].name` | string or null | the starter's name |
 
 ## pkiaas template update
 
-Change a template's settings and its SCEP passphrase.
+Change a template's settings, its SCEP passphrase, Intune and Microsoft basic auth.
 
 ```
-pkiaas template update TEMPLATE [--file FILE] [--enabled on|off] [--public-requests on|off] [--validity-days N] [--signing-algorithm NAME] [--policy-oid OID|none] [--scep on|off] [--scep-passphrase new --out FILE | --scep-passphrase none | --scep-passphrase-env NAME | --scep-passphrase-file FILE] [--dry-run] [--ca NAME|ID] [flags]
+pkiaas template update TEMPLATE [--file FILE] [--enabled on|off] [--public-requests on|off] [--validity-days N] [--signing-algorithm NAME] [--policy-oid OID|none] [--scep on|off] [--scep-passphrase new --out FILE | --scep-passphrase none | --scep-passphrase-env NAME | --scep-passphrase-file FILE] [--intune connector [--intune-tenant ID] | --intune app [--intune-tenant TENANT] [--intune-app-id ID] [--intune-client-secret-env NAME | --intune-client-secret-file FILE] | --intune off] [--scep-basic-auth on|off] [--scep-basic-auth-username NAME --scep-basic-auth-password-env NAME | --scep-basic-auth-password-file FILE] [--dry-run] [--ca NAME|ID] [flags]
 ```
 
 Change a template's settings, as the website's Edit Template page does. TEMPLATE is its name in any case or
@@ -4487,10 +4888,12 @@ Changing a template needs the modify privilege in its CA (error forbidden withou
 
 `--file` FILE (- for standard input) is the whole template as `pkiaas template show --json` writes it: edit that
 file and send it back to change several settings at once; its read-only fields (id, revision, modifiedAt,
-certificatePolicies.issued, scep.staticPassphraseSet, scep.intune, scep.microsoftCompatibility.basicAuth) and
-the ca field are ignored. The other flags change one setting each, also on top of `--file`: `--enabled` and
-`--public-requests` on\|off, `--validity-days` N, `--signing-algorithm` (sha256, sha384, sha512 or what the server
-offers), `--policy-oid` (the template's own certificate policy, or none), and `--scep` on\|off.
+certificatePolicies.issued, scep.staticPassphraseSet, scep.intune,
+scep.microsoftCompatibility.basicAuth.credentialsSet) and the ca and intune fields are ignored. The other flags
+change one setting each, also on top of `--file`: `--enabled` and `--public-requests` on\|off, `--validity-days` N,
+`--signing-algorithm` (sha256, sha384, sha512 or what the server offers), `--policy-oid` (the template's own
+certificate policy, or none), `--scep` on\|off, and `--scep-basic-auth` on\|off (basic authentication on the Microsoft
+SCEP compatibility endpoints, as NDES uses; on needs a stored username and password).
 
 Every change of settings is saved as a new revision (`pkiaas template revision list`). A change that reaches
 certificates (validity, signing algorithm, subject, extensions, policies, CT logs) is first signed on a throwaway
@@ -4503,6 +4906,28 @@ digits) and writes it to `--out` FILE, alone on one line, readable by you only (
 instead); `--scep-passphrase-env` NAME and `--scep-passphrase-file` FILE set your own (16 to 128 printable characters,
 never as an argument); `--scep-passphrase` none removes it. Some older SCEP devices accept only letters and digits.
 It is set after the settings are saved, and changes no revision.
+
+Microsoft SCEP basic auth's username and password: `--scep-basic-auth-username` NAME with the password from
+`--scep-basic-auth-password-env` NAME or `--scep-basic-auth-password-file` FILE (its first line; - for standard
+input), never as an argument. Both replace the stored ones (kept as hashes, never shown, no revision). They are
+set before the settings, so '`--scep-basic-auth` on' with them works on a template that has none yet. Turning basic
+auth off keeps them.
+
+Intune (Microsoft Intune / Endpoint Manager), set after the settings, with no revision:
+  `--intune` connector                     connect with the PKIaaS.io Intune Connector: no app registration or
+                                         client secret. Prints a link (and opens it where a browser can open):
+                                         someone logged in to the server as you opens it in a browser and signs in
+                                         as an admin of the Microsoft tenant within 15 minutes; the browser returns
+                                         to the template's SCEP tab. The command doesn't wait: `pkiaas template show`
+                                         shows the connection once it is done.
+  `--intune` connector `--intune-tenant` ID  use a tenant the CA's other templates are connected to already
+                                         (intune.connectedTenants in `pkiaas template show --json`), with no consent
+  `--intune` app `--intune-tenant` TENANT `--intune-app-id` ID `--intune-client-secret-env` NAME
+                                         the template's own app registration; the client secret comes from
+                                         `--intune-client-secret-env` or `--intune-client-secret-file`, never an
+                                         argument. A tenant, application ID or secret left out keeps the stored one
+                                         (the secret only with the same tenant and application ID).
+  `--intune` off                           turn Intune off (the connection or app registration is removed)
 
 The command reads the template, changes what the flags give, and sends it all back with the version it read. If
 someone changed the template in between, or since the `--file` was written (its revision differs), nothing is
@@ -4523,10 +4948,19 @@ Flags:
 | `--enabled` | string | turn the template on or off: only enabled templates take requests |
 | `--file` | string | the whole template as `pkiaas template show --json` writes it, from this file (- for standard input) |
 | `--force` | bool | replace the `--out` file if it exists |
+| `--intune` | string | connector: connect with the PKIaaS.io Intune Connector (a tenant admin's consent, or `--intune-tenant`); app: the template's own app registration; off: turn Intune off |
+| `--intune-app-id` | string | with `--intune` app: the app registration's application (client) ID |
+| `--intune-client-secret-env` | string | read the Intune app registration's client secret from this environment variable. Not with `--intune-client-secret-file`. |
+| `--intune-client-secret-file` | string | read the Intune app registration's client secret from this file's first line (- for standard input). Not with `--intune-client-secret-env`. |
+| `--intune-tenant` | string | the Microsoft tenant: with `--intune` connector, a tenant ID the CA's other templates are connected to; with `--intune` app, its ID or domain name |
 | `-o`, `--out` | string | the file to write (default: standard output, as with -) |
 | `--policy-oid` | string | the template's certificate policy OID, in dotted form (at most 50 characters), or none |
 | `--public-requests` | string | on or off: anyone may request a certificate on the CA's public page |
 | `--scep` | string | turn SCEP enrollment on or off |
+| `--scep-basic-auth` | string | turn Microsoft SCEP basic auth on or off (on needs a stored username and password) |
+| `--scep-basic-auth-password-env` | string | read the Microsoft SCEP basic auth password from this environment variable. Not with `--scep-basic-auth-password-file`. |
+| `--scep-basic-auth-password-file` | string | read the Microsoft SCEP basic auth password from this file's first line (- for standard input). Not with `--scep-basic-auth-password-env`. |
+| `--scep-basic-auth-username` | string | the Microsoft SCEP basic auth username, with the password from `--scep-basic-auth-password-env` or `--scep-basic-auth-password-file`; replaces the stored ones |
 | `--scep-passphrase` | string | new: make a SCEP passphrase (24 letters and digits) and write it to `--out`; none: remove it. Not with `--scep-passphrase-env`, `--scep-passphrase-file`. |
 | `--scep-passphrase-env` | string | read the SCEP passphrase from this environment variable. Not with `--scep-passphrase-file`, `--scep-passphrase`. |
 | `--scep-passphrase-file` | string | read the SCEP passphrase from this file's first line (- for standard input). Not with `--scep-passphrase-env`, `--scep-passphrase`. |
@@ -4543,6 +4977,10 @@ pkiaas template update "Web Server" --file web-server.json --json
 pkiaas template update f5IK8ghmT0 --scep on --scep-passphrase new --out scep-passphrase.txt
 pkiaas template update "Web Server" --scep-passphrase-env SCEP_PASSPHRASE --ca "Example CA"
 pkiaas template update "Web Server" --enabled off --json
+pkiaas template update "Intune Devices" --intune connector
+pkiaas template update "Intune Devices" --intune connector --intune-tenant 72f988bf-86f1-41af-91ab-2d7cd011db47
+pkiaas template update "Intune Devices" --intune app --intune-tenant contoso.com --intune-app-id b2f95117-ab5c-4dc4-86af-26e266b95dae --intune-client-secret-env INTUNE_SECRET
+pkiaas template update "Network Devices" --scep-basic-auth on --scep-basic-auth-username ndes --scep-basic-auth-password-env NDES_PASSWORD
 ```
 
 With `--json`, the result is an object with these fields:
@@ -4597,17 +5035,28 @@ With `--json`, the result is an object with these fields:
 | `scep.stripRootFromGetCaCert` | boolean | GetCACert leaves out the root certificate |
 | `scep.microsoftCompatibility` | object | the Microsoft (NDES-style) endpoints |
 | `scep.microsoftCompatibility.enabled` | boolean | the Microsoft endpoints are on |
-| `scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (read-only; changed on the website) |
-| `scep.microsoftCompatibility.basicAuth.enabled` | boolean | it is on |
+| `scep.microsoftCompatibility.basicAuth` | object | basic authentication on them (`--scep-basic-auth`) |
+| `scep.microsoftCompatibility.basicAuth.enabled` | boolean | basic authentication is on; it needs a stored username and password |
+| `scep.microsoftCompatibility.basicAuth.credentialsSet` | boolean | a username and password are stored (read-only; never shown; `--scep-basic-auth-username` sets them) |
 | `scep.ipAcl` | object | which IPv4 addresses may use SCEP |
 | `scep.ipAcl.scepRequests` | boolean | the ACL applies to SCEP requests |
 | `scep.ipAcl.microsoftUi` | boolean | the ACL applies to the Microsoft pages |
 | `scep.ipAcl.allowedIps` | string[] | the addresses allowed |
-| `scep.intune` | object | Intune (read-only; changed on the website) |
+| `scep.intune` | object | Intune (read-only here; `--intune` changes it) |
 | `scep.intune.enabled` | boolean | the template is connected to Intune |
 | `scep.intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
 | `scep.intune.tenant` | string or null | the Intune tenant; null when off |
 | `rules` | object | request rules; always {} in this version |
+| `intune` | object, optional | 'template show' only: the Intune connection in detail, with the tenants the CA's other templates use; left out by servers without it |
+| `intune.enabled` | boolean | the template is connected to Intune |
+| `intune.mode` | string or null | connector (the PKIaaS.io Intune Connector) or app (the template's own app registration); null when off |
+| `intune.tenant` | string or null | the Microsoft tenant (ID, or a domain name for an app registration); null when off |
+| `intune.applicationId` | string or null | the app registration's application (client) ID; null for the connector or when off |
+| `intune.clientSecretSet` | boolean | the app registration's client secret is stored (it is never shown) |
+| `intune.connectorAvailable` | boolean | the server offers the PKIaaS.io Intune Connector (`--intune` connector) |
+| `intune.connectedTenants` | object[] | tenants the CA's other templates are connected to with the connector: `--intune` connector `--intune-tenant` ID uses one without another consent |
+| `intune.connectedTenants[].tenant` | string | the tenant ID |
+| `intune.connectedTenants[].templates` | string[] | the CA's other templates connected to it |
 | `changes` | object[] | the settings that changed (or would); empty when none |
 | `changes[].field` | string | what changed, as the CA log names it: name, enabled, public requests, renewal, signing algorithm, validity, subject, key usage, extended key usage, basic constraints, authority information access, CRL distribution point, certificate policies, template policy, CT logs, SCEP, SCEP IP ACL |
 | `changes[].from` | string | its value before, as text |
@@ -4624,13 +5073,20 @@ With `--json`, the result is an object with these fields:
 | `trial.certificate.extensions[].value` | string | its value, as text |
 | `scepPassphrase` | string, optional | what happened to the SCEP passphrase: set, removed, or with `--dry-run` would be set or would be removed (never the passphrase) |
 | `scepPassphraseFile` | string, optional | with `--scep-passphrase` new, the `--out` file it was written to, alone on one line, readable by its owner only |
+| `scepIntune` | string, optional | what `--intune` did: connected, set, turned off, consent started (finish it with intuneConsent.url), or with `--dry-run` would be connected, would be connected through the consent, would be set, would be turned off |
+| `intuneConsent` | object, optional | with `--intune` connector and no `--intune-tenant`: the link a Microsoft tenant admin opens to approve the PKIaaS.io Intune Connector |
+| `intuneConsent.url` | string | Microsoft's admin consent page: open it in a browser logged in to the server as the same user, and sign in as an admin of the Microsoft tenant |
+| `intuneConsent.expiresAt` | string | finish the consent before this time, RFC 3339 UTC |
+| `scepBasicAuthCredentials` | string, optional | what happened to the Microsoft SCEP basic auth username and password: set, or with `--dry-run` would be set (never the values) |
 
 Side effects:
 
 - changes the template's settings on the server, only those given, as a new revision; nothing when it has them already, or with `--dry-run`
 - with `--scep-passphrase`, sets or removes the template's SCEP passphrase (no revision); with new, writes it to the `--out` file, readable by the owner only, or with `--out` - or to a terminal to standard output (the details then go to standard error and there is no result)
+- with `--scep-basic-auth-username`, replaces the Microsoft SCEP basic auth username and password (no revision), before the settings
+- with `--intune` connector\|app, connects the template to Intune or replaces its app registration (no revision); with `--intune` off, removes the connection; with `--intune` connector and no `--intune-tenant`, changes nothing yet: it prints Microsoft's consent link (and tries to open it in a browser), and the connection is made when a tenant admin completes it
 - Windows clients see changed settings in their next policy answer
-- the CA's log records the change, never the passphrase
+- the CA's log records the change, never the passphrase, client secret or password
 
 ## pkiaas version
 
@@ -4699,4 +5155,1810 @@ With `--json`, the result is an object with these fields:
 | `displayName` | string or null | the account's name |
 | `provider` | string | the identity provider the account signs in with, e.g. google |
 | `tokenSource` | string | where the token came from: environment (`PKIAAS_TOKEN`), keyring or file |
+
+## pkiaas windows
+
+Manage a CA's Windows enrollment (CEP/CES): policies, credentials, templates' Windows settings, issuance policies, and who received certificates.
+
+```
+pkiaas windows [flags]
+```
+
+Commands:
+
+- [`pkiaas windows credential`](reference.md#pkiaas-windows-credential)
+- [`pkiaas windows issuance`](reference.md#pkiaas-windows-issuance)
+- [`pkiaas windows issuance-policy`](reference.md#pkiaas-windows-issuance-policy)
+- [`pkiaas windows policy`](reference.md#pkiaas-windows-policy)
+- [`pkiaas windows template`](reference.md#pkiaas-windows-template)
+
+## pkiaas windows credential
+
+List a Windows enrollment policy's credentials (usernames and passwords Windows logs in with), show, create, update or delete one.
+
+```
+pkiaas windows credential [flags]
+```
+
+Commands:
+
+- [`pkiaas windows credential create`](reference.md#pkiaas-windows-credential-create)
+- [`pkiaas windows credential delete`](reference.md#pkiaas-windows-credential-delete)
+- [`pkiaas windows credential list`](reference.md#pkiaas-windows-credential-list)
+- [`pkiaas windows credential show`](reference.md#pkiaas-windows-credential-show)
+- [`pkiaas windows credential update`](reference.md#pkiaas-windows-credential-update)
+
+## pkiaas windows credential create
+
+Create a Windows enrollment credential, and save its password.
+
+```
+pkiaas windows credential create --policy NAME|ID --name NAME --username USERNAME --templates NAME|ID,...|--all-templates [--permit KIND:VALUE]... [--allow-wildcards on|off] [--requires-approval on|off] [--expires TIME] [--enabled on|off] --out FILE|- [--force] [--ca NAME|ID] [--idempotency-key KEY] [flags]
+```
+
+Create a credential for a Windows enrollment policy: a username and a password that Windows clients log in to the
+policy's CES with, to request certificates (it doesn't log in to pkiaas). `--policy` is the policy's name in any case
+or its ID, in the CA `--ca` names (by default the active CA); the policy needs password logins on.
+
+`--name` is what admins call it (1 to 255 characters); `--username` is what Windows sends: 1 to 64 letters, digits,
+".", "_" or "-", starting with a letter or digit, unique in the policy in any case (error username_taken).
+Say which templates it may request, one way or the other: `--templates` names some of the templates the policy offers
+(names or IDs, at least one), and `--all-templates` lets it request every template the policy offers, now and later.
+A credential with selected templates that are later deleted, or that the policy stops offering, loses them; left
+with none, it may request nothing. `--permit` limits the names its requests may hold, repeated, as KIND:VALUE:
+dns-suffix:example.com (the name and every name below it, by whole labels), dns:host.example.com (exactly that
+name), upn:example.com and email:example.com (that domain and its subdomains), ip:10.0.0.0/8 (a range); without it,
+any name the template allows. `--allow-wildcards` on lets a DNS name be a wildcard where a `--permit` covers it.
+`--requires-approval` on makes its requests wait for approval in pkiaas. `--expires` is when its logins stop: an RFC
+3339 time, a date (midnight in this computer's time zone), or how long from now (90d); without it, never.
+
+The password is a secret that the server makes and shows only once, to this command: save it with `--out` FILE,
+which writes it alone on one line, readable by you only (an existing file is replaced only with `--force`).
+Without `--out` it goes to standard output only when that is a terminal; in a pipe or captured output, or with
+`--json`, the command fails with secret_destination before it creates anything. `--out` - sends it to standard output
+anyway; the credential's details then go to standard error, and there is no result. The result never holds the
+password: it says where it went (passwordFile), with the CEP URL to give Windows.
+
+Each run is a new credential, unless it has the `--idempotency-key` of an earlier run and the same flags: within 24
+hours that gives the same credential, but never its password again, so the command fails with secret_shown and
+writes nothing; give it a new password then (`pkiaas windows credential update ID --policy POLICY --new-secret
+--out FILE`). A user can make 60 Windows enrollment passwords an hour.
+
+This command calls the PKIaaS server and needs a login.
+
+Its output (the Windows enrollment password) is a secret: it goes to `--out FILE`, to `--out -`, or to a terminal, never into a pipe without `--out -` or into a `--json` result (error `secret_destination`).
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--all-templates` | bool | it may request every template the policy offers, now and later (instead of `--templates`). Not with `--templates`. |
+| `--allow-wildcards` | string | on\|off: a DNS name may be a wildcard (*.example.com) where a `--permit` covers it (default: off) |
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--enabled` | string | on\|off: a disabled credential logs in nowhere. Default: `on`. |
+| `--expires` | string | when its logins stop working: RFC 3339, a date (midnight in this computer's time zone), or how long from now (12h, 90d) (default: never) |
+| `--force` | bool | replace the `--out` file if it exists |
+| `--idempotency-key` | string | repeat an earlier run with this key instead of creating a second credential (default: a new random key) |
+| `--name` | string | what admins call the credential, 1 to 255 characters |
+| `-o`, `--out` | string | the file to write (default: standard output, as with -) |
+| `--permit` | string, repeatable | a name the credential may ask for, as KIND:VALUE, repeated: dns-suffix:example.com, dns:host.example.com, upn:example.com, email:example.com, ip:10.0.0.0/8; none clears them (default: any name the template allows) |
+| `--policy` | string | the name or ID of the CA's Windows enrollment policy the credential logs in to (pkiaas windows policy list) |
+| `--requires-approval` | string | on\|off: its requests wait for approval in pkiaas before they are signed (default: off) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--templates` | string, repeatable | the names or IDs of the policy's templates it may request, at least one, comma-separated or repeated; replaces the whole list. Not with `--all-templates`. |
+| `--username` | string | the username Windows sends: 1 to 64 letters, digits, ".", "_" or "-"; unique in the policy |
+
+Examples:
+
+```sh
+pkiaas windows credential create --policy "Branch laptops" --name "Branch 12" --username branch12 --all-templates --out branch12.pw
+pkiaas windows credential create --policy "Branch laptops" --name "Branch 12" --username branch12 --all-templates --permit dns-suffix:branch12.example.com --permit ip:10.12.0.0/16 --expires 90d --out branch12.pw --json
+pkiaas windows credential create --policy 7k2m9q4x8c1v5b3n --name Kiosks --username kiosks --templates Workstation --requires-approval on --out - --ca "Example CA"
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `policy` | object | the Windows enrollment policy the credential logs in to |
+| `policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policy.name` | string | the policy's name (names aren't unique) |
+| `id` | integer | the credential's ID, which the 'windows credential' commands take |
+| `name` | string | what admins call the credential |
+| `username` | string or null | the username Windows logs in with; null for a credential migrated from the classic CES page that hasn't logged in since (give it one with 'update `--new-secret` `--username`') |
+| `origin` | string | created: made in pkiaas; legacy: migrated from the classic CES page |
+| `enabled` | boolean | a disabled credential logs in nowhere |
+| `templateAccess` | string | all: it may request every template the policy offers, now and later; selected: only templates (none when they were all deleted or the policy stopped offering them: it may then request nothing) |
+| `templates` | object[] | with templateAccess selected, the policy's templates it may request; empty with all |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `nameConstraints` | object or null | the names its requests may hold, as the API has them: {entries: [{kind, value}], allowWildcards}, kind dnsSuffix, dnsName, upnDomain, emailDomain or ipRange; null for any name the template allows |
+| `requiresApproval` | boolean | its requests wait for approval in pkiaas before they are signed |
+| `expiresAt` | string or null | when its logins stop working, RFC 3339 UTC; null for never |
+| `disabledAt` | string or null | when it was first disabled; null if never |
+| `lastUsedAt` | string or null | its last successful login; null if never |
+| `lastUsedIp` | string or null | the client IP of its last successful login |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `passwordFile` | string | the `--out` file the password was written to, alone on one line, readable by its owner only; it is shown only this once. Give it to Windows without reading it |
+| `cepUrl` | string | the policy's CEP URL for password logins, which Windows is given with the username and password |
+| `idempotencyKey` | string | the Idempotency-Key it was sent with: the same command with `--idempotency-key` and this key, within 24 hours, creates no second credential, but fails with secret_shown, since the password is shown only once |
+
+Side effects:
+
+- creates a credential in the Windows enrollment policy on the server; with the `--idempotency-key` of an earlier run (within 24 hours), nothing new
+- with `--out` FILE, writes its password to the file, readable by the owner only; with `--out` - or to a terminal, writes it to standard output, the details to standard error, and no result
+- the CA's log records it
+
+## pkiaas windows credential delete
+
+Delete a Windows enrollment credential.
+
+```
+pkiaas windows credential delete ID --policy NAME|ID [--yes] [--ca NAME|ID] [flags]
+```
+
+Delete a credential of a Windows enrollment policy, by its ID: its logins stop at once. The certificates it was
+issued and their issuance records stay; to stop it for a while instead, use `pkiaas windows credential update ID
+--enabled off`. `--policy` is the policy's name in any case or its ID, in the CA `--ca` names (by default the active CA).
+
+It shows the credential and asks to confirm; without a terminal, `--yes` is needed. It deletes the credential as it
+was shown: if someone changed it in between, nothing is deleted and it fails with windows_changed. A credential
+deleted already (e.g. by a retry after a lost answer) is reported as deleted.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--policy` | string | the name or ID of the CA's Windows enrollment policy (pkiaas windows policy list) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | delete without asking |
+
+Examples:
+
+```sh
+pkiaas windows credential delete 42 --policy "Branch laptops"
+pkiaas windows credential delete 42 --policy 7k2m9q4x8c1v5b3n --yes --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `policy` | object | the Windows enrollment policy the credential logs in to |
+| `policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policy.name` | string | the policy's name (names aren't unique) |
+| `id` | integer | the credential's ID, which the 'windows credential' commands take |
+| `name` | string | what admins call the credential |
+| `username` | string or null | the username Windows logs in with; null for a credential migrated from the classic CES page that hasn't logged in since (give it one with 'update `--new-secret` `--username`') |
+| `origin` | string | created: made in pkiaas; legacy: migrated from the classic CES page |
+| `enabled` | boolean | a disabled credential logs in nowhere |
+| `templateAccess` | string | all: it may request every template the policy offers, now and later; selected: only templates (none when they were all deleted or the policy stopped offering them: it may then request nothing) |
+| `templates` | object[] | with templateAccess selected, the policy's templates it may request; empty with all |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `nameConstraints` | object or null | the names its requests may hold, as the API has them: {entries: [{kind, value}], allowWildcards}, kind dnsSuffix, dnsName, upnDomain, emailDomain or ipRange; null for any name the template allows |
+| `requiresApproval` | boolean | its requests wait for approval in pkiaas before they are signed |
+| `expiresAt` | string or null | when its logins stop working, RFC 3339 UTC; null for never |
+| `disabledAt` | string or null | when it was first disabled; null if never |
+| `lastUsedAt` | string or null | its last successful login; null if never |
+| `lastUsedIp` | string or null | the client IP of its last successful login |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `deleted` | boolean | true: the credential is deleted and its logins stopped; the certificates it was issued stay |
+
+Side effects:
+
+- deletes the credential on the server: its logins stop at once; its certificates and issuance records stay
+- the CA's log records the delete
+
+## pkiaas windows credential list
+
+List a Windows enrollment policy's credentials.
+
+```
+pkiaas windows credential list --policy NAME|ID [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the credentials of a Windows enrollment policy: the usernames and passwords Windows clients log in to its CES
+with (they don't log in to pkiaas). `--policy` is the policy's name in any case or its ID, in the CA `--ca` names (by
+default the active CA). Passwords are never shown: the server keeps only what checks them.
+
+It lists the first `--limit` credentials (default 50, at most 1000); total says how many there are.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many credentials to list (1-1000). Default: `50`. |
+| `--policy` | string | the name or ID of the CA's Windows enrollment policy (pkiaas windows policy list) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows credential list --policy "Branch laptops"
+pkiaas windows credential list --policy 7k2m9q4x8c1v5b3n --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `policy` | object | the Windows enrollment policy |
+| `policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policy.name` | string | the policy's name (names aren't unique) |
+| `total` | integer | how many credentials the policy has; more than are listed when it exceeds `--limit` |
+| `credentials` | object[] | the first `--limit` credentials |
+| `credentials[].id` | integer | the credential's ID, which the 'windows credential' commands take |
+| `credentials[].name` | string | what admins call the credential |
+| `credentials[].username` | string or null | the username Windows logs in with; null for a credential migrated from the classic CES page that hasn't logged in since (give it one with 'update `--new-secret` `--username`') |
+| `credentials[].origin` | string | created: made in pkiaas; legacy: migrated from the classic CES page |
+| `credentials[].enabled` | boolean | a disabled credential logs in nowhere |
+| `credentials[].templateAccess` | string | all: it may request every template the policy offers, now and later; selected: only templates (none when they were all deleted or the policy stopped offering them: it may then request nothing) |
+| `credentials[].templates` | object[] | with templateAccess selected, the policy's templates it may request; empty with all |
+| `credentials[].templates[].id` | string | the template's ID |
+| `credentials[].templates[].name` | string or null | the template's name |
+| `credentials[].nameConstraints` | object or null | the names its requests may hold, as the API has them: {entries: [{kind, value}], allowWildcards}, kind dnsSuffix, dnsName, upnDomain, emailDomain or ipRange; null for any name the template allows |
+| `credentials[].requiresApproval` | boolean | its requests wait for approval in pkiaas before they are signed |
+| `credentials[].expiresAt` | string or null | when its logins stop working, RFC 3339 UTC; null for never |
+| `credentials[].disabledAt` | string or null | when it was first disabled; null if never |
+| `credentials[].lastUsedAt` | string or null | its last successful login; null if never |
+| `credentials[].lastUsedIp` | string or null | the client IP of its last successful login |
+| `credentials[].createdAt` | string | when it was created, RFC 3339 UTC |
+| `credentials[].updatedAt` | string | when it was last changed, RFC 3339 UTC |
+
+## pkiaas windows credential show
+
+Show a Windows enrollment credential's settings.
+
+```
+pkiaas windows credential show ID --policy NAME|ID [--ca NAME|ID] [flags]
+```
+
+Show a credential of a Windows enrollment policy, by its ID from `pkiaas windows credential list`: its username,
+templates, name constraints, approval, expiry and last login. `--policy` is the policy's name in any case or its ID,
+in the CA `--ca` names (by default the active CA). The password is never shown: the server keeps only what checks it.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--policy` | string | the name or ID of the CA's Windows enrollment policy (pkiaas windows policy list) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows credential show 42 --policy "Branch laptops"
+pkiaas windows credential show 42 --policy 7k2m9q4x8c1v5b3n --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `policy` | object | the Windows enrollment policy the credential logs in to |
+| `policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policy.name` | string | the policy's name (names aren't unique) |
+| `id` | integer | the credential's ID, which the 'windows credential' commands take |
+| `name` | string | what admins call the credential |
+| `username` | string or null | the username Windows logs in with; null for a credential migrated from the classic CES page that hasn't logged in since (give it one with 'update `--new-secret` `--username`') |
+| `origin` | string | created: made in pkiaas; legacy: migrated from the classic CES page |
+| `enabled` | boolean | a disabled credential logs in nowhere |
+| `templateAccess` | string | all: it may request every template the policy offers, now and later; selected: only templates (none when they were all deleted or the policy stopped offering them: it may then request nothing) |
+| `templates` | object[] | with templateAccess selected, the policy's templates it may request; empty with all |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `nameConstraints` | object or null | the names its requests may hold, as the API has them: {entries: [{kind, value}], allowWildcards}, kind dnsSuffix, dnsName, upnDomain, emailDomain or ipRange; null for any name the template allows |
+| `requiresApproval` | boolean | its requests wait for approval in pkiaas before they are signed |
+| `expiresAt` | string or null | when its logins stop working, RFC 3339 UTC; null for never |
+| `disabledAt` | string or null | when it was first disabled; null if never |
+| `lastUsedAt` | string or null | its last successful login; null if never |
+| `lastUsedIp` | string or null | the client IP of its last successful login |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+
+## pkiaas windows credential update
+
+Change a Windows enrollment credential, or give it a new password.
+
+```
+pkiaas windows credential update ID --policy NAME|ID [--name NAME] [--templates NAME|ID,...|--all-templates] [--permit KIND:VALUE]... [--allow-wildcards on|off] [--requires-approval on|off] [--expires TIME|never] [--enabled on|off] [--new-secret [--username USERNAME] --out FILE|- [--force] [--idempotency-key KEY]] [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Change a credential of a Windows enrollment policy, by its ID from `pkiaas windows credential list`. `--policy` is the
+policy's name in any case or its ID, in the CA `--ca` names (by default the active CA). Only the settings whose
+flags are given change; they are those of `pkiaas windows credential create`. `--templates` replaces its selected
+templates (at least one); `--all-templates` lets it request every template the policy offers. `--permit` replaces the whole list of names (`--permit` none removes them,
+so any name the template allows); `--allow-wildcards` alone changes only whether wildcards are allowed.
+`--expires` never removes the expiry. `--enabled` off stops its logins at once. The username can't be changed.
+
+`--new-secret` gives it a new password, which the server makes and shows only once; the old one stops working at
+once. It goes where `--out` says, as for `pkiaas windows credential create` (ADR 0019 rules: `--out` FILE, `--out` -, or
+a terminal; never a `--json` result). A credential migrated from the classic CES page that has no username yet
+needs `--username` with it. A lost password is never shown again: give the credential a new one.
+
+The command reads the credential, changes the settings given, and sends them all back with the version it read.
+If someone changed it in between, nothing is saved and it fails with windows_changed: run it again. When it
+already has the settings given, nothing is sent. `--dry-run` sends nothing and shows what would change.
+
+This command calls the PKIaaS server and needs a login.
+
+Its output (the Windows enrollment password, with --new-secret) is a secret: it goes to `--out FILE`, to `--out -`, or to a terminal, never into a pipe without `--out -` or into a `--json` result (error `secret_destination`).
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--all-templates` | bool | it may request every template the policy offers, now and later (instead of `--templates`). Not with `--templates`. |
+| `--allow-wildcards` | string | on\|off: a DNS name may be a wildcard (*.example.com) where a `--permit` covers it (default: off) |
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | send nothing; show what would change |
+| `--enabled` | string | on\|off: a disabled credential logs in nowhere |
+| `--expires` | string | when its logins stop working: RFC 3339, a date (midnight in this computer's time zone), or how long from now (12h, 90d); never removes the expiry |
+| `--force` | bool | replace the `--out` file if it exists |
+| `--idempotency-key` | string | with `--new-secret`: repeat an earlier run with this key instead of making another password (default: a new random key) |
+| `--name` | string | what admins call the credential, 1 to 255 characters |
+| `--new-secret` | bool | give the credential a new password, shown once (to `--out`); the old one stops working |
+| `-o`, `--out` | string | the file to write (default: standard output, as with -) |
+| `--permit` | string, repeatable | a name the credential may ask for, as KIND:VALUE, repeated: dns-suffix:example.com, dns:host.example.com, upn:example.com, email:example.com, ip:10.0.0.0/8; none clears them (default: any name the template allows) |
+| `--policy` | string | the name or ID of the CA's Windows enrollment policy (pkiaas windows policy list) |
+| `--requires-approval` | string | on\|off: its requests wait for approval in pkiaas before they are signed (default: off) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--templates` | string, repeatable | the names or IDs of the policy's templates it may request, at least one, comma-separated or repeated; replaces the whole list. Not with `--all-templates`. |
+| `--username` | string | with `--new-secret`, for a migrated credential without a username: the username to give it |
+
+Examples:
+
+```sh
+pkiaas windows credential update 42 --policy "Branch laptops" --enabled off
+pkiaas windows credential update 42 --policy "Branch laptops" --permit dns-suffix:branch12.example.com --expires never --dry-run
+pkiaas windows credential update 42 --policy "Branch laptops" --new-secret --out branch12.pw --json
+pkiaas windows credential update 7 --policy 7k2m9q4x8c1v5b3n --new-secret --username legacy7 --out legacy7.pw --ca "Example CA"
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `policy` | object | the Windows enrollment policy the credential logs in to |
+| `policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policy.name` | string | the policy's name (names aren't unique) |
+| `id` | integer | the credential's ID, which the 'windows credential' commands take |
+| `name` | string | what admins call the credential |
+| `username` | string or null | the username Windows logs in with; null for a credential migrated from the classic CES page that hasn't logged in since (give it one with 'update `--new-secret` `--username`') |
+| `origin` | string | created: made in pkiaas; legacy: migrated from the classic CES page |
+| `enabled` | boolean | a disabled credential logs in nowhere |
+| `templateAccess` | string | all: it may request every template the policy offers, now and later; selected: only templates (none when they were all deleted or the policy stopped offering them: it may then request nothing) |
+| `templates` | object[] | with templateAccess selected, the policy's templates it may request; empty with all |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `nameConstraints` | object or null | the names its requests may hold, as the API has them: {entries: [{kind, value}], allowWildcards}, kind dnsSuffix, dnsName, upnDomain, emailDomain or ipRange; null for any name the template allows |
+| `requiresApproval` | boolean | its requests wait for approval in pkiaas before they are signed |
+| `expiresAt` | string or null | when its logins stop working, RFC 3339 UTC; null for never |
+| `disabledAt` | string or null | when it was first disabled; null if never |
+| `lastUsedAt` | string or null | its last successful login; null if never |
+| `lastUsedIp` | string or null | the client IP of its last successful login |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the credential is as it is now |
+| `changes` | object[] | the settings that changed (or would, with `--dry-run`); empty if none |
+| `changes[].field` | string | the setting, as the result names it |
+| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
+| `changes[].to` | string | its value after, as from |
+| `newSecret` | boolean, optional | true with `--new-secret`: the credential got a new password (or would, with `--dry-run`), and the old one stopped working |
+| `passwordFile` | string, optional | with `--new-secret`: the `--out` file the new password was written to, alone on one line, readable by its owner only; shown only this once |
+| `idempotencyKey` | string, optional | with `--new-secret`: the Idempotency-Key the new password was asked with; a rerun with it makes no other password, but fails with secret_shown |
+
+Side effects:
+
+- changes the credential's settings on the server, only those given; nothing when it already has them, or with `--dry-run`
+- with `--new-secret`, gives it a new password and writes it to `--out` (owner-only), or to standard output with `--out` - or a terminal; the old password stops working
+- the CA's log records the change
+
+## pkiaas windows issuance
+
+List who received certificates through a CA's Windows enrollment policies.
+
+```
+pkiaas windows issuance [flags]
+```
+
+Commands:
+
+- [`pkiaas windows issuance list`](reference.md#pkiaas-windows-issuance-list)
+
+## pkiaas windows issuance list
+
+List who received certificates through Windows enrollment, newest first.
+
+```
+pkiaas windows issuance list [--policy NAME|ID] [--credential ID] [--template NAME|ID] [--method METHOD] [--since TIME] [--until TIME] [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the certificate requests Windows clients made through a CA's Windows enrollment policies, by default the
+active CA's, newest first: the policy, the template and the Windows revision the client saw, how it logged in, the
+credential, the client IP, and the certificate's serial (none while a request waits for approval). Renewals name
+the certificate they renew, and carry the credential of the first issuance they descend from (originalCredential).
+
+Filters narrow the list and combine with AND: `--policy` (name in any case or ID), `--credential` (an ID from `pkiaas
+windows credential list`: its issuances and the renewals that descend from them), `--template` (name in any case or
+ID), `--method` (password, certificate, renewal, kerberos or adPassword), `--since` TIME and `--until` TIME (an RFC 3339
+time, a date, midnight in this computer's time zone, or how long ago: 90m, 24h, 7d). It lists the first `--limit`
+(default 50, at most 1000); total says how many match. It changes nothing.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--credential` | string | only issuances of this credential (its ID) and the renewals that descend from them |
+| `--limit` | int | how many issuances to list (1-1000). Default: `50`. |
+| `--method` | string | only issuances whose client logged in this way: password, certificate, renewal, kerberos, adPassword |
+| `--policy` | string | only issuances through this Windows enrollment policy (name or ID) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--since` | string | only requests made at TIME or later: RFC 3339, a date, or how long ago (90m, 24h, 7d) |
+| `--template` | string | only issuances of this template (name or ID) |
+| `--until` | string | only requests made before TIME, as `--since` |
+
+Examples:
+
+```sh
+pkiaas windows issuance list --since 7d
+pkiaas windows issuance list --policy "Branch laptops" --method renewal --json
+pkiaas windows issuance list --credential 42 --since 2026-11-01 --until 2026-11-08 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `since` | string, optional | the time `--since` stands for (RFC 3339, UTC); only with `--since` |
+| `until` | string, optional | the time `--until` stands for (RFC 3339, UTC); only with `--until` |
+| `total` | integer | how many issuances match; more than are listed when it exceeds `--limit` |
+| `issuances` | object[] | the first `--limit` matching issuances, newest first |
+| `issuances[].requestId` | integer | the certificate request, which Windows keeps while it waits |
+| `issuances[].createdAt` | string | when the request was stored, RFC 3339 UTC |
+| `issuances[].issuedAt` | string or null | when the certificate was issued; null while the request waits |
+| `issuances[].serial` | string or null | the certificate's serial, which `pkiaas cert show` takes; null while the request waits |
+| `issuances[].policy` | object or null | the policy the client asked; null once it is deleted |
+| `issuances[].policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `issuances[].policy.name` | string | the policy's name (names aren't unique) |
+| `issuances[].template` | object or null | the template; null once it is deleted |
+| `issuances[].template.id` | string | the template's ID |
+| `issuances[].template.name` | string or null | the template's name |
+| `issuances[].templateOid` | string | the template's Windows OID the client asked for |
+| `issuances[].templateRevision` | string | the template's Windows revision the client saw, major.minor |
+| `issuances[].method` | string | how the client logged in: password, certificate, renewal (key-based), kerberos or adPassword |
+| `issuances[].credential` | object or null | the credential the client logged in with (password logins); null for other logins |
+| `issuances[].credential.id` | integer | the credential's ID |
+| `issuances[].credential.name` | string or null | the credential's name; null once it is deleted |
+| `issuances[].originalCredential` | object or null | the credential of the first issuance its renewals descend from; null for none |
+| `issuances[].originalCredential.id` | integer | the credential's ID |
+| `issuances[].originalCredential.name` | string or null | the credential's name; null once it is deleted |
+| `issuances[].renewedFromSerial` | string or null | the serial of the certificate a renewal renews; null if it isn't a renewal |
+| `issuances[].authSerial` | string or null | the serial of the certificate the client logged in with (certificate logins and renewals) |
+| `issuances[].sid` | string or null | the caller's AD SID, with Kerberos or AD password logins |
+| `issuances[].clientIp` | string | the client's IP address |
+
+## pkiaas windows issuance-policy
+
+List a CA's issuance policies (certificate policy OIDs Windows templates can require), show, create, update or delete one.
+
+```
+pkiaas windows issuance-policy [flags]
+```
+
+Commands:
+
+- [`pkiaas windows issuance-policy create`](reference.md#pkiaas-windows-issuance-policy-create)
+- [`pkiaas windows issuance-policy delete`](reference.md#pkiaas-windows-issuance-policy-delete)
+- [`pkiaas windows issuance-policy list`](reference.md#pkiaas-windows-issuance-policy-list)
+- [`pkiaas windows issuance-policy show`](reference.md#pkiaas-windows-issuance-policy-show)
+- [`pkiaas windows issuance-policy update`](reference.md#pkiaas-windows-issuance-policy-update)
+
+## pkiaas windows issuance-policy create
+
+Create an issuance policy.
+
+```
+pkiaas windows issuance-policy create --name NAME [--cps-url URL] [--oid OID] [--ca NAME|ID] [--idempotency-key KEY] [flags]
+```
+
+Create an issuance policy in a CA, by default the active CA: a certificate policy OID that templates' Windows
+settings can require. `--name` is its name (1 to 255 characters); `--cps-url` the address of its practice statement,
+given in certificates. Without `--oid`, it gets an OID under the platform's OID root; `--oid` gives your own OID,
+outside that root and PKIaaS.io's arc 1.3.6.1.4.1.67606 (e.g. under your organisation's arc). The policy is tried by signing throwaway certificates with
+it before it is saved; one that would break signing is refused (http_400 → usage).
+
+Each run is a new issuance policy, unless it has the `--idempotency-key` of an earlier run and the same flags:
+within 24 hours that gives the earlier result instead of a second one. Without `--idempotency-key`, the CLI makes a
+key and reports it (idempotencyKey), and uses it when it retries by itself.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--cps-url` | string | the address of the policy's practice statement, given in certificates: an http or https URL of printable ASCII without $ (default: none) |
+| `--idempotency-key` | string | repeat an earlier run with this key instead of creating a second issuance policy (default: a new random key) |
+| `--name` | string | the issuance policy's name, 1 to 255 characters |
+| `--oid` | string | your own OID for it, outside the platform's OID root and PKIaaS.io's arc 1.3.6.1.4.1.67606 (default: one allocated under that root) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows issuance-policy create --name "Medium assurance"
+pkiaas windows issuance-policy create --name "Medium assurance" --cps-url https://example.com/cps --json
+pkiaas windows issuance-policy create --name "Our high assurance" --oid 1.3.6.1.4.1.99999.1.3 --ca "Example CA" --idempotency-key 8e03978e-40d5-43e8-bc93-6894a57f9324 --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the issuance policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
+| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
+| `name` | string | the policy's name |
+| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `idempotencyKey` | string | the Idempotency-Key it was sent with: the same command with `--idempotency-key` and this key, within 24 hours, gives this result again instead of a second policy |
+
+Side effects:
+
+- creates an issuance policy in the CA on the server, after trying it on throwaway certificates; with the `--idempotency-key` of an earlier run (within 24 hours), nothing new
+- the CA's log records it
+
+## pkiaas windows issuance-policy delete
+
+Delete an issuance policy.
+
+```
+pkiaas windows issuance-policy delete OID [--yes] [--ca NAME|ID] [flags]
+```
+
+Delete an issuance policy of a CA, by default the active CA's, by its OID. While a template's Windows settings
+require it, it isn't deleted (issuance_policy_in_use): take it out of them first (`pkiaas windows template
+update`). Certificates already issued keep its OID.
+
+It shows the policy and asks to confirm; without a terminal, `--yes` is needed. If someone changed it since it was
+shown, nothing is deleted and it fails with windows_changed. One deleted already is reported as deleted.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | delete without asking |
+
+Examples:
+
+```sh
+pkiaas windows issuance-policy delete 1.3.6.1.4.1.32473.2.7
+pkiaas windows issuance-policy delete 1.3.6.1.4.1.32473.2.7 --yes --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the issuance policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
+| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
+| `name` | string | the policy's name |
+| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `deleted` | boolean | true: the issuance policy is deleted; certificates that carry its OID keep it |
+
+Side effects:
+
+- deletes the issuance policy on the server; certificates already issued keep its OID
+- the CA's log records the delete
+
+## pkiaas windows issuance-policy list
+
+List a CA's issuance policies.
+
+```
+pkiaas windows issuance-policy list [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the issuance policies of a CA, by default the active CA's: certificate policy OIDs, each with a name and an
+optional practice statement (CPS) address, that a template's Windows settings can require (`pkiaas windows template
+update`, issuance.policies), so its certificates carry them. The OID is what the other 'windows issuance-policy'
+commands take.
+
+It lists the first `--limit` issuance policies (default 50, at most 1000); total says how many there are.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many issuance policies to list (1-1000). Default: `50`. |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows issuance-policy list
+pkiaas windows issuance-policy list --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the issuance policies belong to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `total` | integer | how many issuance policies the CA has; more than are listed when it exceeds `--limit` |
+| `policies` | object[] | the first `--limit` issuance policies |
+| `policies[].oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
+| `policies[].oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
+| `policies[].name` | string | the policy's name |
+| `policies[].cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
+| `policies[].createdAt` | string | when it was created, RFC 3339 UTC |
+| `policies[].updatedAt` | string | when it was last changed, RFC 3339 UTC |
+
+## pkiaas windows issuance-policy show
+
+Show an issuance policy.
+
+```
+pkiaas windows issuance-policy show OID [--ca NAME|ID] [flags]
+```
+
+Show an issuance policy of a CA, by default the active CA's, by its OID from `pkiaas windows issuance-policy list`:
+its name, where its OID comes from, and its practice statement (CPS) address.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows issuance-policy show 1.3.6.1.4.1.32473.2.7
+pkiaas windows issuance-policy show 1.3.6.1.4.1.32473.2.7 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the issuance policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
+| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
+| `name` | string | the policy's name |
+| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+
+## pkiaas windows issuance-policy update
+
+Rename an issuance policy or change its practice statement address.
+
+```
+pkiaas windows issuance-policy update OID [--name NAME] [--cps-url URL|none] [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Change an issuance policy of a CA, by default the active CA's, by its OID: `--name` renames it, `--cps-url` changes
+the address of its practice statement (none removes it). The OID never changes. Certificates issued from now on
+carry the new address; the policy is tried on throwaway certificates before it is saved.
+
+The command reads the policy, changes what is given, and sends it back with the version it read. If someone
+changed it in between, nothing is saved and it fails with windows_changed: run it again. When it already has the
+settings given, nothing is sent. `--dry-run` sends nothing and shows what would change.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--cps-url` | string | the address of the policy's practice statement, given in certificates: an http or https URL of printable ASCII without $; none removes it |
+| `--dry-run` | bool | send nothing; show what would change |
+| `--name` | string | the issuance policy's new name, 1 to 255 characters |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows issuance-policy update 1.3.6.1.4.1.32473.2.7 --cps-url https://example.com/cps/v2 --dry-run
+pkiaas windows issuance-policy update 1.3.6.1.4.1.32473.2.7 --name "Medium assurance (2026)" --cps-url none --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the issuance policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
+| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
+| `name` | string | the policy's name |
+| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the policy is as it is now |
+| `changes` | object[] | the settings that changed (or would, with `--dry-run`); empty if none |
+| `changes[].field` | string | the setting, as the result names it |
+| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
+| `changes[].to` | string | its value after, as from |
+
+Side effects:
+
+- changes the issuance policy's name or CPS address on the server, after trying it on throwaway certificates; nothing when it already has them, or with `--dry-run`
+- certificates issued from now on carry the new CPS address; the CA's log records the change
+
+## pkiaas windows policy
+
+List a CA's Windows enrollment policies, show one, create, update or delete one, and its revisions.
+
+```
+pkiaas windows policy [flags]
+```
+
+Commands:
+
+- [`pkiaas windows policy create`](reference.md#pkiaas-windows-policy-create)
+- [`pkiaas windows policy delete`](reference.md#pkiaas-windows-policy-delete)
+- [`pkiaas windows policy list`](reference.md#pkiaas-windows-policy-list)
+- [`pkiaas windows policy revision`](reference.md#pkiaas-windows-policy-revision)
+- [`pkiaas windows policy show`](reference.md#pkiaas-windows-policy-show)
+- [`pkiaas windows policy update`](reference.md#pkiaas-windows-policy-update)
+
+## pkiaas windows policy create
+
+Create a Windows enrollment policy.
+
+```
+pkiaas windows policy create --name NAME [--friendly-name NAME] [--templates NAME|ID,...] [--revoke-on-renewal NAME|ID,...] [--allow-password on|off] [--allow-certificate on|off] [--allow-renewal on|off] [--refresh-hours N] [--enabled on|off] [--dry-run] [--ca NAME|ID] [--idempotency-key KEY] [flags]
+```
+
+Create a Windows enrollment (CEP/CES) policy in a CA, by default the active CA. Windows clients are given its CEP
+URL (`pkiaas windows policy show`), log in as it allows, and are offered its templates.
+
+`--name` is what admins call it (1 to 255 characters; names aren't unique), `--friendly-name` what Windows shows
+(default: the name). `--templates` are the names (any case) or IDs of the CA's templates it offers, comma-separated
+or repeated; each needs Windows settings (`pkiaas windows template update`), and no two may share a Windows name.
+`--revoke-on-renewal` names offered templates whose renewals through this policy revoke the certificate they renew.
+
+Logins: `--allow-password` (default on) lets clients log in with a credential of the policy (`pkiaas windows
+credential create`); `--allow-renewal` (default on) lets them renew a certificate by signing with its key, without
+a login; `--allow-certificate` (default on) lets them log in with a certificate from the CA, for renewals.
+Kerberos and AD password logins need an enrollment proxy, which isn't available yet. `--refresh-hours` is how long
+Windows keeps the policy before asking again (default 8, as AD CS). `--enabled` off creates it switched off.
+
+`--dry-run` checks the flags and the templates, shows what would be created, and sends nothing. Each run is a new
+policy, unless it has the `--idempotency-key` of an earlier run (any text, e.g. a UUID) and the same flags: within
+24 hours that gives the earlier result instead of a second policy. Without `--idempotency-key`, the CLI makes a key
+and reports it (idempotencyKey), and uses it when it retries by itself.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--allow-certificate` | string | on\|off: clients may log in with a certificate from the CA (renewals only). Default: `on`. |
+| `--allow-password` | string | on\|off: clients may log in with a credential of the policy (username and password). Default: `on`. |
+| `--allow-renewal` | string | on\|off: clients may renew a certificate by signing with its key (key-based renewal). Default: `on`. |
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | send nothing; show what would be created |
+| `--enabled` | string | on\|off: whether Windows is answered; a disabled policy answers as if it didn't exist. Default: `on`. |
+| `--friendly-name` | string | what Windows shows for the policy (default on create: the name) |
+| `--idempotency-key` | string | repeat an earlier run with this key instead of creating a second policy (default: a new random key) |
+| `--name` | string | the policy's name, 1 to 255 characters; names aren't unique |
+| `--refresh-hours` | int | how many hours Windows keeps the policy before it asks again (1-8760). Default: `8`. |
+| `--revoke-on-renewal` | string, repeatable | offered templates whose renewals revoke the certificate they renew, comma-separated or repeated; replaces the whole list, "" clears it |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--templates` | string, repeatable | the names or IDs of the CA's templates the policy offers, comma-separated or repeated; replaces the whole list, "" clears it |
+
+Examples:
+
+```sh
+pkiaas windows policy create --name "Branch laptops" --templates Workstation
+pkiaas windows policy create --name "Branch laptops" --templates "Workstation,Web Server" --revoke-on-renewal Workstation --dry-run
+pkiaas windows policy create --name Servers --templates f5IK8ghmT0 --allow-certificate on --ca "Example CA" --idempotency-key 8e03978e-40d5-43e8-bc93-6894a57f9324 --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `name` | string | what admins call the policy; names aren't unique |
+| `friendlyName` | string | what Windows shows for the policy |
+| `guid` | string | the policy ID Windows keys on |
+| `enabled` | boolean | a disabled policy answers Windows as if it didn't exist |
+| `refreshHours` | integer | how many hours Windows keeps the policy before it asks again (the API's nextUpdateHours) |
+| `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
+| `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
+| `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
+| `allowKerberos` | boolean | Kerberos logins; always false until an enrollment proxy is available |
+| `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
+| `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `revokeOnRenewal` | object[] | offered templates whose renewals through this policy revoke the certificate they renew |
+| `revokeOnRenewal[].id` | string | the template's ID |
+| `revokeOnRenewal[].name` | string or null | the template's name |
+| `revision` | integer | rises with every change; `pkiaas windows policy revision list` lists them |
+| `urls` | object | where Windows finds the policy |
+| `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
+| `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
+| `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
+| `urls.ces` | object | the policy's CES URLs; the policy answer names each only while its login method is on |
+| `urls.ces.password` | string | CES for username and password logins |
+| `urls.ces.renewal` | string | CES for key-based renewal |
+| `urls.ces.certificate` | string | CES for logins with a certificate from the CA (renewals only) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent; the fields are what would be sent, without what the server fills in (id, guid, urls, times) |
+| `idempotencyKey` | string | the Idempotency-Key it was sent with: the same command with `--idempotency-key` and this key, within 24 hours, gives this result again instead of a second policy |
+
+Side effects:
+
+- creates a Windows enrollment policy in the CA on the server; with the `--idempotency-key` of an earlier run (within 24 hours), or with `--dry-run`, nothing new
+- the policy's history records it as revision 1, and the CA's log records it
+
+## pkiaas windows policy delete
+
+Delete a Windows enrollment policy and its credentials.
+
+```
+pkiaas windows policy delete NAME|ID [--yes] [--ca NAME|ID] [flags]
+```
+
+Delete a Windows enrollment policy of a CA, by default the active CA's, by its name in any case or its ID, with its
+credentials: Windows clients pointed at it get no policy any more, and can't enroll or renew through it.
+Certificates already issued stay valid, and the policy's issuances and history stay.
+
+It shows the policy and asks to confirm; without a terminal, `--yes` is needed. It deletes the policy as it was
+shown: if someone changed it in between, nothing is deleted and it fails with windows_changed. A policy deleted
+already (e.g. by a retry after a lost answer) is reported as deleted.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | delete without asking |
+
+Examples:
+
+```sh
+pkiaas windows policy delete "Branch laptops"
+pkiaas windows policy delete 7k2m9q4x8c1v5b3n --yes --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `name` | string | what admins call the policy; names aren't unique |
+| `friendlyName` | string | what Windows shows for the policy |
+| `guid` | string | the policy ID Windows keys on |
+| `enabled` | boolean | a disabled policy answers Windows as if it didn't exist |
+| `refreshHours` | integer | how many hours Windows keeps the policy before it asks again (the API's nextUpdateHours) |
+| `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
+| `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
+| `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
+| `allowKerberos` | boolean | Kerberos logins; always false until an enrollment proxy is available |
+| `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
+| `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `revokeOnRenewal` | object[] | offered templates whose renewals through this policy revoke the certificate they renew |
+| `revokeOnRenewal[].id` | string | the template's ID |
+| `revokeOnRenewal[].name` | string or null | the template's name |
+| `revision` | integer | rises with every change; `pkiaas windows policy revision list` lists them |
+| `urls` | object | where Windows finds the policy |
+| `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
+| `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
+| `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
+| `urls.ces` | object | the policy's CES URLs; the policy answer names each only while its login method is on |
+| `urls.ces.password` | string | CES for username and password logins |
+| `urls.ces.renewal` | string | CES for key-based renewal |
+| `urls.ces.certificate` | string | CES for logins with a certificate from the CA (renewals only) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `deleted` | boolean | true: the policy and its credentials are deleted; its issuances and history stay |
+
+Side effects:
+
+- deletes the policy and its credentials on the server: Windows clients using it can't enroll or renew through it any more
+- its issuances, its history and the certificates issued stay; the CA's log records the delete
+
+## pkiaas windows policy list
+
+List a CA's Windows enrollment policies.
+
+```
+pkiaas windows policy list [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the Windows enrollment (CEP/CES) policies of a CA, by default the active CA's, by name. A policy is what
+Windows clients are pointed at (its CEP URL): it offers some of the CA's templates and says how clients log in.
+The ID is what `--policy` and the other 'windows policy' commands take; names aren't unique.
+
+It lists the first `--limit` policies (default 50, at most 1000); total says how many there are.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many policies to list (1-1000). Default: `50`. |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows policy list
+pkiaas windows policy list --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policies belong to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `total` | integer | how many policies the CA has; more than are listed when it exceeds `--limit` |
+| `policies` | object[] | the first `--limit` policies, by name |
+| `policies[].id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policies[].name` | string | what admins call the policy; names aren't unique |
+| `policies[].friendlyName` | string | what Windows shows for the policy |
+| `policies[].guid` | string | the policy ID Windows keys on |
+| `policies[].enabled` | boolean | a disabled policy answers Windows as if it didn't exist |
+| `policies[].refreshHours` | integer | how many hours Windows keeps the policy before it asks again (the API's nextUpdateHours) |
+| `policies[].allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
+| `policies[].allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
+| `policies[].allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
+| `policies[].allowKerberos` | boolean | Kerberos logins; always false until an enrollment proxy is available |
+| `policies[].allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
+| `policies[].templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
+| `policies[].templates[].id` | string | the template's ID |
+| `policies[].templates[].name` | string or null | the template's name |
+| `policies[].revokeOnRenewal` | object[] | offered templates whose renewals through this policy revoke the certificate they renew |
+| `policies[].revokeOnRenewal[].id` | string | the template's ID |
+| `policies[].revokeOnRenewal[].name` | string or null | the template's name |
+| `policies[].revision` | integer | rises with every change; `pkiaas windows policy revision list` lists them |
+| `policies[].urls` | object | where Windows finds the policy |
+| `policies[].urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
+| `policies[].urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
+| `policies[].urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
+| `policies[].urls.ces` | object | the policy's CES URLs; the policy answer names each only while its login method is on |
+| `policies[].urls.ces.password` | string | CES for username and password logins |
+| `policies[].urls.ces.renewal` | string | CES for key-based renewal |
+| `policies[].urls.ces.certificate` | string | CES for logins with a certificate from the CA (renewals only) |
+| `policies[].createdAt` | string | when it was created, RFC 3339 UTC |
+| `policies[].updatedAt` | string | when it was last changed, RFC 3339 UTC |
+
+## pkiaas windows policy revision
+
+A Windows enrollment policy's saved versions: list them, show one, restore one.
+
+```
+pkiaas windows policy revision [flags]
+```
+
+Commands:
+
+- [`pkiaas windows policy revision list`](reference.md#pkiaas-windows-policy-revision-list)
+- [`pkiaas windows policy revision restore`](reference.md#pkiaas-windows-policy-revision-restore)
+- [`pkiaas windows policy revision show`](reference.md#pkiaas-windows-policy-revision-show)
+
+## pkiaas windows policy revision list
+
+List a Windows enrollment policy's revisions, newest first.
+
+```
+pkiaas windows policy revision list POLICY [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the saved versions of a Windows enrollment policy, newest first: when each was saved, by whom, from where,
+and what changed. POLICY is its name in any case or its ID, in the CA `--ca` names (by default the active CA).
+Every change of the policy, its templates included, adds one revision.
+
+It lists the first `--limit` revisions (default 50, at most 1000); total says how many there are. `pkiaas windows
+policy revision show POLICY N` shows one, and `pkiaas windows policy revision restore POLICY N` puts it back.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many revisions to list (1-1000). Default: `50`. |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows policy revision list "Branch laptops"
+pkiaas windows policy revision list 7k2m9q4x8c1v5b3n --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `policy` | object | the policy |
+| `policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policy.name` | string | the policy's name (names aren't unique) |
+| `total` | integer | how many revisions it has; more than are listed when it exceeds `--limit` |
+| `items` | object[] | the first `--limit` revisions, newest first |
+| `items[].revision` | integer | the revision number |
+| `items[].savedAt` | string | when it was saved, RFC 3339 UTC |
+| `items[].by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
+| `items[].via` | string | where it was saved: app (the website), cli, api (another API client); found: the policy or settings as they were when their history started, recorded at their first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
+| `items[].changed` | string[] | added, removed, or what changed from the revision before |
+| `items[].restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
+
+## pkiaas windows policy revision restore
+
+Put a revision of a Windows enrollment policy back, as a new revision.
+
+```
+pkiaas windows policy revision restore POLICY N [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Save revision N of a Windows enrollment policy as its newest revision, marked as restored from N; history is never
+rewritten. POLICY is its name in any case or its ID, in the CA `--ca` names (by default the active CA). Everything
+the revision saved comes back, offered templates and revoke on renewal included, except enabled, which stays as
+it is. Templates deleted since are refused (template_not_found), and templates without Windows settings now by ID
+(http_400 → usage); nothing is saved.
+
+If someone changed the policy since the command read it, nothing is saved and it fails with windows_changed: run
+it again. Restoring what is current changes nothing. `--dry-run` sends nothing and shows what would change, old →
+new. A revision this release of the server can't read (a later release saved it, or it's stored in a form this release can't read) is
+refused (windows_revision_unreadable).
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | send nothing; show what would change |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows policy revision restore "Branch laptops" 2 --dry-run
+pkiaas windows policy revision restore 7k2m9q4x8c1v5b3n 2 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `name` | string | what admins call the policy; names aren't unique |
+| `friendlyName` | string | what Windows shows for the policy |
+| `guid` | string | the policy ID Windows keys on |
+| `enabled` | boolean | a disabled policy answers Windows as if it didn't exist |
+| `refreshHours` | integer | how many hours Windows keeps the policy before it asks again (the API's nextUpdateHours) |
+| `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
+| `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
+| `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
+| `allowKerberos` | boolean | Kerberos logins; always false until an enrollment proxy is available |
+| `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
+| `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `revokeOnRenewal` | object[] | offered templates whose renewals through this policy revoke the certificate they renew |
+| `revokeOnRenewal[].id` | string | the template's ID |
+| `revokeOnRenewal[].name` | string or null | the template's name |
+| `revision` | integer | rises with every change; `pkiaas windows policy revision list` lists them |
+| `urls` | object | where Windows finds the policy |
+| `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
+| `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
+| `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
+| `urls.ces` | object | the policy's CES URLs; the policy answer names each only while its login method is on |
+| `urls.ces.password` | string | CES for username and password logins |
+| `urls.ces.renewal` | string | CES for key-based renewal |
+| `urls.ces.certificate` | string | CES for logins with a certificate from the CA (renewals only) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the policy is as it is now |
+| `changes` | object[] | the settings that changed (or would, with `--dry-run`); empty if none |
+| `changes[].field` | string | the setting, as the result names it |
+| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
+| `changes[].to` | string | its value after, as from |
+
+Side effects:
+
+- saves the revision's settings and templates as the policy's newest revision, marked as restored; enabled stays as it is; nothing when they are current already, or with `--dry-run`
+- Windows clients see the change in their next policy answer; the CA's log records the restore
+
+## pkiaas windows policy revision show
+
+Show one revision of a Windows enrollment policy.
+
+```
+pkiaas windows policy revision show POLICY N [--ca NAME|ID] [flags]
+```
+
+Show one saved version of a Windows enrollment policy: what `pkiaas windows policy revision restore POLICY N`
+would put back (all but enabled, which a restore keeps as it is). POLICY is its name in any case or its ID, in the
+CA `--ca` names (by default the active CA); N is the revision number from `pkiaas windows policy revision list`.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows policy revision show "Branch laptops" 2
+pkiaas windows policy revision show 7k2m9q4x8c1v5b3n 1 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `policy` | object | the policy, as it is named now |
+| `policy.id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `policy.name` | string | the policy's name (names aren't unique) |
+| `revision` | integer | the revision number |
+| `savedAt` | string | when it was saved, RFC 3339 UTC |
+| `by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
+| `via` | string | where it was saved: app (the website), cli, api (another API client); found: the policy or settings as they were when their history started, recorded at their first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
+| `changed` | string[] | added, removed, or what changed from the revision before |
+| `restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
+| `readable` | boolean | false when this release of the server can't read the revision (a later release saved it, or it's stored in a form this release can't read); settings is null then |
+| `settings` | object or null | the policy as the revision saved it: what `pkiaas windows policy revision restore` would put back |
+| `settings.name` | string | the policy's name |
+| `settings.friendlyName` | string | what Windows showed for the policy |
+| `settings.refreshHours` | integer | how many hours Windows kept the policy before it asked again |
+| `settings.allowPassword` | boolean | password logins |
+| `settings.allowCertificate` | boolean | certificate logins |
+| `settings.allowRenewal` | boolean | key-based renewal |
+| `settings.enabled` | boolean | whether it was enabled; a restore keeps the policy's enabled as it is |
+| `settings.templates` | object[] | the templates it offered (names as the CA has them now; null for a template deleted since) |
+| `settings.templates[].id` | string | the template's ID |
+| `settings.templates[].name` | string or null | the template's name |
+| `settings.revokeOnRenewal` | object[] | offered templates whose renewals revoked the certificate they renewed |
+| `settings.revokeOnRenewal[].id` | string | the template's ID |
+| `settings.revokeOnRenewal[].name` | string or null | the template's name |
+
+## pkiaas windows policy show
+
+Show a Windows enrollment policy's settings, templates and URLs.
+
+```
+pkiaas windows policy show NAME|ID [--ca NAME|ID] [flags]
+```
+
+Show a Windows enrollment policy of a CA, by default the active CA's, by its name in any case or its ID from
+`pkiaas windows policy list`: its settings, the templates it offers, its CEP and CES URLs, and the offered templates
+Windows isn't offered now (incompatibleTemplates), because they are incompatible with their Windows settings or have
+none. A name that more than one policy has is refused (policy_ambiguous): give the ID then.
+
+Give Windows the CEP URL for password logins with a credential of the policy (`pkiaas windows credential create`);
+Windows finds the CES URLs in the policy it answers.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows policy show "Branch laptops"
+pkiaas windows policy show 7k2m9q4x8c1v5b3n --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `name` | string | what admins call the policy; names aren't unique |
+| `friendlyName` | string | what Windows shows for the policy |
+| `guid` | string | the policy ID Windows keys on |
+| `enabled` | boolean | a disabled policy answers Windows as if it didn't exist |
+| `refreshHours` | integer | how many hours Windows keeps the policy before it asks again (the API's nextUpdateHours) |
+| `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
+| `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
+| `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
+| `allowKerberos` | boolean | Kerberos logins; always false until an enrollment proxy is available |
+| `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
+| `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `revokeOnRenewal` | object[] | offered templates whose renewals through this policy revoke the certificate they renew |
+| `revokeOnRenewal[].id` | string | the template's ID |
+| `revokeOnRenewal[].name` | string or null | the template's name |
+| `revision` | integer | rises with every change; `pkiaas windows policy revision list` lists them |
+| `urls` | object | where Windows finds the policy |
+| `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
+| `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
+| `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
+| `urls.ces` | object | the policy's CES URLs; the policy answer names each only while its login method is on |
+| `urls.ces.password` | string | CES for username and password logins |
+| `urls.ces.renewal` | string | CES for key-based renewal |
+| `urls.ces.certificate` | string | CES for logins with a certificate from the CA (renewals only) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `incompatibleTemplates` | object[] | offered templates Windows isn't offered now, because they are incompatible with their Windows settings or have none; fix them with `pkiaas windows template` |
+| `incompatibleTemplates[].template` | object | the template |
+| `incompatibleTemplates[].template.id` | string | the template's ID |
+| `incompatibleTemplates[].template.name` | string or null | the template's name |
+| `incompatibleTemplates[].problems` | string[] | why it is incompatible with its Windows settings, one sentence each; empty when it has no Windows settings any more |
+
+## pkiaas windows policy update
+
+Change a Windows enrollment policy's settings or templates.
+
+```
+pkiaas windows policy update NAME|ID [--name NAME] [--friendly-name NAME] [--templates NAME|ID,...] [--revoke-on-renewal NAME|ID,...] [--allow-password on|off] [--allow-certificate on|off] [--allow-renewal on|off] [--refresh-hours N] [--enabled on|off] [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Change a Windows enrollment policy of a CA, by default the active CA's, by its name in any case or its ID. Only
+the settings whose flags are given change; the flags are those of `pkiaas windows policy create`. `--templates`
+and `--revoke-on-renewal` replace the whole list ("" clears it); templates the policy stops offering leave
+`--revoke-on-renewal` too. A friendly name that is the policy's name follows a new `--name`. Credentials limited to templates the policy stops offering lose them, and a credential
+that would lose all of its templates is refused by name (change or delete it first). `--enabled` off stops the
+policy answering Windows at once.
+
+The command reads the policy, changes the settings given, and sends the whole policy back with the version it read,
+as one change and one revision. If someone changed the policy in between, nothing is saved and it fails with
+windows_changed: run it again. When the policy already has the settings given, nothing is sent, so the command is
+safe to run again. `--dry-run` sends nothing and shows what would change, each setting old → new.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--allow-certificate` | string | on\|off: clients may log in with a certificate from the CA (renewals only) |
+| `--allow-password` | string | on\|off: clients may log in with a credential of the policy (username and password) |
+| `--allow-renewal` | string | on\|off: clients may renew a certificate by signing with its key (key-based renewal) |
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | send nothing; show what would change |
+| `--enabled` | string | on\|off: whether Windows is answered; a disabled policy answers as if it didn't exist |
+| `--friendly-name` | string | what Windows shows for the policy (default on create: the name) |
+| `--name` | string | the policy's new name, 1 to 255 characters; names aren't unique |
+| `--refresh-hours` | int | how many hours Windows keeps the policy before it asks again (1-8760). Default: `0`. |
+| `--revoke-on-renewal` | string, repeatable | offered templates whose renewals revoke the certificate they renew, comma-separated or repeated; replaces the whole list, "" clears it |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--templates` | string, repeatable | the names or IDs of the CA's templates the policy offers, comma-separated or repeated; replaces the whole list, "" clears it |
+
+Examples:
+
+```sh
+pkiaas windows policy update "Branch laptops" --templates "Workstation,Web Server" --dry-run
+pkiaas windows policy update 7k2m9q4x8c1v5b3n --enabled off --json
+pkiaas windows policy update "Branch laptops" --revoke-on-renewal "" --ca "Example CA"
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the policy belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the policy's ID, which `--policy` and the 'windows policy' commands take |
+| `name` | string | what admins call the policy; names aren't unique |
+| `friendlyName` | string | what Windows shows for the policy |
+| `guid` | string | the policy ID Windows keys on |
+| `enabled` | boolean | a disabled policy answers Windows as if it didn't exist |
+| `refreshHours` | integer | how many hours Windows keeps the policy before it asks again (the API's nextUpdateHours) |
+| `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
+| `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
+| `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
+| `allowKerberos` | boolean | Kerberos logins; always false until an enrollment proxy is available |
+| `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
+| `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
+| `templates[].id` | string | the template's ID |
+| `templates[].name` | string or null | the template's name |
+| `revokeOnRenewal` | object[] | offered templates whose renewals through this policy revoke the certificate they renew |
+| `revokeOnRenewal[].id` | string | the template's ID |
+| `revokeOnRenewal[].name` | string or null | the template's name |
+| `revision` | integer | rises with every change; `pkiaas windows policy revision list` lists them |
+| `urls` | object | where Windows finds the policy |
+| `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
+| `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
+| `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
+| `urls.ces` | object | the policy's CES URLs; the policy answer names each only while its login method is on |
+| `urls.ces.password` | string | CES for username and password logins |
+| `urls.ces.renewal` | string | CES for key-based renewal |
+| `urls.ces.certificate` | string | CES for logins with a certificate from the CA (renewals only) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the policy is as it is now |
+| `changes` | object[] | the settings that changed (or would, with `--dry-run`); empty if none |
+| `changes[].field` | string | the setting, as the result names it |
+| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
+| `changes[].to` | string | its value after, as from |
+
+Side effects:
+
+- changes the policy on the server, only the settings given, as one revision; nothing when it already has them, or with `--dry-run`
+- Windows clients see the change in their next policy answer; credentials limited to templates it stops offering lose them
+- the CA's log records the change
+
+## pkiaas windows template
+
+A template's Windows enrollment settings: show, set or remove them, and their revisions.
+
+```
+pkiaas windows template [flags]
+```
+
+Commands:
+
+- [`pkiaas windows template delete`](reference.md#pkiaas-windows-template-delete)
+- [`pkiaas windows template revision`](reference.md#pkiaas-windows-template-revision)
+- [`pkiaas windows template show`](reference.md#pkiaas-windows-template-show)
+- [`pkiaas windows template update`](reference.md#pkiaas-windows-template-update)
+
+## pkiaas windows template delete
+
+Remove a template's Windows settings.
+
+```
+pkiaas windows template delete TEMPLATE [--yes] [--ca NAME|ID] [flags]
+```
+
+Remove a template's Windows enrollment settings, so that Windows isn't offered it any more. TEMPLATE is its name in
+any case or its ID, in the CA `--ca` names (by default the active CA). The template itself stays, and so does its
+Windows OID, which settings put back later reuse; the removal is kept as a revision. While a Windows enrollment
+policy offers the template, nothing is removed (windows_template_offered): take it out of the policy first
+(`pkiaas windows policy update POLICY --templates ...`).
+
+It shows the settings and asks to confirm; without a terminal, `--yes` is needed. If someone changed them since they
+were shown, nothing is removed and it fails with windows_changed. Settings removed already succeed; a template
+that never had Windows settings fails with not_found.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | remove without asking |
+
+Examples:
+
+```sh
+pkiaas windows template delete Workstation
+pkiaas windows template delete f5IK8ghmT0 --yes --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `oid` | string or null | the template's Windows OID, kept for its whole life, also while its settings are removed; null when it never had Windows settings |
+| `oidOrigin` | string or null | allocated: under the platform's OID root; legacy: the OID the classic CES page gave it; null without an OID |
+| `majorRevision` | integer or null | the template revision Windows sees, major part |
+| `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
+| `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections; null when the template has none |
+| `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
+| `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
+| `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
+| `deleted` | boolean | true: the template's Windows settings are removed (it keeps its OID); Windows isn't offered it any more |
+
+Side effects:
+
+- removes the template's Windows settings on the server (it keeps its OID), kept as a revision; Windows isn't offered it any more
+- the CA's log records it
+
+## pkiaas windows template revision
+
+The saved versions of a template's Windows settings: list them, show one, restore one.
+
+```
+pkiaas windows template revision [flags]
+```
+
+Commands:
+
+- [`pkiaas windows template revision list`](reference.md#pkiaas-windows-template-revision-list)
+- [`pkiaas windows template revision restore`](reference.md#pkiaas-windows-template-revision-restore)
+- [`pkiaas windows template revision show`](reference.md#pkiaas-windows-template-revision-show)
+
+## pkiaas windows template revision list
+
+List the revisions of a template's Windows settings, newest first.
+
+```
+pkiaas windows template revision list TEMPLATE [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the saved versions of a template's Windows settings, newest first: when each was saved, by whom, from where,
+what changed, and the revision Windows saw then. TEMPLATE is its name in any case or its ID, in the CA `--ca` names
+(by default the active CA). These revisions are the Windows settings' own, apart from the template's (`pkiaas
+template revision list`); settings saved before history began are recorded as found when they next change.
+
+It lists the first `--limit` revisions (default 50, at most 1000); total says how many there are.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many revisions to list (1-1000). Default: `50`. |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows template revision list Workstation
+pkiaas windows template revision list f5IK8ghmT0 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `total` | integer | how many revisions the Windows settings have; more than are listed when it exceeds `--limit` |
+| `items` | object[] | the first `--limit` revisions, newest first |
+| `items[].revision` | integer | the revision number |
+| `items[].savedAt` | string | when it was saved, RFC 3339 UTC |
+| `items[].by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
+| `items[].via` | string | where it was saved: app (the website), cli, api (another API client); found: the policy or settings as they were when their history started, recorded at their first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
+| `items[].changed` | string[] | added, removed, or what changed from the revision before |
+| `items[].restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
+| `items[].oid` | string | the template's Windows OID then |
+| `items[].oidOrigin` | string | allocated or legacy, as for the template |
+| `items[].windowsRevision` | string | the revision Windows saw, major.minor |
+| `items[].settingsVersion` | integer or null | the settings' schema version; null when the revision removed them |
+
+## pkiaas windows template revision restore
+
+Put a revision of a template's Windows settings back, as a new revision.
+
+```
+pkiaas windows template revision restore TEMPLATE N [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Save the Windows settings of revision N as the newest revision, marked as restored from N (or remove the settings,
+for a revision that removed them); history is never rewritten. TEMPLATE is its name in any case or its ID, in the
+CA `--ca` names (by default the active CA). The checks and the signing trial of `pkiaas windows template update`
+apply; the OID and the revision Windows sees are never restored (the minor revision rises, as for any change).
+
+If someone changed the settings since the command read them, nothing is saved and it fails with windows_changed.
+Restoring what is current changes nothing. A revision this release of the server can't read (a later release saved
+it, or it's stored in a form this release can't read) is refused (windows_revision_unreadable); restoring a removal while policies offer the template is refused
+(windows_template_offered). `--dry-run` sends nothing and shows which sections would change.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | send nothing; show which sections would change |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows template revision restore Workstation 2 --dry-run
+pkiaas windows template revision restore f5IK8ghmT0 2 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `oid` | string or null | the template's Windows OID, kept for its whole life, also while its settings are removed; null when it never had Windows settings |
+| `oidOrigin` | string or null | allocated: under the platform's OID root; legacy: the OID the classic CES page gave it; null without an OID |
+| `majorRevision` | integer or null | the template revision Windows sees, major part |
+| `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
+| `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections; null when the template has none |
+| `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
+| `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
+| `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the template is as it is now |
+| `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal, issuance; all of them when the template had none; empty if none |
+
+Side effects:
+
+- saves the revision's Windows settings as the newest revision, marked as restored (or removes them); nothing when they are current already, or with `--dry-run`
+- Windows clients see the change in their next policy answer; the CA's log records it
+
+## pkiaas windows template revision show
+
+Show one revision of a template's Windows settings.
+
+```
+pkiaas windows template revision show TEMPLATE N [--ca NAME|ID] [flags]
+```
+
+Show one saved version of a template's Windows settings: what `pkiaas windows template revision restore TEMPLATE N`
+would put back. TEMPLATE is its name in any case or its ID, in the CA `--ca` names (by default the active CA); N is
+the revision number from `pkiaas windows template revision list`.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows template revision show Workstation 2
+pkiaas windows template revision show f5IK8ghmT0 1 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `revision` | integer | the revision number |
+| `savedAt` | string | when it was saved, RFC 3339 UTC |
+| `by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
+| `via` | string | where it was saved: app (the website), cli, api (another API client); found: the policy or settings as they were when their history started, recorded at their first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
+| `changed` | string[] | added, removed, or what changed from the revision before |
+| `restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
+| `oid` | string | the template's Windows OID then |
+| `oidOrigin` | string | allocated or legacy, as for the template |
+| `windowsRevision` | string | the revision Windows saw, major.minor |
+| `settingsVersion` | integer or null | the settings' schema version; null when the revision removed them |
+| `readable` | boolean | false when this release of the server can't read the revision (a later release saved it, or it's stored in a form this release can't read); settings is null then |
+| `settings` | object or null | the Windows settings the revision saved, as `pkiaas windows template show --json` has them; null when the revision removed them |
+
+## pkiaas windows template show
+
+Show a template's Windows settings, OID, revision and compatibility.
+
+```
+pkiaas windows template show TEMPLATE [--ca NAME|ID] [flags]
+```
+
+Show what Windows enrollment (CEP/CES) offers for a template: its Windows settings, its OID and the revision Windows
+sees, and whether the template is compatible with its Windows settings as it is now (compatibility; a policy offers
+a template to Windows only while it is). TEMPLATE is its name in any case or its ID, in the CA `--ca` names (by
+default the active CA).
+
+With `--json`, the result's settings field is the document `pkiaas windows template update --file` takes: save the
+result to a file, edit its settings, and give the file to update.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows template show Workstation
+pkiaas windows template show f5IK8ghmT0 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `oid` | string or null | the template's Windows OID, kept for its whole life, also while its settings are removed; null when it never had Windows settings |
+| `oidOrigin` | string or null | allocated: under the platform's OID root; legacy: the OID the classic CES page gave it; null without an OID |
+| `majorRevision` | integer or null | the template revision Windows sees, major part |
+| `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
+| `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections; null when the template has none |
+| `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
+| `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
+| `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
+
+## pkiaas windows template update
+
+Set a template's Windows settings from a JSON file.
+
+```
+pkiaas windows template update TEMPLATE --file FILE [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Set the Windows enrollment (CEP/CES) settings of a template, replacing them whole: what Windows is offered for it,
+its Windows name and type, the key, where the subject comes from, enrollment and renewal behaviour, and the
+issuance policies its certificates carry (`pkiaas windows issuance-policy list`). TEMPLATE is its name in any case or
+its ID, in the CA `--ca` names (by default the active CA).
+
+`--file` FILE (- for standard input) is the settings document as `pkiaas windows template show --json` has it in its
+settings field: save that output to a file ('show TEMPLATE `--json` > FILE'), edit its settings, and give the file
+here (only settings is sent); a file holding only the settings document works too. Its majorRevision and
+minorRevision, when present, must still be the template's: if the settings changed since the file was written,
+nothing is sent and it fails with windows_changed (show again and redo the edit). The first settings give the
+template its Windows OID. The server checks them against the template and the CA's issuance policies, and tries
+issuance policies by signing throwaway certificates; settings it refuses fail with usage, naming each problem.
+
+Every change raises the minor revision, so Windows sees it in its next policy answer, and is kept as a revision
+(`pkiaas windows template revision list`). The command sends the version it read: if someone changed the settings
+in between, nothing is saved and it fails with windows_changed. Settings already stored change nothing.
+`--dry-run` sends nothing and shows which sections would change.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | send nothing; show which sections would change |
+| `--file` | string | the Windows settings, as `pkiaas windows template show --json` has them (- for standard input) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows template update Workstation --file workstation.json --dry-run
+pkiaas windows template update Workstation --file workstation.json
+pkiaas windows template update f5IK8ghmT0 --file - --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `oid` | string or null | the template's Windows OID, kept for its whole life, also while its settings are removed; null when it never had Windows settings |
+| `oidOrigin` | string or null | allocated: under the platform's OID root; legacy: the OID the classic CES page gave it; null without an OID |
+| `majorRevision` | integer or null | the template revision Windows sees, major part |
+| `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
+| `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections; null when the template has none |
+| `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
+| `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
+| `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the template is as it is now |
+| `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal, issuance; all of them when the template had none; empty if none |
+
+Side effects:
+
+- replaces the template's Windows settings on the server, after the server's checks and signing trial; nothing when they are stored already, or with `--dry-run`
+- the first settings give the template its Windows OID; every change raises the minor revision and is kept as a revision
+- Windows clients see the change in their next policy answer; the CA's log records it
 
