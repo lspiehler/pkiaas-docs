@@ -50,7 +50,7 @@ The **Last used** column shows when and from which address the credential last l
 ![Credential Password](../images/win-credential-password.png)
 
 ## Connection
-The **Connection** tab shows the policy's CEP addresses, one for each login method, ready to copy, and the steps to set up off-domain and domain-joined computers. The CES addresses are folded away: Windows finds them in the policy, so you never enter them, but they are there for firewall rules, `certreq -config` and troubleshooting. An address of a login method the policy doesn't allow is marked "(off in this policy)".
+The **Connection** tab shows the policy's CEP addresses, one for each login method, ready to copy. How to set up computers and users that renew on their own is in [Autoenrollment and Renewal](autoenrollment-and-renewal.md). The CES addresses are folded away: Windows finds them in the policy, so you never enter them, but they are there for firewall rules, `certreq -config` and troubleshooting. An address of a login method the policy doesn't allow is marked "(off in this policy)".
 
 ![Windows Policy Connection tab](../images/win-policy-connection.png)
 
