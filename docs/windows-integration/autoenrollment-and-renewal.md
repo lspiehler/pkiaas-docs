@@ -103,11 +103,11 @@ certutil -pulse
 The CA log then shows `CEP V2: GetPolicies with a client certificate for policy <policy ID>: the certificate with serial … logged in; sent the policy`, and, once the certificate is in its renewal period, `CES V2 key-based renewal: issued certificate …, renewing certificate …` (or `CES V2 certificate login renewal: …` when the template doesn't allow key-based renewal).
 
 ## Domain-joined computers
-Until PKIaaS.io can log domain computers in with Kerberos, domain-joined computers work as above: each one gets its first certificate by hand ([step 1](#1-get-the-first-certificate)), and Group Policy hands out the addresses and turns on autoenrollment. A computer without a certificate from the CA gets nothing from these settings.
+Until PKIaaS.io can log domain computers in with Kerberos, domain-joined computers work as above: each one gets its first certificate by hand ([step 1](autoenrollment-and-renewal.md#1-get-the-first-certificate)), and Group Policy hands out the addresses and turns on autoenrollment. A computer without a certificate from the CA gets nothing from these settings.
 
 In a Group Policy object that applies to the computers, under **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies**:
 
-1. **Certificate Services Client - Certificate Enrollment Policy**: set **Configuration Model** to **Enabled** and add the addresses as in [step 2](#with-local-security-policy): the client certificate address with priority 1, and optionally the username and password address with priority 10. Click **Validate Server** on a computer that has a certificate from the CA. Keep **Active Directory Enrollment Policy** as the default if it is listed: PKIaaS.io's policy doesn't need to be the default.
+1. **Certificate Services Client - Certificate Enrollment Policy**: set **Configuration Model** to **Enabled** and add the addresses as in [step 2](autoenrollment-and-renewal.md#with-local-security-policy): the client certificate address with priority 1, and optionally the username and password address with priority 10. Click **Validate Server** on a computer that has a certificate from the CA. Keep **Active Directory Enrollment Policy** as the default if it is listed: PKIaaS.io's policy doesn't need to be the default.
 
     ![The GPO's enrollment policy list with Active Directory as default](../images/win-gpo-enrollment-policy-domain.png)
 
@@ -175,7 +175,7 @@ Even key-based renewals need the client certificate address: Windows loads the p
 
 Either way, check **Revoke on renewal** for the template on the policy's **Templates** tab to have the old certificate revoked when the new one is issued.
 
-A certificate that has expired can't log in for its renewal: get a new first certificate by hand, as in [step 1](#1-get-the-first-certificate).
+A certificate that has expired can't log in for its renewal: get a new first certificate by hand, as in [step 1](autoenrollment-and-renewal.md#1-get-the-first-certificate).
 
 ### Renew by hand
 To renew a machine certificate now, as administrator:
