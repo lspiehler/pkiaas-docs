@@ -51,7 +51,7 @@ Do this for each classic entry: a computer that renews with a client certificate
 ### B. PowerShell or the Certificates snap-in
 Added this way, Windows allows only one address per policy, so remove the classic address first. Adding the new one while the classic one is still there fails with `ERROR_BUSY 0x800700aa` ("The requested resource is in use").
 
-For machine certificates that enroll and renew on their own, run these as SYSTEM (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#computers)). For a username and password address:
+Run them as SYSTEM for machine certificates. A username and password address alone can't renew automatically (Windows keeps no password for autoenrollment): computers that renew on their own need the client certificate address (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md)). For a username and password address:
 
 ```powershell
 Remove-CertificateEnrollmentPolicyServer -Url <CLASSIC_URL> -context Machine -Confirm:$false

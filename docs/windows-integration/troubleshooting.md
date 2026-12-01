@@ -11,6 +11,9 @@ Most refusals are explained in the CA's log, even when Windows shows only a gene
 * `too many failed logins from this IP address` or `for this username` - logins are refused for a while after repeated failures; the line says for how long.
 * `template <name> doesn't allow key-based renewal` - expected when the template doesn't allow key-based renewal: Windows then renews with a client certificate login (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#how-renewal-works)).
 * `logged in; sent the policy with N templates` - a successful login; N is how many templates the client was offered.
+* `GetPolicies with a client certificate … logged in` - a login with a certificate, through the client certificate address.
+* `certificate … enters its renewal period on <date>` - a renewal tried before the template's **Renewal period**; Windows tries again later.
+* `CES V2 key-based renewal: issued certificate …, renewing certificate …` or `CES V2 certificate login renewal: issued certificate …, renewing certificate …` - a successful renewal.
 
 The **Windows (CEP/CES) -> Issuances** page lists the certificates Windows clients received, with the policy, credential, template and login method of each.
 
@@ -20,8 +23,22 @@ The **Windows (CEP/CES) -> Issuances** page lists the certificates Windows clien
 | `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | A wrong username or password, or a refused key-based renewal. Read the CA log for which. |
 | `CERT_E_WRONG_USAGE 0x800b0110` | A key-based renewal the template doesn't allow, or one made before the certificate's renewal period. |
 | `WS_E_ENDPOINT_UNREACHABLE 0x803d0010`, WinHttp 12029 | The address can't be reached: check the address, DNS, firewalls and proxies. For client certificate logins, port 4433 must be reachable. |
-| `NTE_SILENT_CONTEXT 0x80090022` | No username and password are kept for the account, so autoenrollment can't log in. For computers, add the policy as SYSTEM; user autoenrollment with a password doesn't work off-domain (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#users)). |
+| `NTE_SILENT_CONTEXT 0x80090022` | Autoenrollment can't log in to a username and password address: Windows keeps no password for it. Add the policy's client certificate address (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md)). |
 | `ERROR_NO_SUCH_DOMAIN 0x8007054b` | Normal on a computer that isn't joined to a domain, and harmless. |
+
+## Renewals stop
+1. **The addresses**: as administrator, `Get-CertificateEnrollmentPolicyServer -Scope All -context Machine` (or, as the user, `-context User`) must list the client certificate address with `AuthType` `Certificate`. With only the username and password address, autoenrollment can't renew (`NTE_SILENT_CONTEXT`).
+2. **Autoenrollment is on**: `Get-CertificateAutoEnrollmentPolicy -Scope Applied -context Machine` says `Enabled`.
+3. **The certificate is still valid**: an expired certificate can't log in for its renewal. Request a new one by hand (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#1-get-the-first-certificate)).
+4. **The policy allows it**: **Client certificate** logins on the policy's **General** tab (and **Key-based renewal** if the template allows it), and port 4433 reachable from the client.
+5. **What Windows did**: run `certutil -pulse` (as the user, `certutil -user -pulse`) and read the **Application** event log. Events 64 and 65 say the policy was loaded and which certificate logged in, 20 that a certificate was renewed; 67, 68 and 15 say loading the policy failed, with the reason. Events 82, 80, 76 and 13 mean the enrollment server refused the request: the CA log says why. Windows logs only failures unless this value is set, as administrator:
+
+    ```powershell
+    New-Item HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment -Force | Out-Null
+    Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment -Name AEEventLogLevel -Value 0 -Type DWord
+    ```
+
+6. **The CA log**, for what PKIaaS.io answered (see [Start with the CA log](troubleshooting.md#start-with-the-ca-log)).
 
 ## Enrollment debug log
 To see what Windows enrollment does, turn on its debug log as administrator:

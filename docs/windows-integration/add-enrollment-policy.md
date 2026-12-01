@@ -43,19 +43,21 @@ Get-CertificateEnrollmentPolicyServer -Scope All -context Machine
 Get-CertificateEnrollmentPolicyServer -Scope All -context User
 ```
 
-**Note:** `-Credential` keeps the username and password for the account that runs the command only. Machine autoenrollment runs as SYSTEM, so for computers that should enroll and renew on their own, add the policy as SYSTEM instead: see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#computers).
+**Note:** Windows doesn't keep this username and password for autoenrollment, so a policy added this way is for certificates you request by hand. For computers and users that should renew on their own, add the policy's client certificate address as well: see [Autoenrollment and Renewal](autoenrollment-and-renewal.md).
 
 ### With the Certificates snap-in
 1. Run `certlm.msc` (machine certificates) or `certmgr.msc` (user certificates). Right-click **Personal** and select **All Tasks -> Advanced Operations -> Manage Enrollment Policies...**.
 
     ![Manage enrollment Policies](../images/manage-enrollment-policies.png)
 
-2. Click **Add** and enter the CEP address. Select **Username/password** as the authentication type for the username and password address, or **X.509 Certificate** for the client certificate address, and click **Validate Server**. Enter the credential's username and password, or select the certificate, when asked. Click **Add** to save the enrollment policy server.
+2. Click **Add** and enter the CEP address. Select **Username/password** as the authentication type and click **Validate Server**. Enter the credential's username and password when asked. Click **Add** to save the enrollment policy server.
 
     ![Add Enrollment Policy Server](../images/add-enrollment-policy-server.png)
 
+    The client certificate address doesn't go here: Windows allows only one address per policy this way. Add it in Local Security Policy or Group Policy instead (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#2-add-the-client-certificate-address)).
+
 ### Domain-joined computers
-Computers in a domain can get the policy from Group Policy. In a Group Policy object, under **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies**, open **Certificate Services Client - Certificate Enrollment Policy**, set **Configuration Model** to **Enabled** and add the CEP address. With username and password logins, each computer also needs the credential added as SYSTEM (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#computers)).
+Computers in a domain can get the policy from Group Policy. In a Group Policy object, under **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies**, open **Certificate Services Client - Certificate Enrollment Policy**, set **Configuration Model** to **Enabled** and add the CEP addresses. Each computer still gets its first certificate by hand: see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#domain-joined-computers).
 
 ## Remove the policy
 ```powershell
