@@ -10,7 +10,7 @@ files on the user's computer. It is built to be run by AI agents as well as peop
 ## Rules
 
 - **Add `--json` to every command.** Standard output then holds exactly one JSON value: the result, or
-  `{"error": {"code", "message", "hint"}}`. Messages for people (progress, notices, update hints) go to standard
+  `{"error": {"code", "message", "hint"}}` (`ct_failed` adds `precertificateSerial`). Messages for people (progress, notices, update hints) go to standard
   error; don't parse them. Use the exit code and the error `code`, not the message text.
 - **Look commands up rather than guess.** `pkiaas help --json` describes every command: its flags, examples, result
   fields, side effects, and whether it calls the server, needs a login or needs the user, with the exit codes and
@@ -30,8 +30,7 @@ Your commands and their output may be logged, so keep secrets out of both.
 
 - Passphrases are never command-line arguments. Give them with `--passphrase-env NAME` (an environment variable
   the user has set) or `--passphrase-file PATH` (the first line of a file). Commands that read a key and write
-  another file take `--key-passphrase-env` and `--key-passphrase-file` for the key's passphrase, and `ca update`
-  takes `--cep-password-env` and `--cep-password-file` for a CA's CEP password.
+  another file take `--key-passphrase-env` and `--key-passphrase-file` for the key's passphrase.
 - Ask the user to set the variable or write the file themselves. Don't put a passphrase in a command you run, for
   example `echo secret | pkiaas ...` or `export KEY_PASSPHRASE=secret`.
 - If you have to make a passphrase up, generate it into a file without printing it, and tell the user where it is,
@@ -104,7 +103,19 @@ The result is the new CA as `ca show` describes it, with its `id`. Create a CA o
 for a test the user wants; it doesn't become the active CA unless you add `--set`. `--subject`, `--key-type`,
 `--days`, `--path-length` and the key usages set what its certificate holds (see `pkiaas help --json ca create`).
 With `--csr-only`, the CA waits for another CA to sign it: `pkiaas ca export --csr --ca ID --out ca.csr --json`
-exports its CSR, and the user imports the signed certificate on the website. A user can create 20 CAs an hour;
+exports its CSR; once another CA signed it, `pkiaas ca import --ca ID --cert signed.pem --chain-file chain.pem --json`
+imports the signed certificate. With `--iot-hsm` (not with
+`--key-type` or `--csr-only`), the CA's key is made on the user's HSM by the IoT-HSM agent: the platform makes only
+a provisioning certificate, then signs test certificates with its subject and extensions and removes the CA if they
+can't be signed (`ca_settings_unusable`); it contacts no HSM. Run the result's `nextStep`, `pkiaas ca export --provisioning-certificate --ca ID
+--out provisioning.crt`, and give the file to the user for the agent's provisioning wizard; the user imports the
+HSM's certificate on the website. With `--key FILE` (not with `--key-type` or `--iot-hsm`), the CA gets a private key
+the user already has (RSA 2048 to 8192 bits, EC P-256/P-384/P-521, ML-DSA or SLH-DSA; PEM or DER): import a key only
+when the user asks, give the path of the file the user names, and never read, print or copy the key yourself. An
+encrypted key's passphrase must come from `--key-passphrase-env NAME` or `--key-passphrase-file PATH` that the user set
+up (ask them; never put a passphrase in a command); it decrypts the key on this computer and is never sent. If the
+platform can't sign with the key, the CA isn't kept (`ca_key_unusable`); a key it can't use at all is refused with
+`http_400`, naming the problem. A user can create 20 CAs an hour;
 beyond that it fails with `http_429` and says how long to wait. When a step fails on the server, it fails with
 `ca_creation_failed` and nothing is kept. `--signature-algorithm sha1` makes a CA for testing only (OpenSSL 3 and
 Windows reject SHA-1 chains) and needs confirmation: pass `--yes` only when the person asked for SHA-1. As with requests, pass `--idempotency-key KEY` and keep the key (see
@@ -123,9 +134,8 @@ pkiaas ca update --cps-file cps.md --json
 The CPS you send is Markdown; an HTML CPS written in the website's old editor is replaced by it, so tell the user
 that converting it on the website keeps its formatting. `--policy-oid` sets the certificate policy OID, and
 `--service-key-type` (with `--service-signature-algorithm` for RSA and EC keys) the key of the OCSP and
-time-stamping certificates, which they get at their next renewal. To turn Windows enrollment (CEP/CES) on, the
-user puts the password in an environment variable or a file: `pkiaas ca update --cep on --cep-username enroll
---cep-password-env CEP_PASSWORD --json`. Add `--dry-run` to see what would change (`changes`, old and new) without
+time-stamping certificates, which they get at their next renewal. Windows enrollment (CEP/CES) is set up with
+`pkiaas windows policy`, not on the CA. Add `--dry-run` to see what would change (`changes`, old and new) without
 sending anything; show it to the user before changes they haven't spelled out. A CA that already has the settings
 is left as it is, so the command is safe to run again. If someone changed the CA between reading and saving, it
 fails with `ca_changed` and nothing is saved: run it again.
@@ -260,28 +270,55 @@ page does; `pkiaas request show ID --json` shows one with what its CSR asks for 
 `keyType`). `status` says what each waits for:
 
 - `pendingApproval`: a member of the CA approves or declines it. With `hasCsr` true, `pkiaas request approve ID`
-  issues it; one without a CSR needs an approved voucher, which only the website sends.
+  issues it; without a CSR, approving it emails the requester an approved voucher.
 - `pendingEmailVerification`: the requester has yet to confirm their email address.
-- `preApproved`: it is issued when the requester picks it up with its voucher or SCEP challenge.
+- `preApproved`: it is issued when the requester picks it up with its voucher, SCEP challenge or Apple profile.
 - `processing`: it is being signed, which takes seconds. One processing for more than 10 minutes
   (`processingSince`) is stuck: it can be declined, and the requester makes a new request.
 
-Approving and declining are the user's decisions: approve or decline only the requests the user asked you to, and
-check each with `pkiaas request show` first. Approving issues a certificate for whatever the request's template
-allows; declining is final.
+Approving, resending and declining are the user's decisions: do them only for the requests the user asked you to,
+and check each with `pkiaas request show` first. Approving issues a certificate for whatever the request's template
+allows, or sends a voucher that does; declining is final.
 
 - `pkiaas request approve ID --json` ends once the certificate is issued and gives its `serial`; with `--out FILE`
   (and `--chain`) it writes the certificate too. It is safe to run
-  again: an issued request stays as it is. It fails with `request_not_approvable` (no CSR, email not confirmed,
-  pre-approved, or changes to a request that isn't `readyToBeSigned`), `request_declined`, `request_processing` (wait a few seconds and check it with `request show`), or
+  again: an issued request stays as it is. It fails with `request_not_approvable` (email not confirmed,
+  pre-approved for SCEP or an Apple profile, no email address for a voucher, or changes to a request that can't
+  take them), `request_declined`, `request_processing` (wait a few seconds and check it with `request show`), or
   `signing_failed` when the CA couldn't sign (e.g. its IoT HSM didn't answer): tell the user, whose CA log on the
-  website says why. Approvals are never retried by themselves.
+  website says why. With a template that logs certificates to CT logs, it may fail with `ct_failed`: the CA signed a
+  precertificate, but a CT log or the final certificate's signature failed, so the request was declined; make a new
+  request once the cause is fixed. The error's `precertificateSerial` names the precertificate, which the user may want
+  revoked with `pkiaas cert revoke SERIAL`. Approvals are never retried by themselves.
+- For a `pendingApproval` request without a CSR (`hasCsr` false), `pkiaas request approve ID --json` emails the
+  requester an approved voucher instead: the result is `preApproved`, with no `serial` and the voucher's `expiresAt` (24 hours);
+  `--out` is refused, since nothing is issued yet. The voucher is never shown. Running it again (the request is
+  then `preApproved` with `statusDetail` `preApprovedWeb`) succeeds and sends no second voucher. If the mail server refuses the email, it fails with `email_failed`, and the request is approved all the
+  same: tell the user, and resend once the mail server works.
+- `pkiaas request resend ID --yes --json` emails the requester of a `pendingEmailVerification` or `preApproved`
+  request a new link (24 more hours for `preApproved`); the links in earlier emails stop working. It fails with
+  `request_not_resendable` for a request that waits for approval or has no email address, and with `email_failed`
+  when the mail server refuses it (nothing changed then). Each run emails the requester, at most 10 times an hour
+  per request (`http_429`): pass `--idempotency-key` (the result's `idempotencyKey`) to repeat a run safely.
+- **Pre-approved requests.** When the user wants someone else (a person, a phone, a SCEP device) to pick a
+  certificate up with names the user chooses, `pkiaas request create --pre-approved web|apple|scep --template NAME
+  --subject "CN=..." [--san NAME]... [--days N] --json` makes a request that is approved already, as the website's
+  Create Pre-Approved Request page does; the result is `preApproved`, picked up within 24 hours (`expiresAt`). The
+  certificate gets exactly `--subject` and `--san` (none without it), whatever the requester's CSR says. With
+  `--email ADDRESS` the requester is emailed the link (`emailed` true; `warning` when the mail server refused it:
+  resend later). Without `--email` the link is a secret shown once: always pass `--out FILE`, tell the user where
+  the file is and that it is for the requester, and never read it (web: the voucher link; apple: the profile link;
+  scep: the challenge password, with `scepUrl` in the result). Without `--out` it is printed once when standard
+  output is a terminal, so never leave it out; in a pipe, captured output or with `--json` it fails with
+  `secret_destination` before anything is made. A rerun with the same `--idempotency-key` fails with `secret_shown`: decline that
+  request and make another. apple and scep need SCEP on in the template's settings.
 - **Changing what is issued.** By default the certificate holds what the CSR asks for, as the template allows.
   When the user asks for something else, `request approve` (and `request create --approve`) take `--subject DN`
   (in place of the CSR's subject; the template's subject attributes still win), `--san NAME` (repeatable; all of
   the certificate's SANs, in place of the CSR's) and `--not-after TIME` with an optional `--not-before TIME`
   (RFC 3339, e.g. `2027-01-31T00:00:00Z`; from now without `--not-before`), as the website's override boxes do.
-  Only a request whose `statusDetail` is `readyToBeSigned` can be changed (otherwise `request_not_approvable`).
+  Only a request whose `statusDetail` is `readyToBeSigned`, or `readyToBeApproved` without a CSR (the changes go
+  into its voucher), can be changed (otherwise `request_not_approvable`).
   Without a subscription, while `validityLimitDays` is set in `request show`, the validity can't be changed
   (`subscription_required`); values OpenSSL won't take fail with `invalid_overrides`, and nothing is signed. An
   issued request is never signed again: running the command again with other changes succeeds but applies none.
@@ -293,6 +330,10 @@ allows; declining is final.
 A template says what the certificates it issues hold: validity, signing algorithm, subject, key usages and other
 extensions, and whether SCEP may use it. The `template` commands take `--ca NAME` (or `ID`) and the template by
 its name in any case or its `id`; a name two templates share fails with `template_ambiguous`: use the `id`.
+A change by a template's or policy's name (ACME or Windows enrollment, also in `--template`, `--templates` and
+`--policy`) acts on the one that has the name when the server makes the change: if someone renames it while the
+command runs, nothing is changed, and pkiaas looks the name up again and tries once more; renamed again, the
+command fails with `name_changed`.
 
 - `pkiaas template show NAME|ID --json` shows everything a template sets, never a secret (only
   `scep.staticPassphraseSet`).
@@ -304,6 +345,13 @@ its name in any case or its `id`; a name two templates share fails with `templat
   Settings that can't be signed fail with `http_400`, naming the field, and nothing is saved. If someone changed the
   template in between (or since the `--file` was written), it fails with `template_changed`: read it again and
   redo the change.
+- `pkiaas template delete NAME|ID --json` deletes a template with its SCEP IP list and its Microsoft SCEP and CES
+  credentials; certificates issued from it keep working, requests still waiting for approval can no longer be
+  approved, and it can't be undone. Delete a template only when the user asks you to: check it with
+  `--dry-run --json` first, tell the user which template it removes, then run it with `--yes`. A template something
+  still uses is refused with `template_in_use` (on the dry run too): the message names what (valid certificates,
+  ACME policies, Windows enrollment policies) and the fix; ask the user which fix they want. If someone changed the
+  template after the dry run, it fails with `template_changed`: run it again.
 - The SCEP passphrase is a secret: `--scep-passphrase new --out FILE` makes one (24 letters and digits) and writes
   it to the file only you can read; tell the user where it is and don't read it yourself. The user's own goes in
   with `--scep-passphrase-env NAME` or `--scep-passphrase-file FILE`, never as an argument. `--scep-passphrase none`
@@ -446,6 +494,9 @@ the CA is pinged or asked to sign.
   `capabilities`, `busy`, `dormant`, when it last answered, signed and started (`lastAnswerAt`, `lastSignatureAt`,
   `lastAgentStartAt`), and `lastPing`. `agent` is null until the agent answers once after the platform began
   recording it: ping it. A CA whose key is on the platform fails with `ca_not_hsm`.
+- An IoT HSM CA that waits for the HSM's certificate (`signed` false in `ca show --json`) has no CSR (`ca_on_hsm`):
+  `pkiaas ca export --provisioning-certificate --ca NAME --out provisioning.crt` exports the certificate the user
+  pastes into the iot-hsm agent's provisioning wizard, which makes the HSM's certificate from it.
 - `pkiaas hsm ping --ca NAME --json` asks the agent to answer now, without signing anything; it listens 2 seconds
   after the first answer, so it hears every appliance with the key (`hsm.agents`), and takes up to 12 seconds. It succeeds (exit 0) whenever the ping ran: read `ping.outcome`. `answered` means the agent can sign;
   `busy` that it is too busy right now; `pinRejected` that the token refused the agent's PIN, so it signs nothing
@@ -583,45 +634,64 @@ With `--json`, an error is `{"error": {"code", "message", "hint"}}`. The hint is
 | `error` | 1 | an error without a more specific code; the message says what failed | read the message: fix the cause if it is clear (e.g. a wrong file path), otherwise tell the user |
 | `usage` | 2 | the command line is wrong, or a needed option (such as a passphrase without a terminal to prompt on) is missing | fix the command line; run the command with `--help` (or `pkiaas help --json <command>`) for its flags |
 | `file_exists` | 5 | an output file exists, and files are never replaced without `--force` | if an earlier run of yours wrote the file, it is the result: use it; otherwise choose another output file, or add `--force` if the user wants the file replaced |
-| `secret_destination` | 2 | the output is a secret (a key, a PKCS#12 file, a stored CSR or an EAB's HMAC key), so it isn't sent into a pipe, captured output or a `--json` result without `--out`; nothing was made or created | save it with `--out` FILE, tell the user where the file is, and don't read it yourself; use `--out` - only to pipe it straight into another command, since your output may be logged |
-| `secret_shown` | 5 | the server created the EAB (or the Windows enrollment password), but showed its secret to an earlier run with the same `--idempotency-key`, or its answer was lost and the CLI's retry got it without the secret; the secret can't be shown again, and nothing was written | if an earlier run of yours wrote the secret to a file, that file is the result: use it. Otherwise run the command the message gives (for an EAB, disable it with `pkiaas acme eab update ID --enabled off` and create a new one; for a Windows credential, give it a new password) without that `--idempotency-key`, telling the user why |
+| `secret_destination` | 2 | the output is a secret (a key, a PKCS#12 file, a stored CSR, an EAB's HMAC key or a pre-approved request's pickup link), so it isn't sent into a pipe, captured output or a `--json` result without `--out`; nothing was made or created | save it with `--out` FILE, tell the user where the file is, and don't read it yourself; use `--out` - only to pipe it straight into another command, since your output may be logged |
+| `secret_shown` | 5 | the server created the EAB (or the Windows enrollment password, or the pre-approved request), but showed its secret to an earlier run with the same `--idempotency-key`, or its answer was lost and the CLI's retry got it without the secret; the secret can't be shown again, and nothing was written | if an earlier run of yours wrote the secret to a file, that file is the result: use it. Otherwise run the command the message gives (for an EAB, disable it with `pkiaas acme eab update ID --enabled off` and create a new one; for a Windows credential, give it a new password; for a pre-approved request, decline it with `pkiaas request decline ID` and make a new one) without that `--idempotency-key`, telling the user why |
 | `wrong_passphrase` | 1 | the key's passphrase is wrong, or the key file is damaged | ask the user for the right passphrase, given the same way (environment variable or file) |
 | `not_logged_in` | 3 | there is no login for the server, and `PKIAAS_TOKEN` isn't set | ask the user to run `pkiaas login` (or `pkiaas login --device` where no browser can open); see `pkiaas help agents` |
 | `invalid_token` | 3 | the server refused the token: the login expired, was revoked, or the account was removed | ask the user to run `pkiaas login` (or `pkiaas login --device` where no browser can open); see `pkiaas help agents` |
 | `forbidden` | 3 | the account isn't allowed to do this | ask the user to check their access, or the CA owner to delegate it |
 | `not_found` | 4 | the server has no such object, or the account can't see it | check the name or ID |
 | `conflict` | 5 | the server refused a change that clashes with something that exists | read the message; check what exists before changing it, and ask the user before replacing anything |
-| `ca_not_signed` | 5 | the CA has no certificate yet: it waits for its signed certificate to be imported | ask the user to import the CA's signed certificate on the website (the CA's page), or use another CA from `pkiaas ca list --json` (signed is true) |
+| `ca_not_signed` | 5 | the CA has no certificate yet: it waits for its signed certificate to be imported | use another CA from `pkiaas ca list --json` (signed is true), or get this one signed: another CA signs the CSR of an unsigned CA (`pkiaas ca export --csr`), and `pkiaas ca import` imports the signed certificate. For an IoT HSM CA (hsm is true), the IoT-HSM agent makes the certificate from its provisioning certificate (`pkiaas ca export --provisioning-certificate`), and `pkiaas ca import` imports it: twice, the second time after the agent has found the CA |
 | `csr_not_stored` | 4 | no CSR is stored for the certificate (e.g. one issued by ACME) | the certificate itself is still available with `pkiaas cert export SERIAL`; check `hasCsr` in `pkiaas cert show --json` before asking for a CSR |
-| `subscription_required` | 3 | the feature needs a subscription, the user's or the CA owner's (revoking and unrevoking certificates; changing the validity when approving a request) | tell the user; they can subscribe, or link a subscription they already have, on the website's profile page |
+| `subscription_required` | 3 | the feature needs an active subscription that covers the CA, its owner's; the user's own doesn't count (revoking and unrevoking certificates; changing the validity when approving a request, or setting it on a pre-approved request); for `pkiaas ca import`, the account's certificate limit kept the CA's OCSP responder certificate from being made, and the certificate stays stored | tell the user; the CA's owner can subscribe, or link a subscription they already have, on the website's profile page |
 | `revocation_final` | 5 | the certificate is revoked with a reason other than certificateHold, which can't be undone or changed | nothing to do: the certificate stays revoked; `pkiaas cert show SERIAL --json` shows its reason |
 | `invalid_csr` | 1 | the server can't read the CSR, or its signature doesn't match its key | check that the file is the CSR (PEM or DER) and wasn't changed after it was signed; make a new one with `pkiaas csr create` |
 | `template_not_found` | 4 | the CA has no template with this name or ID; to request a certificate, no enabled one | run `pkiaas template list --json` (with the same `--ca`) and use the name or id of a template whose enabled is true |
 | `template_ambiguous` | 2 | more than one template of the CA has this name; to request a certificate, more than one enabled one | give `--template` the id of the one to use; if it isn't clear which, `pkiaas template list --json` shows them, and ask the user |
+| `starter_not_found` | 4 | the server has no starter with the name or ID given to `--starter`; nothing was created | run `pkiaas template starter list --json` and give `--starter` the name or id of one of them |
 | `ca_ambiguous` | 2 | more than one of the account's CAs has this name (`--ca`, `PKIAAS_CA` or `pkiaas ca set`) | give the id of the one to use instead; if it isn't clear which, `pkiaas ca list --json` shows them, and ask the user |
 | `idempotency_key_reused` | 5 | the `--idempotency-key` was used for a different request in the last 24 hours | make a new key for a new request; reuse a key only to repeat exactly the same command |
 | `idempotency_key_in_use` | 5 | the first request with this `--idempotency-key` hasn't finished yet | wait a minute and run the same command with the same key again; if it lasts, check on the website whether the request exists before making a new one |
-| `request_not_approvable` | 5 | the request can't be approved: it has no CSR, waits for the requester to confirm their email address, or is pre-approved; or it can't be approved with changes (`--subject`, `--san`, `--not-before`, `--not-after`), since it isn't readyToBeSigned | read the message; `pkiaas request show ID --json` shows its status and hasCsr. A request without a CSR needs an approved voucher, which the user sends on the website's Pending Requests page |
+| `request_not_approvable` | 5 | the request can't be approved: it waits for the requester to confirm their email address, or is pre-approved for SCEP or an Apple profile (one pre-approved with a voucher is approved already: approving it succeeds); it has no CSR and no valid email address to send its approved voucher to; or it can't be approved with changes (`--subject`, `--san`, `--not-before`, `--not-after`), since it is neither readyToBeSigned nor readyToBeApproved without a CSR | do what the message says; `pkiaas request show ID --json` shows its status and hasCsr. For a request that waits for its requester, `pkiaas request resend ID` sends the email again |
+| `request_not_resendable` | 5 | the request has no email to resend: it waits for approval, or has no valid email address; nothing was sent | do what the message says: a request that waits for approval is approved with `pkiaas request approve ID` (without a CSR, that emails the requester an approved voucher) or declined |
+| `email_failed` | 1 | the mail server didn't take the email; the message says whether anything changed (an approval without a CSR stays approved; a resend changes nothing) | tell the user; once the mail server works, run `pkiaas request resend ID` (with the same `--ca`) to email the requester a new link |
 | `invalid_overrides` | 1 | OpenSSL won't take the `--subject` or `--san` an approval gives, e.g. a common name longer than 64 characters; nothing was signed | fix the value the message names and approve again; the request still waits for approval |
-| `request_declined` | 5 | the request was declined, which is final | nothing to approve: make a new request with `pkiaas request create` if the certificate is still needed |
-| `request_issued` | 5 | the request is issued, so it can't be declined | `pkiaas request show ID --json` gives the certificate's serial; revoke it with `pkiaas cert revoke SERIAL` if it mustn't be used |
+| `request_declined` | 5 | the request was declined, which is final, so it can't be approved or resent | nothing to approve or resend: make a new request with `pkiaas request create` if the certificate is still needed (or ask the requester to submit a new one) |
+| `request_issued` | 5 | the request is issued, so it can't be declined or resent | `pkiaas request show ID --json` gives the certificate's serial; revoke it with `pkiaas cert revoke SERIAL` if it mustn't be used |
 | `request_processing` | 5 | the request is being signed right now | wait a few seconds, then check it with `pkiaas request show ID --json`; one processing for more than 10 minutes (processingSince) is stuck: decline it and make a new request |
 | `signing_failed` | 1 | the CA couldn't sign the request, e.g. its IoT HSM didn't answer or the template doesn't fit the CSR; the CA's log says why | tell the user, who can read the CA's log on the website; the request waits for approval again (or stays processing if the certificate was signed), so approve it again once the cause is fixed |
+| `ct_failed` | 1 | the CA signed a CT precertificate for the request, but submitting it to the CT logs or signing its final certificate failed, so no certificate was issued and the request was declined (or, rarely, stays processing until it may be declined after 10 minutes); precertificateSerial is the precertificate's serial number | tell the user, who can read the CA's log on the website; make a new request once the cause is fixed (approving this one again fails with request_declined). The precertificate is kept as a certificate of the CA: if the user wants it revoked, `pkiaas cert revoke SERIAL` with precertificateSerial |
 | `ca_creation_failed` | 1 | creating the CA failed on the server at the step the message names; nothing was kept, unless the message says the half-made CA couldn't be removed | run the same command again once (with the same `--idempotency-key`); if it fails again, tell the user and quote the request ID from the message. Each try counts toward the limit of 20 CAs an hour |
+| `ca_settings_unusable` | 1 | test certificates couldn't be signed with the CA settings given (tried on throwaway certificates, never with the CA's key or an HSM; e.g. by `pkiaas ca create --iot-hsm`), so nothing was kept | change the settings the message names (for `ca create`: `--key-usage`, `--extended-key-usage` or `--path-length`), then run the command again; each try counts toward the limit of 20 CAs an hour. If the same settings fail again, tell the user and quote the request ID from the message |
+| `ca_key_unusable` | 1 | a test certificate couldn't be signed with the key `pkiaas ca create --key` imported (the platform tries it both ways it signs certificates once the CA is made), so the CA wasn't kept | tell the user that the platform can't sign with this key and quote the request ID from the message; import another key with `--key`, or leave out `--key` to have the platform make one. Each try counts toward the limit of 20 CAs an hour |
 | `ca_changed` | 5 | someone changed the CA since the command read it (`pkiaas ca update`) or previewed its delete (`pkiaas ca delete`), so nothing was saved or deleted | someone changed the CA since it was read; run the command again (it reads the CA again and applies only its own flags); `pkiaas ca show --json` shows the CA's settings now |
 | `acme_changed` | 5 | someone changed the ACME policy since the command read it (`pkiaas acme policy update`, `pkiaas acme policy revision restore`) or previewed its delete (`pkiaas acme policy delete`), or the EAB or provisioning URL since `pkiaas acme eab update` or `pkiaas acme provisioning-url update` read it (an ACME client registering with it takes a use), so nothing was saved or deleted | run the command again: it reads the policy, EAB or provisioning URL again and applies only its own flags; `pkiaas acme policy show ID --json`, `pkiaas acme eab show ID --json` or `pkiaas acme provisioning-url show ID --json` shows it now |
-| `template_changed` | 5 | someone changed the template since the command read it (`pkiaas template update`, `pkiaas template revision restore`), or since the `--file` was written, so nothing was saved | run the command again: it reads the template again and applies only its own flags; with `--file`, run `pkiaas template show TEMPLATE --json` again and redo the edit in that file |
-| `revision_not_found` | 4 | the template (or its Windows settings, the Windows enrollment policy or the ACME policy) has no revision with this number | run the matching `revision list` command (`pkiaas template revision list TEMPLATE --json` or `pkiaas acme policy revision list POLICY --json`, with the same `--ca`) and use one of its revision numbers |
+| `template_changed` | 5 | someone changed the template since the command read it (`pkiaas template update`, `pkiaas template revision restore`) or checked its delete (`pkiaas template delete`), or since the `--file` was written, so nothing was saved or deleted | run the command again: it reads the template again and applies only its own flags; with `--file`, run `pkiaas template show TEMPLATE --json` again and redo the edit in that file |
+| `name_changed` | 5 | a template or policy given by its name was renamed while the command ran, twice: pkiaas looks the name up, and when the object it found has another name by the time the change is made, it looks the name up again and tries once more; nothing was changed | run the command again; to act on one object whatever its name, give its id (`pkiaas template list --json`, `pkiaas acme policy list --json` or `pkiaas windows policy list --json`, with the same `--ca`) |
+| `template_incompatible` | 5 | the change would make the template incompatible with something that uses it: an enabled Windows enrollment policy offers it and Windows can't use the template as changed, or Microsoft SCEP basic auth would be turned on without a username and password; the message names what and why; nothing was saved | do what the message says, asking the user which fix they want: keep the setting it names, change the template's Windows settings first (`pkiaas windows template update TEMPLATE`), or take the template out of the policies it names (`pkiaas windows policy update POLICY --templates ...`) or disable them; for Microsoft SCEP basic auth, set the username and password in the same `pkiaas template update` (`--scep-basic-auth-username` with `--scep-basic-auth-password-env` or `--scep-basic-auth-password-file`); then run the command again |
+| `template_in_use` | 5 | the template can't be deleted while something uses it: certificates issued from it that are still valid or on hold, ACME policies that use it, or enabled Windows enrollment policies that offer it; the message names what and how to fix it; nothing was deleted | do what the message says, asking the user which fix they want: revoke the certificates (`pkiaas cert list --template TEMPLATE --json` lists them) or wait until they expire, give the ACME policies another template (`pkiaas acme policy update POLICY --template NAME`), or take the template out of the Windows enrollment policies (`pkiaas windows policy update POLICY --templates ...`); then run the delete again |
+| `revision_not_found` | 4 | the template (or its Windows settings, the Windows enrollment policy or the ACME policy) has no revision with this number | run the matching `revision list` command (`pkiaas template revision list TEMPLATE --json`, `pkiaas windows template revision list TEMPLATE --json`, `pkiaas windows policy revision list POLICY --json` or `pkiaas acme policy revision list POLICY --json`, with the same `--ca`) and use one of its revision numbers |
 | `acme_revision_unreadable` | 5 | a later release of the server saved the ACME policy's revision, which this one can't read or restore | restore another revision (`pkiaas acme policy revision list POLICY` shows them), or ask the user to wait until the server is updated |
 | `policy_ambiguous` | 2 | a policy name (or a number) given as an ACME or Windows enrollment policy names more than one policy of the CA: two policies with that name in any case, or one policy's ID and another's name; nothing was sent | run `pkiaas acme policy list --json` (with the same `--ca`) and give the id of the policy you mean; if a policy's name is another policy's ID, rename it with `pkiaas acme policy update ID --name NEW` |
 | `policy_has_accounts` | 5 | the ACME policy has ACME accounts, so it isn't deleted without another policy of the CA to move them to; nothing was deleted | run `pkiaas acme policy list --json` (with the same `--ca`) to pick another policy, ask the user if it isn't clear which, then run the delete again with `--move-accounts-to` ID |
 | `windows_changed` | 5 | someone changed the Windows enrollment policy, credential, issuance policy or template Windows settings since the command read it (or since the `--file` was written), so nothing was saved or deleted | run the command again: it reads it again and applies only its own flags; with `--file`, run `pkiaas windows template show TEMPLATE --json` again and redo the edit in that file |
 | `windows_template_offered` | 5 | Windows enrollment policies offer the template, so its Windows settings stay; nothing was removed | take the template out of the policies first (`pkiaas windows policy update POLICY --templates ...`; `pkiaas windows policy list --json` shows which offer it), asking the user if it isn't clear |
-| `windows_revision_unreadable` | 5 | a later release of the server saved the revision, which this one can't read or restore | restore another revision (`revision list` shows them), or ask the user to wait until the server is updated |
+| `windows_revision_unreadable` | 5 | the server can't read the revision, so it can't restore it: a later release of the server saved it, or it's stored in a form this release can't read | restore another revision (`pkiaas windows policy revision list POLICY` or `pkiaas windows template revision list TEMPLATE` shows them); for a revision a later release saved, ask the user to wait until the server runs that release again; one an earlier release saved in a form the server no longer reads can't come back: set the settings again; a damaged one needs repair by the platform administrators |
 | `issuance_policy_in_use` | 5 | templates' Windows settings require the issuance policy (or the server can't tell, because a later release saved some of them), so it wasn't deleted | take it out of the templates' Windows settings first (`pkiaas windows template update`), then delete it. When the server can't tell (a later release saved those settings), ask the user to wait until the server is updated, or replace those templates' Windows settings with `pkiaas windows template update TEMPLATE --file FILE` |
 | `username_taken` | 5 | another credential of the Windows enrollment policy has this username, in any case; nothing was created | choose another `--username`; `pkiaas windows credential list --policy POLICY --json` shows the ones taken |
+| `intune_tenant_not_connected` | 5 | `--intune` connector `--intune-tenant` names a tenant that no other template of the CA is connected to with the PKIaaS.io Intune Connector; a new tenant connects only through its admin's consent; nothing was changed | connect the tenant through the consent instead: run the command with `--intune` connector and without `--intune-tenant`, and have an admin of the Microsoft tenant open the link; `pkiaas template show TEMPLATE --json` lists the tenants already connected on the CA (intune.connectedTenants) |
+| `intune_unavailable` | 5 | the server doesn't offer the PKIaaS.io Intune Connector, so `--intune` connector can't work there; nothing was changed | connect the template with its own app registration instead: `--intune` app `--intune-tenant` TENANT `--intune-app-id` ID with the client secret from `--intune-client-secret-env` or `--intune-client-secret-file` |
 | `feature_unavailable` | 1 | the server doesn't have this feature turned on (e.g. Windows enrollment management), so its commands can't work there | tell the user; check the `--server`, or use a server that has the feature |
-| `ca_not_hsm` | 5 | the CA's key is on the platform, not on an IoT HSM, so it has no IoT HSM to show or ping | run `pkiaas hsm list --json` and use the id or name of a CA listed there; if the user meant another CA, ask which |
+| `ca_not_hsm` | 5 | the CA's key is on the platform, not on an IoT HSM, so it has no IoT HSM to show or ping, nor a provisioning certificate (`pkiaas ca export --provisioning-certificate`) | run `pkiaas hsm list --json` and use the id or name of a CA listed there; if the user meant another CA, ask which. For an unsigned CA on the platform, export its CSR with `pkiaas ca export --csr` |
+| `ca_on_hsm` | 5 | the CA's key is on an IoT HSM, so it has no CSR (`pkiaas ca export --csr`): the IoT-HSM agent makes the HSM's certificate from the CA's provisioning certificate instead | export the provisioning certificate with `pkiaas ca export --provisioning-certificate` (same `--ca`) for the IoT-HSM agent's provisioning wizard, then import the HSM's certificate with `pkiaas ca import` |
+| `ca_certificate_refused` | 1 | the server refused to make the certificate the CA's: it can't be read, isn't a CA certificate, isn't valid now, is for another key, certificates can't be signed with it, or its chain doesn't hold; for an IoT HSM CA, it is the provisioning certificate, not the HSM's; nothing changed | read the message: it says what is wrong and what to change. Usually the signing CA has to sign the CA's CSR (`pkiaas ca export --csr`) again, or for an IoT HSM CA the IoT-HSM agent's provisioning wizard has to make the HSM's certificate; tell the user |
+| `chain_not_found` | 1 | a certificate that issued the imported one wasn't in `--cert` or `--chain-file`, and the server couldn't fetch it from the URL in the certificate; nothing changed | ask the user for the signing CA's certificate and those above it up to the root, and run the command again with them in `--chain-file` |
+| `ca_import_conflict` | 5 | another import of the CA's certificate was running, or finished first, so this certificate wasn't stored | check the CA with `pkiaas ca show --ca ID --json`: if signed is true, the other import finished; otherwise run the command again |
+| `ca_check_unavailable` | 1 | the server couldn't check the imported certificate right now (not the certificate's fault), so nothing changed | run the command again in a minute; if it fails again, tell the user and quote the request ID |
+| `ca_import_unfinished` | 1 | the certificate is stored, but the CA's OCSP responder certificate couldn't be made, so the CA isn't signed yet | run the same command again to finish the import; if it fails again, tell the user and quote the request ID |
+| `hsm_unreachable` | 1 | the CA's IoT HSM didn't answer when the import asked it to sign the CA's OCSP responder certificate, so the CA isn't signed yet; the certificate stays stored. Usually the IoT-HSM agent hasn't found the CA yet: it looks for its CAs only when it starts or when Reload is clicked in its web interface | ask the user to click Reload in the menu bar at the top of the IoT-HSM agent's web interface (or restart the agent), then run the same command again; the message says when an agent last found the CA, and `pkiaas hsm show --ca ID --json` shows the agent's state. The CLI doesn't retry this by itself |
+| `hsm_refused` | 1 | the CA's IoT HSM answered the import but didn't sign the CA's OCSP responder certificate (e.g. its token rejected the PIN, or the agent is too old), so the CA isn't signed yet; the certificate stays stored | tell the user what the message says to fix (when it doesn't say, the IoT-HSM agent's log does), then run the same command again once it is fixed. The CLI doesn't retry this by itself |
 | `cli_outdated` | 1 | the server needs a newer pkiaas | update pkiaas with the install command in the message, then run the command again |
 | `connection_failed` | 1 | the server couldn't be reached | check the server address (`--server` or `PKIAAS_SERVER`) and the network, then try again |
 | `http_<status>` | 1 | the server answered with an unexpected HTTP status, e.g. http_500; the message has the request ID to quote | try again later; if it persists, report the request ID |
