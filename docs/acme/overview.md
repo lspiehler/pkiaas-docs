@@ -12,4 +12,12 @@ A few steps must be completed before requesting a certificate with an ACME clien
 2. [Generate EAB Credentials](generate-eab-credentials.md)
 3. [Register an ACME Account](register-acme-account.md)
 
+## When a Domain Needs a Challenge
+An ACME client proves it controls each domain in an order with an HTTP-01 or DNS-01 challenge, unless one of these applies, checked in this order:
+
+1. **Pre-approved:** the domain matches one of the policy's [pre-approved domains](create-acme-policy.md). It never needs a challenge.
+2. **Proven recently:** the same ACME account proved the domain under the same policy within the policy's [authorization reuse](create-acme-policy.md#authorization-reuse) time (7 days unless the policy sets another). The order reuses that proof, so the client sees the domain as already valid.
+
+Every other domain needs a challenge. This is why a client such as certbot can renew without asking for a DNS record or web server file again.
+
 **The ACME directory URL for all PKIaaS.io ACME requests is [https://acme-v02-api.pkiaas.io/directory](https://acme-v02-api.pkiaas.io/directory)**
