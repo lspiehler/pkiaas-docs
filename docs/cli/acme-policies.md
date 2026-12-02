@@ -3,7 +3,7 @@ title: "ACME Policies in the pkiaas CLI"
 description: "List, show, create, change and delete a CA's ACME policies with the pkiaas CLI, including pre-approved domains, moving ACME accounts to another policy, and restoring a policy's earlier revisions."
 ---
 ## Overview
-ACME clients such as certbot get certificates from a CA by registering under one of its ACME policies, with EAB credentials made for that policy. A policy names the template certificates are issued with, and the domains an order may have without a challenge (pre-approved domains). See the [ACME overview](../acme/overview.md) for how ACME works in PKIaaS.io.
+ACME clients such as certbot get certificates from a CA by registering under one of its ACME policies, with EAB credentials made for that policy. A policy names the template certificates are issued with, the domains an order may have without a challenge (pre-approved domains), and how long a domain an account proved stays proven for that account's next orders (authorization reuse). See the [ACME overview](../acme/overview.md) for how ACME works in PKIaaS.io.
 
 The `pkiaas acme policy` commands work in the active CA, or the one `--ca` names (see [Choose Your CA](certificate-authorities.md#choose-your-ca)). A policy is named by its name (any case) or its numeric ID, which `pkiaas acme policy list` shows, e.g. `pkiaas acme policy show "web servers"`. If two policies have that name, or a number is one policy's ID and another's name, the command fails with `policy_ambiguous` and lists their IDs: give the ID then. Scripts that change things should always use the ID.
 
@@ -21,7 +21,11 @@ ID   NAME         TEMPLATE    PRE-APPROVED      EABS  ACCOUNTS  ORDERS
 - **Sort:** `--sort accountCount --order desc` sorts by name, template, preApprovedDomains, eabCount, accountCount or validOrderCount.
 - **More than 50:** `--limit` lists up to 1000.
 
-`pkiaas acme policy show 205` shows one policy with all its pre-approved domains.
+`pkiaas acme policy show 205` shows one policy with all its pre-approved domains and its authorization reuse: the time its orders use now, and whether that is the policy's own setting or the server default:
+
+```text
+  Authorization reuse:   7 days (168 hours, the server default)
+```
 
 ## Create a Policy
 ```sh
@@ -33,6 +37,7 @@ This does the same as the website's [Create an ACME Policy](../acme/create-acme-
 - **Name:** 1 to 50 letters, digits, spaces, hyphens and underscores.
 - **Template:** the name (any case) or ID of one of the CA's templates, as `pkiaas template list` shows it. If two templates have the same name, give the ID.
 - **Pre-approved domains:** comma-separated, or repeat `--pre-approved`. `*` matches any text, and `*.example.com` also matches `example.com`. They are saved in lowercase. Other names need an HTTP-01, DNS-01 or TLS-ALPN-01 challenge. Without `--pre-approved`, every name needs a challenge.
+- **Authorization reuse:** `--authz-reuse-hours 48` keeps a domain an account proved by a challenge proven for 48 hours: that account's next orders under this policy skip the challenge for it. `0` makes every order prove every domain again, and `default` (or leaving the flag out) follows the server default of 168 hours (7 days). At most 2400 hours (100 days). See [Authorization Reuse](../acme/create-acme-policy.md#authorization-reuse).
 - **Safe to repeat:** give `--idempotency-key` with any text, e.g. a UUID. Running the same command again with the same key within 24 hours returns the policy it created instead of a second one.
 
 Anyone with the policy's EAB credentials can get certificates for its pre-approved domains without proving they control them. Pre-approve only domains you trust every holder of those credentials with.
@@ -45,6 +50,7 @@ Next, [create an EAB](acme-eabs.md) for the policy with `pkiaas acme eab create`
 - `--name "Web servers 2"` renames it.
 - `--template "Web Server"` chooses another template.
 - `--pre-approved "*.example.com,example.org"` replaces the whole list. `--pre-approved ""` clears it, so every name needs a challenge.
+- `--authz-reuse-hours 0` turns authorization reuse off for the policy; `--authz-reuse-hours default` returns it to the server default. A shorter time applies to the next order at once; a longer one applies to proofs made after the change.
 
 Accounts, EABs and earlier orders stay as they are; the new settings apply to the orders that follow. Add `--dry-run` to see what would change, each setting old → new, without saving anything. Running the same command again changes nothing more, and if someone changed the policy at the same time, nothing is saved and the command asks you to run it again.
 
@@ -67,7 +73,7 @@ Without `--move-accounts-to`, the command fails with `policy_has_accounts` (exit
 - **Changed in between:** if someone changed the policy after the command showed what the delete takes with it, nothing is deleted. Run the command again.
 
 ## Policy History
-Creating a policy and every change of its name, template or pre-approved domains is saved as a revision, whether it was made on the website, with the CLI or with the API. Accounts, EABs and orders aren't part of it.
+Creating a policy and every change of its name, template, pre-approved domains or authorization reuse is saved as a revision, whether it was made on the website, with the CLI or with the API. Accounts, EABs and orders aren't part of it.
 
 `pkiaas acme policy revision list "Web servers"` lists them, newest first, with who saved each, from where, and what changed:
 
@@ -84,7 +90,7 @@ REVISION  SAVED (UTC)       BY                 VIA      CHANGED
 - **Found and outside:** a policy saved before PKIaaS.io began keeping its history has no revisions until its next change, which first records it as it was (`found`). A change made without a revision, such as by an older release of the server, is recorded at the next change (`outside`). Neither has a user.
 - **More than 50:** `--limit` lists up to 1000.
 
-`pkiaas acme policy revision show "Web servers" 1` shows the name, template and pre-approved domains of revision 1.
+`pkiaas acme policy revision show "Web servers" 1` shows the name, template, pre-approved domains and authorization reuse of revision 1. Revisions saved before authorization reuse existed don't record it, and restoring one keeps the policy's current reuse setting.
 
 `pkiaas acme policy revision restore "Web servers" 1` saves the settings of revision 1 as a new revision, marked as restored from 1; history is never rewritten. Run it with `--dry-run` first to see what would change, without sending anything:
 
