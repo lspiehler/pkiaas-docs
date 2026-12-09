@@ -73,7 +73,14 @@ nav:
       - Add the Policy on Windows: windows-integration/add-enrollment-policy.md
       - Request Certificates: windows-integration/request-certificates.md
       - Autoenrollment and Renewal: windows-integration/autoenrollment-and-renewal.md
-      - Kerberos Enrollment Proxy: windows-integration/kerberos-enrollment-proxy.md
+      - Kerberos Enrollment Proxy:
+          - Deploy a Proxy: windows-integration/kerberos-enrollment-proxy.md
+          - Active Directory: windows-integration/kerberos-proxy/active-directory.md
+          - HTTPS Certificate: windows-integration/kerberos-proxy/https-certificate.md
+          - Install: windows-integration/kerberos-proxy/install.md
+          - Group Policy and Autoenrollment: windows-integration/kerberos-proxy/group-policy.md
+          - High Availability: windows-integration/kerberos-proxy/high-availability.md
+          - Troubleshooting: windows-integration/kerberos-proxy/troubleshooting.md
       - Move from the Classic Addresses: windows-integration/move-from-classic-addresses.md
       - Troubleshooting: windows-integration/troubleshooting.md
   - OCSP: ocsp.md
