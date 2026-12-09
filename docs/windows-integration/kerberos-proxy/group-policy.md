@@ -17,14 +17,19 @@ Publish it to Active Directory as an enterprise admin, so every domain member tr
 certutil -dspublish -f root.cer RootCA
 ```
 
-Or add it in a Group Policy object under **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies › Trusted Root Certification Authorities**. Only for certificates used to log in to Active Directory (smart card or certificate logon), also `certutil -dspublish -f root.cer NTAuthCA`; enrollment through the proxy doesn't need it. Both are lasting changes to the forest.
+Or add it in a Group Policy object under **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies › Trusted Root Certification Authorities**. Only for certificates used to log in to Active Directory (smart card or certificate logon), also `certutil -dspublish -f root.cer NTAuthCA`; enrollment through the proxy doesn't need it. Both are lasting changes to the forest. `-dspublish … RootCA` also adds the certificate to the **AIA** container: to take it away later, delete the CA's entry from both, as an enterprise admin:
 
-Check, on a domain member after `gpupdate /force`: `certutil -verifystore Root <the CA's serial or name>`.
+```powershell
+$pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNamingContext
+foreach ($c in 'Certification Authorities', 'AIA') { ([ADSI]"LDAP://CN=<CA name>,CN=$c,$pks").DeleteTree() }
+```
+
+Check, on a domain member after its first autoenrollment (step 3 below; Windows fetches the certificates from AD then, not at `gpupdate`): `certutil -enterprise -verifystore Root <the CA's serial or name>`.
 
 ## 2. Give domain members the address
 The Kerberos CEP URL is `https://<proxy name>/policies/<policy ID>/cep`. `pkiaas windows policy show <policy>` lists it, as does the policy's **Connection** tab on PKIaaS.io.
 
-In a Group Policy object that applies to the computers: linked to their OU. Computers in the default **Computers** container can't be reached that way (it takes no link): link the GPO to the domain, and narrow it to a group of those computers with security filtering, as a domain admin:
+In a Group Policy object that applies to the computers: linked to their OU. Computers in the default **Computers** container can't be reached that way (it takes no link): link the GPO to the domain, and narrow it to those computers with security filtering, as a domain admin (a group, or one computer with `-TargetType Computer -TargetName '<NAME>$'`):
 
 ```powershell
 New-GPLink -Name '<GPO>' -Target (Get-ADDomain).DistinguishedName

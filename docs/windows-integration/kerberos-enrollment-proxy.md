@@ -11,7 +11,7 @@ Each step below is one or two commands, then a check that proves it worked. The 
 ## What you need
 * A member server running **Windows Server 2025** or later, with outgoing HTTPS (port 443) to PKIaaS.io.
 * A domain admin for step 1, and the pkiaas command line logged in as someone who may change the CA.
-* A Windows enrollment policy on the CA ([Set Up an Enrollment Policy](set-up-enrollment-policy.md)) and templates with Windows settings ([Windows Template Settings](windows-template-settings.md)). In these steps, **policy** means that Windows enrollment policy: `pkiaas windows policy list` lists them.
+* A Windows enrollment policy on the CA ([Set Up an Enrollment Policy](set-up-enrollment-policy.md), or `pkiaas windows policy create --name <policy> --templates <template>,...`) and templates with Windows settings ([Windows Template Settings](windows-template-settings.md); with the command line, start from its [example files](windows-template-settings.md#with-the-command-line)). In these steps, **policy** means that Windows enrollment policy: `pkiaas windows policy list` lists them.
 
 ## 1. Prepare Active Directory
 Pick the DNS name clients will reach the proxy at, and the account the service runs as: Local System for the server's own name, or a group managed service account (gMSA) for a name of its own or several proxies under one name. A gMSA needs `HTTP/` SPNs for that name.
@@ -32,9 +32,9 @@ Check: `pkiaas windows proxy show <proxy>` shows it enabled and **last seen** wi
 ```
 pkiaas windows policy update <policy> --allow-kerberos on
 pkiaas windows directory list --search "Domain Computers" --type group
-pkiaas windows template permission update <template> --sid <SID> --type group --enroll allow --autoenroll allow
+pkiaas windows template permission update <template> --sid <SID> --type group --name "Domain Computers" --enroll allow --autoenroll allow
 ```
-The directory search runs in your Active Directory through the proxy and gives the SID. Do the permission step for every template the policy offers.
+The directory search runs in your Active Directory through the proxy and gives the SID (Kerberos is switched on with `policy update`; `policy create` has no flag for it). Do the permission step for every template the policy offers, with the group of its accounts: **Domain Computers** for computer certificates, **Domain Users** or a smaller group for user certificates.
 
 Check: `pkiaas windows policy show <policy>` lists a Kerberos CEP URL for the proxy, and `pkiaas windows template permission list <template>` lists the group.
 

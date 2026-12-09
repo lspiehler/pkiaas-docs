@@ -40,9 +40,50 @@ To see the providers installed on a Windows computer, run `certutil -csplist`. O
 
 ## Subject Name
 * **Supply in the request** - the client supplies the names. Which names a request may carry is still the template's rule, and a credential may limit them further (see [Credentials](set-up-enrollment-policy.md#credentials)). Check **Use subject information from existing certificates for autoenrollment renewal requests** so that renewals keep the names of the certificate they renew.
-* **Build from this Active Directory information** - not available yet.
+* **Build from this Active Directory information** - PKIaaS.io builds the names from the account in Active Directory: **Subject name format** (None, Common name, Fully distinguished name, DNS name as common name), **Include e-mail name in subject name**, and the alternative names (e-mail, DNS, UPN, SPN). **Include the SID extension** maps the certificate strongly to the account. Only Kerberos logins through a [Kerberos Enrollment Proxy](kerberos-enrollment-proxy.md) can use such a template; the server must offer the proxy.
 
 If names come from the request and the template allows client authentication, anyone who may enroll can get a certificate that logs in as someone else; the page warns about it.
+
+## With the command line
+`pkiaas windows template update <template> --file <file>` sets a template's Windows settings, replacing them whole; `pkiaas windows template show <template> --json` shows them (`settings` is `null` before the first). `--dry-run` doesn't check the file: the server checks it when it is saved, and names every field it refuses. Every field must be there. These two files are complete starting points for a Kerberos enrollment proxy: change `commonName`, and keep `periodDays` (days before expiry that Windows renews) shorter than the certificates last.
+
+A computer certificate, names built from AD (as AD CS's **Computer** template):
+
+```json
+{
+  "template": { "commonName": "KerberosComputer", "subjectType": "computer", "schemaVersion": 4, "supersedes": [] },
+  "key": { "algorithm": "RSA", "size": null, "purpose": "signatureAndEncryption", "providerCategory": "ksp",
+           "providers": [], "exportable": false, "strongProtection": false, "reuseKeyOnRenewal": false,
+           "reuseWhenTokenFull": false, "permissions": null, "hash": "sha256" },
+  "subject": { "source": "directory", "nameFormat": "dnsAsCommonName", "emailInSubject": false,
+               "altNames": { "email": false, "dns": true, "upn": false, "spn": false }, "sidExtension": true },
+  "enrollment": { "autoenroll": true, "managerApproval": false, "userInteraction": false,
+                  "removeInvalidCertificates": false, "includeSymmetricAlgorithms": false },
+  "renewal": { "periodDays": 6, "keyBasedRenewal": false, "requireValidCertificate": false,
+               "subjectFromOldCertificate": false },
+  "issuance": { "policies": [] }
+}
+```
+
+A user certificate, names built from AD (as AD CS's **User** template, without the e-mail address, which not every account has):
+
+```json
+{
+  "template": { "commonName": "KerberosUser", "subjectType": "user", "schemaVersion": 4, "supersedes": [] },
+  "key": { "algorithm": "RSA", "size": null, "purpose": "signatureAndEncryption", "providerCategory": "ksp",
+           "providers": [], "exportable": false, "strongProtection": false, "reuseKeyOnRenewal": false,
+           "reuseWhenTokenFull": false, "permissions": null, "hash": "sha256" },
+  "subject": { "source": "directory", "nameFormat": "fullDistinguishedName", "emailInSubject": false,
+               "altNames": { "email": false, "dns": false, "upn": true, "spn": false }, "sidExtension": true },
+  "enrollment": { "autoenroll": true, "managerApproval": false, "userInteraction": false,
+                  "removeInvalidCertificates": false, "includeSymmetricAlgorithms": false },
+  "renewal": { "periodDays": 6, "keyBasedRenewal": false, "requireValidCertificate": false,
+               "subjectFromOldCertificate": false },
+  "issuance": { "policies": [] }
+}
+```
+
+The template's own key usage and extended key usage (for example Client Authentication) come from the template in PKIaaS.io, not from this file. A setting that asks for an e-mail address or UPN the account doesn't have fails that account's enrollment.
 
 ## Issuance Requirements
 * **CA certificate manager approval** - requests wait in **X509 Certificates -> Pending Requests** until they are approved.
