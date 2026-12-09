@@ -69,6 +69,16 @@ The token is the only thing that moves between them; it is a secret, valid for 6
 
 A lost or expired token: `pkiaas windows proxy update <proxy> --new-secret --thumbprint <THUMBPRINT> --out proxy.token`.
 
+## Change the service's account
+The proxy's key is made for one account (`key create --account`), and the service runs as that account. `key create` on a server that has a key shows that key and ignores `--account`. To move the service to another account (for example from Local System to a gMSA):
+
+1. Uninstall: `msiexec /x <msi> /qn`. This deletes the key and disables the proxy on PKIaaS.io; the proxy itself stays there.
+2. `windows-enrollment-proxy.exe key create --account 'CORP\wepgmsa$'` (elevated) makes a new key and prints its thumbprint.
+3. `pkiaas windows proxy update <proxy> --new-secret --thumbprint <THUMBPRINT> --out proxy.token`.
+4. Install again with that `TOKENFILE` (step 4 of the script). Registering enables the proxy again.
+
+The new account needs Read on the HTTPS certificate's key ([HTTPS certificate](https-certificate.md)).
+
 ## Installer properties
 `msiexec /i <msi> /qn NAME=value …`. An upgrade or a second run keeps the values it isn't given; `default` puts one back to its default. Each run restarts the service.
 
@@ -87,7 +97,7 @@ A lost or expired token: `pkiaas windows proxy update <proxy> --new-secret --thu
 ```powershell
 & 'C:\Program Files\PKIaaS\windows-enrollment-proxy\windows-enrollment-proxy.exe' registration show   # Proxy: <ID> (registered …); Last poll: <time>, accepted
 Get-Service windows-enrollment-proxy                         # Running
-Invoke-WebRequest -UseBasicParsing https://enroll.corp.example/health    # 200, on the proxy server, within 25 seconds of the start
+Invoke-WebRequest -UseBasicParsing https://enroll.corp.example/health    # 200, on the proxy server, once its first poll is taken (usually within a minute; up to a few after a restart)
 ```
 ```
 pkiaas windows proxy show "Head office"     # Enabled on, Last seen within a minute, its TLS certificate

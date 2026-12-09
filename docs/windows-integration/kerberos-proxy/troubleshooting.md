@@ -47,7 +47,7 @@ Back to [Kerberos Enrollment Proxy](../kerberos-enrollment-proxy.md).
 |---|---|
 | `WS_E_ENDPOINT_NOT_FOUND 0x803d000d` | The policy is disabled, deleted, or the address is wrong. |
 | `WS_E_ENDPOINT_TOO_BUSY 0x803d0012` | PKIaaS.io didn't take the proxy's request: the proxy is disabled or doesn't serve the CA, or PKIaaS.io is unreachable. The proxy's event 202 or 209 says which. Event 82 "failed in authentication to all urls" means every proxy the client knows failed. |
-| `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | The login was refused: for a gMSA, the `HTTP/` SPNs are missing ([Active Directory](active-directory.md)). |
+| `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | The client's Kerberos ticket is for another account than the service's: for a gMSA, its `HTTP/` SPNs are missing; for Local System or a gMSA, another account holds `HTTP/<name>` (`setspn -Q HTTP/<name>` lists who does). The proxy may log nothing, as it can't read such a ticket. See [Active Directory](active-directory.md). |
 | `WS_E_OPERATION_TIMED_OUT 0x803d0006` or `12029`, after a wait | The client can't reach the proxy's port: Windows Firewall on the proxy server, or the proxy is stopped. |
 | `CERT_E_WRONG_USAGE 0x800b0110` on a renewal | The certificate isn't in its renewal period yet (the template's **Renewal period**). |
 | `CRYPT_E_NOT_FOUND` | No template the caller may enroll for: check `pkiaas windows template permission list <template>`. A group change applies once the caller has a new Kerberos ticket. |

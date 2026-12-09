@@ -13,6 +13,15 @@ Clients ask Kerberos for a ticket to `HTTP/<the proxy's DNS name>`. Only the acc
 
 The name needs a DNS A record (or CNAME) that clients resolve to the proxy server or the load balancer. Clients must use the name: by IP address, Windows falls back to NTLM, which the proxy refuses.
 
+**Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>` (an old service, an earlier gMSA), clients get tickets for that account, and every login fails with access denied (0x803d0005). Check before you choose:
+
+```powershell
+setspn -Q HTTP/proxy01.corp.example
+setspn -Q HTTP/proxy01
+```
+
+"No such SPN found" is right for Local System. If an account is listed, either run the service as that account (if it is a gMSA the proxy server may use), or remove the SPN from it (`setspn -D HTTP/proxy01.corp.example <account>`).
+
 ## Make a gMSA
 In PowerShell as a domain admin. The KDS root key is needed once per forest; check first, as adding one is a lasting change to the forest:
 

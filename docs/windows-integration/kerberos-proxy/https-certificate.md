@@ -12,6 +12,31 @@ Clients connect to the proxy over HTTPS. Back to [Kerberos Enrollment Proxy](../
 
 The proxy serves, among the certificates whose subject alternative names include `CERTNAME` (by default its `PROXYNAME`), the one valid now with the latest start date; `CERTTHUMBPRINT` pins one certificate instead. A certificate passed over is named in the Event Log with the reason (its name, its EKU, its key type, or a key it can't use). Event 104 names the certificate it serves; at 30 days before its expiry it writes event 200, and the proxy's **TLS** status on PKIaaS.io turns to expiring.
 
+## Request one from AD CS
+With a template whose cryptography provider category is **Key Storage Provider**, the certificate snap-in's **Request New Certificate** gives a usable key. An older template (such as the built-in **Machine** or **Web Server**, schema version 1) makes a legacy CSP key unless the request asks for a KSP: in an elevated PowerShell on the proxy server, with your names:
+
+```powershell
+@"
+[NewRequest]
+Subject = "CN=enroll.corp.example"
+KeyAlgorithm = RSA
+KeyLength = 2048
+ProviderName = "Microsoft Software Key Storage Provider"
+MachineKeySet = TRUE
+KeyUsage = 0xa0
+[EnhancedKeyUsageExtension]
+OID = 1.3.6.1.5.5.7.3.1
+[Extensions]
+2.5.29.17 = "{text}"
+_continue_ = "dns=enroll.corp.example"
+"@ | Set-Content proxy-https.inf
+certreq -new -q proxy-https.inf proxy-https.req
+certreq -submit -q -attrib "CertificateTemplate:Machine" -config "<CA server>\<CA name>" proxy-https.req proxy-https.cer
+certreq -accept -q proxy-https.cer
+```
+
+`certutil -dump` on a domain member lists the CA's `Config` string for `-config`. Use a template the proxy server may enroll for (**Machine** for the server's own name; a template that takes the subject from the request, such as **Web Server**, for another name).
+
 ## Let the service read the key
 Local System can read every machine key. A gMSA needs **Read** on the certificate's private key. With the certificate manager: `certlm.msc` › **Personal › Certificates**, right-click the certificate › **All Tasks › Manage Private Keys…**, add `CORP\wepgmsa$` (Object Types: **Service Accounts**) and allow **Read**.
 

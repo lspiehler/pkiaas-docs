@@ -24,7 +24,15 @@ Check, on a domain member after `gpupdate /force`: `certutil -verifystore Root <
 ## 2. Give domain members the address
 The Kerberos CEP URL is `https://<proxy name>/policies/<policy ID>/cep`. `pkiaas windows policy show <policy>` lists it, as does the policy's **Connection** tab on PKIaaS.io.
 
-In a Group Policy object linked to the computers' OU: **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies › Certificate Services Client - Certificate Enrollment Policy**. Set **Configuration Model** to **Enabled**, click **Add…**, enter the Kerberos CEP URL, choose **Windows integrated** as the Authentication type, click **Validate Server**, check **Priority**, enter `1` and click **Add**. With several addresses ([High availability](high-availability.md)), add each: priority 1, 2, …. Keep **Active Directory Enrollment Policy** as the default if it is listed. For user certificates, do the same under **User Configuration**.
+In a Group Policy object that applies to the computers: linked to their OU. Computers in the default **Computers** container can't be reached that way (it takes no link): link the GPO to the domain, and narrow it to a group of those computers with security filtering, as a domain admin:
+
+```powershell
+New-GPLink -Name '<GPO>' -Target (Get-ADDomain).DistinguishedName
+Set-GPPermission -Name '<GPO>' -TargetName '<group>' -TargetType Group -PermissionLevel GpoApply
+Set-GPPermission -Name '<GPO>' -TargetName 'Authenticated Users' -TargetType Group -PermissionLevel GpoRead -Replace
+```
+
+Then: **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies › Certificate Services Client - Certificate Enrollment Policy**. Set **Configuration Model** to **Enabled**, click **Add…**, enter the Kerberos CEP URL, choose **Windows integrated** as the Authentication type, click **Validate Server**, check **Priority**, enter `1` and click **Add**. With several addresses ([High availability](high-availability.md)), add each: priority 1, 2, …. Keep **Active Directory Enrollment Policy** as the default if it is listed. For user certificates, do the same under **User Configuration**.
 
 Then **Certificate Services Client - Auto-Enrollment**: **Configuration Model** = **Enabled**, with **Renew expired certificates…** and **Update certificates that use certificate templates** checked.
 
@@ -48,7 +56,7 @@ On a domain member:
 
 ```powershell
 gpupdate /target:computer /force
-Get-CertificateEnrollmentPolicyServer -Scope All -context Machine    # the Kerberos CEP URL, AuthType Kerberos
+Get-CertificateEnrollmentPolicyServer -Scope All -context Machine    # lists the Kerberos CEP URL
 certutil -pulse                                                      # autoenrollment now
 Get-ChildItem Cert:\LocalMachine\My | Where-Object Issuer -like '*Example CA*'
 ```
