@@ -25,6 +25,8 @@ Set-Location $work
 
 # 1. the program and its MSI, each checked against the SHA-256 the server lists
 $ProgressPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Stop'    # a failed step ends the script with its own error
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $base = "$Server/cli/windows-enrollment-proxy"
 $sums = (Invoke-WebRequest -UseBasicParsing "$base/SHA256SUMS").Content -split "`n" | Where-Object { $_ -match '^[0-9a-f]{64}  windows-enrollment-proxy-' }
 function Get-Checked([string]$Suffix) {
