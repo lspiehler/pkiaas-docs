@@ -83,7 +83,7 @@ A user certificate, names built from AD (as AD CS's **User** template, without t
 }
 ```
 
-The template's own key usage and extended key usage (for example Client Authentication) come from the template in PKIaaS.io, not from this file. A setting that asks for an e-mail address or UPN the account doesn't have fails that account's enrollment.
+The template's own key usage and extended key usage (for example Client Authentication) come from the template in PKIaaS.io, not from this file. A setting that asks for an e-mail address or UPN the account doesn't have fails that account's enrollment: `Get-ADUser <user> -Properties UserPrincipalName, mail` shows what an account has. Accounts made in Active Directory Users and Computers have a UPN; some made otherwise don't.
 
 ## Issuance Requirements
 * **CA certificate manager approval** - requests wait in **X509 Certificates -> Pending Requests** until they are approved.
