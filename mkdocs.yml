@@ -73,6 +73,7 @@ nav:
       - Add the Policy on Windows: windows-integration/add-enrollment-policy.md
       - Request Certificates: windows-integration/request-certificates.md
       - Autoenrollment and Renewal: windows-integration/autoenrollment-and-renewal.md
+      - Kerberos Enrollment Proxy: windows-integration/kerberos-enrollment-proxy.md
       - Move from the Classic Addresses: windows-integration/move-from-classic-addresses.md
       - Troubleshooting: windows-integration/troubleshooting.md
   - OCSP: ocsp.md
