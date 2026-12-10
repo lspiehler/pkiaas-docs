@@ -45,7 +45,7 @@ To see the providers installed on a Windows computer, run `certutil -csplist`. O
 If names come from the request and the template allows client authentication, anyone who may enroll can get a certificate that logs in as someone else; the page warns about it.
 
 ## With the command line
-`pkiaas windows template update <template> --file <file>` sets a template's Windows settings, replacing them whole; `pkiaas windows template show <template> --json` shows them (`settings` is `null` before the first). `--dry-run` doesn't check the file: the server checks it when it is saved, and names every field it refuses. Every field must be there. These two files are complete starting points for a Kerberos enrollment proxy: change `commonName`, and keep `periodDays` (days before expiry that Windows renews) shorter than the certificates last.
+`pkiaas windows template update <template> --file <file>` sets a template's Windows settings, replacing them whole. Every field must be there: `pkiaas windows template update --help` lists the values each takes. `pkiaas windows template show <template> --json > <file>` writes a file to edit: the template's settings, or for a template without any the settings this page starts with (`settingsSaved` is `false` then). Add `--dry-run` to have the server check the file as a save would, without saving anything: it names every field it refuses. These two files (also in `pkiaas windows template update --help`) are complete starting points for a Kerberos enrollment proxy: change `commonName`, and keep `periodDays` (days before expiry that Windows renews) shorter than the certificates last.
 
 A computer certificate, names built from AD (as AD CS's **Computer** template):
 
