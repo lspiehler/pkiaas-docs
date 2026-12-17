@@ -53,7 +53,7 @@ If names come from the request and the template allows client authentication, an
 Certificates from the templates chosen here are replaced by certificates from this one. Templates of the CA with a Windows OID are listed; another template's OID can be added by hand.
 
 ## Extensions
-* **Issuance Policies** - the issuance policies certificates from the template carry, chosen from the CA's **Windows (CEP/CES) -> Issuance Policies**. They need certificate policies turned on in the template first.
+* **Issuance Policies** - the issuance policies certificates from the template carry, chosen from the CA's **Windows (CEP/CES) -> Issuance Policies**. Certificates get them after the template's other certificate policies (see [Edit Templates](../certificate-templates/edit.md#certificate-policies)).
 
 Key usage, extended key usage and the other extensions come from the template.
 

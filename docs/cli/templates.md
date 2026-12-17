@@ -28,8 +28,11 @@ CRL / OCSP / AIA / CPS
   AIA CA issuers: on
   OCSP: on
   CRL distribution point: on
-  Certificate policies: on, no template policy
-  Certificates get: 2.5.29.32.0
+  The CA's certificate policies: included
+  Template policies: none
+  Certificates get:
+    2.5.29.32.0 (the CA's)
+      CPS: https://pkiaas.io/a1B2c3D4e5/CPS (the CA's CPS page)
 SCEP: off
 CES: changed on the website
 CT logs: none
@@ -46,7 +49,7 @@ Secrets are never shown: only whether a SCEP passphrase is set. With `--json`, y
 - `--public-requests on|off`: anyone may request a certificate on the CA's public page; approval still applies.
 - `--validity-days 90`: how many days certificates are valid.
 - `--signing-algorithm sha384`: the signature hash. Depending on the CA's key type, it may be ignored.
-- `--policy-oid 1.3.6.1.4.1.99999.1` adds the template's own certificate policy; `--policy-oid none` removes it.
+- `--policies-file policies.json`: the template's own certificate policies, a JSON list as `pkiaas template show --json` prints `certificatePolicies.policies` (see [Certificate Policies](certificate-authorities.md#certificate-policies)); `[]` removes them. Certificates always get them: after the CA's certificate policies while `certificatePolicies.includeCaPolicies` is on (set it with `--file`), alone while it is off.
 - `--scep on|off`: SCEP enrollment with this template.
 
 Run it with `--dry-run` first. The server checks the change and signs a throwaway certificate with it, both ways PKIaaS.io signs certificates, without touching your CA's key. It shows each setting old → new and saves nothing:

@@ -1,6 +1,6 @@
 ---
 title: Edit Templates
-description: Edit a PKIaaS.io certificate template to control key usage, validity, subject attributes, basic constraints, CRL and OCSP extensions, and SCEP.
+description: Edit a PKIaaS.io certificate template to control key usage, validity, subject attributes, basic constraints, CRL and OCSP extensions, certificate policies, and SCEP.
 ---
 To edit the settings for a certificate template, log in to PKIaaS.io and navigate to **Certificate Templates -> Manage Templates** in the navigation pane on the left of the page. Click on a template and select "Edit Template".
 
@@ -26,13 +26,33 @@ Select the key usages and extended key usages to be enabled for certificates iss
 ### Basic Constraints
 The Basic Constraints extension in an X509 certificate defines whether the certificate is a Certificate Authority (CA) or an end-entity (non-CA) certificate. Set the **Certificate Authority** option to yes if the template will be used to sign subordinate (intermediate) certificate authorities. Path length defines the maximum number of subordinate CAs that can exist below this certificate in the certificate hierarchy.
 
-### CRL / OCSP / AIA / CPS
+### CRL / OCSP / AIA
 * **Include AIA Extension in Certificate** - The Authority Information Access (AIA) attribute is an optional but commonly included extension in an X.509 certificate. It provides information about how to access important resources or services related to the certificate issuer. Use this option to enable or disable the AIA attribute in certificates issued using this template.
     * **Custom URL** - Allows customization of the URL where the issuing CA’s certificate (or chain) can be downloaded.
 * **Include OCSP Extension in Certificate** - Enable or disable the OCSP Responder attribute within the AIA extension in certificates issued using this template.
 * **Include CRL Extension in Certificate** - Enable or disable the CRL Distribution Point (CDP) attribute in certificates issued using this template.
-* **Include CPS Extension in Certificate** - Enable or disable the Certificate Policies attribute in certificates issued using this template. This attribute contains the URL to the Certificate Practice Statement (CPS) and the policy identifier.
-    * **Policy** - Disable, select a predefined policy identifier, or enter a custom OID.
+
+### Certificate Policies
+The certificate policies extension tells relying parties which policies a certificate was issued under. Certificates from the template get, in this order:
+
+1. **The CA's certificate policies**, when **Include the CA's certificate policies** is checked. They are set on the CA's **Certificate Policies** tab (see [Edit Certificate Authorities](../certificate-authorities/edit.md#certificate-policies)).
+2. **The template's own policies**, listed under the box. Certificates get them whether or not the CA's are included.
+3. **The policies the template adds**: the issuance policies of its Windows settings (see [Windows Template Settings](../windows-integration/windows-template-settings.md#extensions)), also whether or not the CA's are included.
+
+A certificate names each policy once. A template with no policy at all, its own or the CA's, issues certificates without the extension. Under the list, **Certificates get** shows the policies certificates would get, with where each comes from, and follows your changes as you edit.
+
+Click **Add policy** to add one of the template's own policies:
+
+* **Policy** - DV, OV, IV or EV for the CA/Browser Forum's policy identifiers, or **Custom...** to enter your own.
+* **Policy identifier** - the policy's OID, e.g. 2.23.140.1.2.1.
+* **Link to the CA's CPS page** - points to the CA's certification practice statement (CPS) page. **Add CPS address** adds another http or https address, such as a CPS document of your own.
+* **Add user notice** - a text of up to 200 characters that relying parties may show. It is encoded as UTF-8; **Encode as VisibleString (ASCII only)** is for software that needs that. **Add a notice reference** adds an organization and notice numbers, which most software ignores and RFC 5280 advises against.
+
+The arrows change the order, which certificates keep. A list takes up to 16 policies, each with up to 4 CPS addresses and 4 user notices. A policy that is one of the CA's certificate policies can't also be the template's own while the template includes the CA's.
+
+The whole extension, the CA's policies, the template's and those it adds together, may be at most 4,096 bytes (4 KiB). A save that makes it larger is refused with its size: remove policies, or shorten their user notices or CPS addresses.
+
+**IoT HSM:** IoT HSM agents can't sign two certificate policies that both have user notices yet: a CA whose key is on an IoT HSM refuses to issue such a certificate. Put the user notices on one policy.
 
 ### SCEP
 Simple Certificate Enrollment Protocol is a protocol designed to simplify the process of managing and issuing digital certificates in a scalable and automated manner. It is commonly used in environments where devices like routers, printers, and mobile devices need to enroll for certificates to enable secure communications. The SCEP URL for the template can be found by navigating to **Certificate Templates -> Manage Templates**, next click on a template, and choose the **Show Template Service URLs** option. A modal will appear revealing the template service URLs including the SCEP URL.
