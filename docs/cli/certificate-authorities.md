@@ -1,6 +1,6 @@
 ---
 title: "Certificate Authorities in the pkiaas CLI"
-description: "Create certificate authorities with the pkiaas CLI, including CAs whose key is on an IoT HSM, list them, show their details, import their signed certificates, export their certificates, chains, CSRs, provisioning certificates and CPS, change their settings, delete them, and choose the CA to work in."
+description: "Create certificate authorities with the pkiaas CLI, including CAs whose key is on an IoT HSM, list them, show their details, import their signed certificates, export their certificates, chains, CSRs, provisioning certificates and CPS, change their settings and certificate policies, delete them, and choose the CA to work in."
 ---
 ## Choose Your CA
 Commands that work in a certificate authority use the active CA unless you tell them otherwise. When you log in, the active CA is the one you last worked in on the website, and `pkiaas login` shows it:
@@ -92,11 +92,35 @@ pkiaas ca update --cps-file cps.md
 
 The CPS you send is Markdown. A CPS written in the website's old HTML editor is replaced by it, so convert it on the website first if you want to keep its formatting. The other settings:
 
-- **The policy identifier:** `--policy-oid 1.3.6.1.4.1.99999.1` sets the certificate policy OID the CA puts, next to the address of its CPS page, in certificates from templates with policies. `--policy-oid none` removes it.
+- **Certificate policies:** `--policies-file policies.json` replaces the CA's certificate policies with the list in the file. Use `-` to read the list from standard input, or a file containing `[]` to remove all of them. Certificates issued using templates that include the CA's certificate policies get them first, followed by the template's own. The file format is described in [Certificate Policies](certificate-authorities.md#certificate-policies).
 - **Windows enrollment (CEP/CES):** `pkiaas ca update --cep on --cep-username enroll --cep-password-env CEP_PASSWORD` turns it on with the user name and password Windows clients enroll with. The password comes from an environment variable or, with `--cep-password-file`, from a file, never from the command line. `--cep off` turns it off.
 - **Service certificates:** `--service-key-type ec-p384 --service-signature-algorithm sha384` sets the key of the CA's OCSP and time-stamping certificates. They get it when they are next made: when they expire (yearly) or are revoked.
 
 Add `--dry-run` to see what would change, each setting old → new, without saving anything. Running the same command again changes nothing more, and if someone changed the CA at the same time, nothing is saved and the command asks you to run it again.
+
+### Certificate Policies
+`pkiaas ca show --json` prints the CA's certificate policies under `settings.certificatePolicies.policies`. `pkiaas template show --json` prints a template's own policies under `certificatePolicies.policies`. Both use the same format that `--policies-file` accepts for `pkiaas ca update` and `pkiaas template update`. To change a list, save it to a file, edit it, and send it back. For example, `pkiaas ca show --json | jq '.settings.certificatePolicies.policies' > policies.json` saves the CA's list. The file must only contain the list. Copy entries from `policies` and not from `certificatePolicies.issued`, because unknown fields like `source` are refused. The file replaces the entire list and the order is kept. Each policy has an OID, CPS addresses and user notices.
+
+```json
+[
+  {
+    "oid": "2.16.840.1.101.3.2.1.3.18",
+    "cps": [{ "kind": "hosted" }, { "kind": "url", "url": "https://pki.example.com/cps.pdf" }],
+    "userNotices": [
+      { "explicitText": { "text": "Issued under the Example Corp PIV-I policy", "encoding": "utf8" }, "noticeRef": null }
+    ]
+  }
+]
+```
+
+* **CPS addresses** - `{"kind": "hosted"}` is the CA's CPS page on PKIaaS.io. `{"kind": "url", "url": "…"}` is any other http or https URL. `cps` can be left out if the policy has no CPS addresses.
+* **User notices** - `explicitText` is a message of up to 200 characters that applications may display. Set `encoding` to `utf8` for UTF8String, which RFC 6818 recommends, or to `visible` for VisibleString, which only allows printable ASCII. `noticeRef` adds an organization and notice numbers, for example `{"organization": "Example Corp", "noticeNumbers": [1]}`. The organization must be printable ASCII, and there can be 1 to 16 notice numbers. RFC 5280 recommends against notice references, so `noticeRef` is usually `null`. Each notice needs a text, a reference or both. `userNotices` can be left out if the policy has no notices.
+* **Limits** - A list can have up to 16 policies and each OID can only be listed once. Each policy can have up to 4 CPS addresses and 4 user notices, and the extension can't be larger than 4,096 bytes. An OID can't be listed by the CA and also by a template that includes the CA's policies. If something is wrong, the error names the field, for example `certificatePolicies.policies[1].cps[0].url`.
+* **Test certificates** - PKIaaS.io signs test certificates with the list before saving it, using both of the ways it signs certificates. If the test certificates don't contain the policies exactly as configured, the list is refused.
+* **Characters** - CPS addresses, notice texts and organizations can't contain `"`, `$`, `#` or `\`. Use `%23` in place of `#` in a URL. The CA's own CPS page must be added as `{"kind": "hosted"}` and not by its URL.
+* **Dry run** - `pkiaas ca update --dry-run` doesn't send anything to the server, so none of these checks are run. They only run when the command is run without `--dry-run`. Nothing is saved if the list is refused.
+
+See [Edit Certificate Authorities](../certificate-authorities/edit.md#certificate-policies) and [Edit Templates](../certificate-templates/edit.md#certificate-policies) for the same lists on the website.
 
 ## Read the logs
 `pkiaas log list` lists what the platform logged for your CAs, as the website's Logs page does: SCEP, CEP/CES and ACME requests, certificate approvals, revocations and the errors they met. Use it to find out why something failed, such as a device's enrollment. It lists the latest lines of all your CAs, not only the active one, in time order: the oldest first and the newest last, just above the prompt. Each line shows the time in your computer's time zone, the level, the CA's name in brackets, the client's IP address and the message:
