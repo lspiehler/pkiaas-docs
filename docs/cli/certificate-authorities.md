@@ -92,14 +92,14 @@ pkiaas ca update --cps-file cps.md
 
 The CPS you send is Markdown. A CPS written in the website's old HTML editor is replaced by it, so convert it on the website first if you want to keep its formatting. The other settings:
 
-- **Certificate policies:** `--policies-file policies.json` replaces the CA's certificate policies with the list in the file (`-` for standard input); a file with `[]` removes them all. Certificates from templates that include the CA's certificate policies get them, in order, before the template's own. See [Certificate Policies](#certificate-policies) for the file.
+- **Certificate policies:** `--policies-file policies.json` replaces the CA's certificate policies with the list in the file (`-` for standard input); a file with `[]` removes them all. Certificates from templates that include the CA's certificate policies get them, in order, before the template's own. See [Certificate Policies](certificate-authorities.md#certificate-policies) for the file.
 - **Windows enrollment (CEP/CES):** `pkiaas ca update --cep on --cep-username enroll --cep-password-env CEP_PASSWORD` turns it on with the user name and password Windows clients enroll with. The password comes from an environment variable or, with `--cep-password-file`, from a file, never from the command line. `--cep off` turns it off.
 - **Service certificates:** `--service-key-type ec-p384 --service-signature-algorithm sha384` sets the key of the CA's OCSP and time-stamping certificates. They get it when they are next made: when they expire (yearly) or are revoked.
 
 Add `--dry-run` to see what would change, each setting old → new, without saving anything. Running the same command again changes nothing more, and if someone changed the CA at the same time, nothing is saved and the command asks you to run it again.
 
 ### Certificate Policies
-`pkiaas ca show --json` prints the CA's certificate policies under `settings.certificatePolicies.policies`, and `pkiaas template show --json` a template's own under `certificatePolicies.policies`. Both are in the shape `--policies-file` takes, for `pkiaas ca update` and `pkiaas template update` alike: to change a list, save it to a file, edit it, and send it back. The file replaces the whole list, in order. Each policy has its OID, its CPS pointers and its user notices:
+`pkiaas ca show --json` prints the CA's certificate policies under `settings.certificatePolicies.policies`, and `pkiaas template show --json` a template's own under `certificatePolicies.policies`. Both are in the shape `--policies-file` takes, for `pkiaas ca update` and `pkiaas template update` alike: to change a list, save it to a file (e.g. `pkiaas ca show --json | jq '.settings.certificatePolicies.policies' > policies.json`), edit it, and send it back. The file is the list alone; take entries from `policies`, not from `certificatePolicies.issued`, because unknown fields such as `source` are refused. The file replaces the whole list, in order. Each policy has its OID, its CPS pointers and its user notices:
 
 ```json
 [
@@ -114,8 +114,10 @@ Add `--dry-run` to see what would change, each setting old → new, without savi
 ```
 
 - **CPS pointers:** `{"kind": "hosted"}` is the CA's CPS page on PKIaaS.io, whose address follows the platform's host name; `{"kind": "url", "url": "…"}` is any other http or https address. `cps` may be left out for none.
-- **User notices:** `explicitText` is a text of at most 200 characters that relying parties may show, encoded as `utf8` (UTF8String, what RFC 6818 recommends) or `visible` (VisibleString: printable ASCII only). `noticeRef` names an organization and the numbers of its notices; RFC 5280 advises against it, so it is usually `null`. `userNotices` may be left out for none.
+- **User notices:** `explicitText` is a text of at most 200 characters that relying parties may show, encoded as `utf8` (UTF8String, what RFC 6818 recommends) or `visible` (VisibleString: printable ASCII only). `noticeRef` names an organization and the numbers of its notices; RFC 5280 advises against it, so it is usually `null`; when given, it is `{"organization": "Example Corp", "noticeNumbers": [1]}` (organization in printable ASCII, 1 to 16 numbers). A notice needs a text, a reference or both. `userNotices` may be left out for none.
 - **Checked when sent:** at most 16 policies, each OID once, with up to 4 CPS pointers and 4 notices each, and a certificate policies extension of at most 4,096 bytes. A refusal names the field at fault, such as `certificatePolicies.policies[1].cps[0].url`. An OID can't be both one of the CA's policies and in a template of the CA that includes them. The list is then tried on test certificates, signed both ways PKIaaS.io signs; a list they don't carry exactly is refused.
+- **Characters:** CPS addresses, notice texts and organizations can't contain `"`, `$`, `#` or `\` (write `%23` for a `#` in an address). The CA's own CPS page is always given as `{"kind": "hosted"}`, never as its address.
+- **Dry run:** `pkiaas ca update --dry-run` sends nothing, so it doesn't run these checks; only the real command does, and a refused list saves nothing.
 
 See [Edit Certificate Authorities](../certificate-authorities/edit.md#certificate-policies) and [Edit Templates](../certificate-templates/edit.md#certificate-policies) for the same lists on the website.
 
