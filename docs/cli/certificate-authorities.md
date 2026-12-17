@@ -115,8 +115,7 @@ Add `--dry-run` to see what would change, each setting old → new, without savi
 
 - **CPS pointers:** `{"kind": "hosted"}` is the CA's CPS page on PKIaaS.io, whose address follows the platform's host name; `{"kind": "url", "url": "…"}` is any other http or https address. `cps` may be left out for none.
 - **User notices:** `explicitText` is a text of at most 200 characters that relying parties may show, encoded as `utf8` (UTF8String, what RFC 6818 recommends) or `visible` (VisibleString: printable ASCII only). `noticeRef` names an organization and the numbers of its notices; RFC 5280 advises against it, so it is usually `null`. `userNotices` may be left out for none.
-- **Checked when sent:** at most 16 policies, each OID once, with up to 4 CPS pointers and 4 notices each, and a certificate policies extension of at most 4,096 bytes. A refusal names the field at fault, such as `certificatePolicies.policies[1].cps[0].url`. An OID can't be both one of the CA's policies and in a template of the CA that includes them.
-- **IoT HSM:** IoT HSM agents can't sign two certificate policies that both have user notices yet. Put the user notices on one policy.
+- **Checked when sent:** at most 16 policies, each OID once, with up to 4 CPS pointers and 4 notices each, and a certificate policies extension of at most 4,096 bytes. A refusal names the field at fault, such as `certificatePolicies.policies[1].cps[0].url`. An OID can't be both one of the CA's policies and in a template of the CA that includes them. The list is then tried on test certificates, signed both ways PKIaaS.io signs; a list they don't carry exactly is refused.
 
 See [Edit Certificate Authorities](../certificate-authorities/edit.md#certificate-policies) and [Edit Templates](../certificate-templates/edit.md#certificate-policies) for the same lists on the website.
 

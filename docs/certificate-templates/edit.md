@@ -50,9 +50,7 @@ Click **Add policy** to add one of the template's own policies:
 
 The arrows change the order, which certificates keep. A list takes up to 16 policies, each with up to 4 CPS addresses and 4 user notices. A policy that is one of the CA's certificate policies can't also be the template's own while the template includes the CA's.
 
-The whole extension, the CA's policies, the template's and those it adds together, may be at most 4,096 bytes (4 KiB). A save that makes it larger is refused with its size: remove policies, or shorten their user notices or CPS addresses.
-
-**IoT HSM:** IoT HSM agents can't sign two certificate policies that both have user notices yet: a CA whose key is on an IoT HSM refuses to issue such a certificate. Put the user notices on one policy.
+The whole extension, the CA's policies, the template's and those it adds together, may be at most 4,096 bytes (4 KiB). A save that makes it larger is refused with its size: remove policies, or shorten their user notices or CPS addresses. A save is also refused if test certificates signed with the policies fail or don't carry them exactly.
 
 ### SCEP
 Simple Certificate Enrollment Protocol is a protocol designed to simplify the process of managing and issuing digital certificates in a scalable and automated manner. It is commonly used in environments where devices like routers, printers, and mobile devices need to enroll for certificates to enable secure communications. The SCEP URL for the template can be found by navigating to **Certificate Templates -> Manage Templates**, next click on a template, and choose the **Show Template Service URLs** option. A modal will appear revealing the template service URLs including the SCEP URL.
