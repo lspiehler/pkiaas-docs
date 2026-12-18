@@ -24,7 +24,7 @@ The proxy needs a certificate for its name in the server's **Local Computer -> P
 To check, `Get-ChildItem Cert:\LocalMachine\My -SSLServerAuthentication -DnsName <name>` should show it. See [HTTPS certificate](kerberos-proxy/https-certificate.md).
 
 ## 3. Install the proxy
-`pkiaas windows installer show` gives the download addresses. On the proxy server, `windows-enrollment-proxy.exe key create` makes the proxy's key, `pkiaas windows proxy create` makes the proxy and a one-time token for that key, and the MSI installs silently with that token. [Install the proxy](kerberos-proxy/install.md) has it all as one script.
+`pkiaas windows installer show` gives the download addresses, and [Download](kerberos-proxy/install.md#download) shows how to get the files by hand. On the proxy server, `windows-enrollment-proxy.exe key create` makes the proxy's key, `pkiaas windows proxy create` makes the proxy and a one-time token for that key, and the MSI installs silently with that token. [Install the proxy](kerberos-proxy/install.md) has it all as one script.
 
 To check, `pkiaas windows proxy show <proxy>` should show it enabled and **last seen** within a minute, and `https://<name>/health` should answer `200` on the proxy server.
 

@@ -6,6 +6,11 @@ Installing the proxy takes four steps. Download the program and its installer, m
 
 Do [Active Directory](active-directory.md) and [HTTPS certificate](https-certificate.md) first. The installer checks the account and the certificate, and refuses to install without them.
 
+## Download
+The proxy comes as a program, `windows-enrollment-proxy-<version>-x64.exe`, and its installer, `windows-enrollment-proxy-<version>-x64.msi`. The script below downloads both and checks them, so you only need this section to get them by hand.
+
+Open [SHA256SUMS](https://pkiaas.io/cli/windows-enrollment-proxy/SHA256SUMS). It lists only the current version, with one line for each of the two files. Each line has the file's SHA-256 and its name, and the version is the number in the name, for example `0.3.1` in `windows-enrollment-proxy-0.3.1-x64.msi`. Download each file from `https://pkiaas.io/cli/windows-enrollment-proxy/<version>/<file name>`. PKIaaS.io offers only the current version, so an older address stops working when a new version comes out. Then check that `Get-FileHash <file>` gives the same SHA-256 as its line in SHA256SUMS. `pkiaas windows installer show` prints the same addresses and sums, and a PowerShell line that downloads and checks them.
+
 ## The script
 Run it in an elevated PowerShell on the proxy server, with the pkiaas command line installed and logged in there. Set the values at the top first. For Local System, set `$Account = 'SYSTEM'`. Adding `--keystore tpm` to `key create` keeps the key in the server's TPM.
 
