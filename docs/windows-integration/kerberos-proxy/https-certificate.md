@@ -54,10 +54,10 @@ icacls $file.FullName /grant 'CORP\wepgmsa$:R'
 ## Renewing with a gMSA
 Local System can read every machine key, so a new certificate works with no change. A gMSA can only read the keys it was allowed to read.
 
-* **A certreq renewal keeps the access** - Renewing with `certreq -enroll -machine -q -cert <thumbprint> renew` gives the new key the old key's permissions, with a new key or the same one, so the gMSA can read it. After a renewal by autoenrollment or the certificate snap-in, check the new key as in [Check](#check).
-* **A new certificate needs it again** - A certificate that replaces the old one in another way, for example a new request, a PFX import or a certificate lifecycle tool, has a key the gMSA can't read. Run the steps in [Let the service read the key](#let-the-service-read-the-key) for it.
+* **A certreq renewal keeps the access** - Renewing with `certreq -enroll -machine -q -cert <thumbprint> renew` gives the new key the old key's permissions, with a new key or the same one, so the gMSA can read it. After a renewal by autoenrollment or the certificate snap-in, check the new key as in [Check](https-certificate.md#check).
+* **A new certificate needs it again** - A certificate that replaces the old one in another way, for example a new request, a PFX import or a certificate lifecycle tool, has a key the gMSA can't read. Run the steps in [Let the service read the key](https-certificate.md#let-the-service-read-the-key) for it.
 
-If the gMSA can't read the new certificate's key, the proxy keeps serving the old one and writes event 212 within an hour, naming the new certificate and how to fix it. With `CERTTHUMBPRINT` set, the proxy looks only at that certificate, so change the setting to the new thumbprint. Proxy versions before 0.5.0 say nothing until the old certificate expires, when clients can't connect and the proxy writes event 300. To check a new certificate yourself, run `icacls` on its key as in [Check](#check).
+If the gMSA can't read the new certificate's key, the proxy keeps serving the old one and writes event 212 within an hour, naming the new certificate and how to fix it. With `CERTTHUMBPRINT` set, the proxy looks only at that certificate, so change the setting to the new thumbprint. Proxy versions before 0.5.0 say nothing until the old certificate expires, when clients can't connect and the proxy writes event 300. To check a new certificate yourself, run `icacls` on its key as in [Check](https-certificate.md#check).
 
 ## Check
 ```powershell
