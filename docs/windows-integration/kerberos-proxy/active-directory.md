@@ -13,14 +13,14 @@ Clients ask Kerberos for a ticket to `HTTP/<the proxy's DNS name>`. Only the acc
 
 The name needs a DNS A record that points at the proxy server, or at the load balancer. A CNAME doesn't work, because Windows then asks for a ticket for the name the CNAME points to. Clients must use the name. When they connect by IP address, Windows falls back to NTLM, which the proxy refuses. [How Kerberos logins work](kerberos-logins.md) explains why, and how to find out why a login fails.
 
-**Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>`, for example an old service or an earlier gMSA, clients get tickets for that account and every login fails with access denied (0x803d0005). Check before you choose:
+**Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>`, for example an old service or an earlier gMSA, clients get tickets for that account and every login fails with access denied (0x803d0005) and the proxy's event 201 "…The token supplied to the function is invalid". Check before you choose:
 
 ```powershell
 setspn -Q HTTP/proxy01.corp.example
 setspn -Q HTTP/proxy01
 ```
 
-"No such SPN found" is right for Local System. If an account is listed, either run the service as that account if it is a gMSA the proxy server may use, or remove the SPN from it with `setspn -D HTTP/proxy01.corp.example <account>`.
+"No such SPN found" is right for the server's own name. For another name, the only account listed should be the one the service runs as, which is the server's computer account for Local System, or the gMSA. If another account is listed, remove the SPN from it with `setspn -D HTTP/<name> <account>`.
 
 ## Another name for one server
 In this example `CORP` is your domain's NetBIOS name, `PROXY01` is the proxy server's computer name and `192.0.2.10` is its IP address. Add the A record in **DNS Manager**, or run this on a DNS server:

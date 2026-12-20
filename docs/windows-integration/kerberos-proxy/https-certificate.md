@@ -10,10 +10,10 @@ Clients connect to the proxy over HTTPS. Back to [Kerberos Enrollment Proxy](../
 * **Key** - Use an RSA or ECDSA key. Keys from Windows' own software providers work, both the Microsoft Software Key Storage Provider and the older CryptoAPI providers (CSP) that templates such as **Machine** and **Web Server** use. If the proxy can't open a key, the Event Log says why.
 * **Issuer** - Your domain's clients must trust the issuer. A certificate from a CA in your domain works, and so does one from a PKIaaS.io CA the domain trusts.
 
-Among the certificates whose subject alternative names include `CERTNAME` (by default its `PROXYNAME`), the proxy serves the one that is valid now with the latest start date. `CERTTHUMBPRINT` pins one certificate instead. The Event Log names each certificate that was passed over and why, for example its name, its EKU, its key type, or a key it can't use. Event 104 names the certificate it serves. At 30 days before that certificate expires, the proxy writes event 200, and its **TLS** status on PKIaaS.io turns to expiring.
+Among the certificates whose subject alternative names include `CERTNAME` (by default its `PROXYNAME`), the proxy serves the one it can use that is valid now with the latest start date. `CERTTHUMBPRINT` pins one certificate instead. The Event Log names each certificate that was passed over and why, for example its name, its EKU, its key type, or a key it can't use. Event 104 names the certificate it serves. At 30 days before that certificate expires, the proxy writes event 200, and its **TLS** status on PKIaaS.io turns to expiring.
 
 ## Request one from AD CS
-The certificate snap-in's **Request New Certificate** gives a usable key with any template the proxy server may enroll for, such as the built-in **Machine** template. To request one from a script instead, run this in an elevated PowerShell on the proxy server with your names:
+The certificate snap-in's **Request New Certificate** gives a usable key with a template that has the Server Authentication EKU and puts the proxy's name in the certificate, such as the built-in **Machine** template for the server's own name. To request one from a script instead, run this in an elevated PowerShell on the proxy server with your names. It uses the built-in **Web Server** template, which takes the name from the request and which domain admins may enroll for:
 
 ```powershell
 @"
@@ -31,11 +31,11 @@ OID = 1.3.6.1.5.5.7.3.1
 _continue_ = "dns=enroll.corp.example"
 "@ | Set-Content proxy-https.inf
 certreq -new -q proxy-https.inf proxy-https.req
-certreq -submit -q -attrib "CertificateTemplate:Machine" -config "<CA server>\<CA name>" proxy-https.req proxy-https.cer
+certreq -submit -q -attrib "CertificateTemplate:WebServer" -config "<CA server>\<CA name>" proxy-https.req proxy-https.cer
 certreq -accept -q proxy-https.cer
 ```
 
-`certutil -dump` on a domain member lists the CA's `Config` string for `-config`. Use a template the proxy server may enroll for. That is **Machine** for the server's own name, or a template that takes the subject from the request, such as **Web Server**, for another name.
+`certutil -dump` on a domain member lists the CA's `Config` string for `-config`. The **Machine** template doesn't work here, because the CA then looks for the name in the account that submits the request, which is your user account.
 
 ## Let the service read the key
 Local System can read every machine key. A gMSA needs **Read** on the certificate's private key. In the certificate manager, open `certlm.msc` and navigate to **Personal -> Certificates**. Right-click the certificate, choose **All Tasks -> Manage Private Keys…**, add `CORP\wepgmsa$` with the object type **Service Accounts** and allow **Read**.
@@ -54,10 +54,10 @@ icacls $file.FullName /grant 'CORP\wepgmsa$:R'
 ## Renewing with a gMSA
 Local System can read every machine key, so a new certificate works with no change. A gMSA can only read the keys it was allowed to read.
 
-* **A Windows renewal keeps the access** - Renewing with `certreq -enroll -machine -q -cert <thumbprint> renew` gives the new key the old key's permissions, with a new key or the same one, so the gMSA can read it.
+* **A certreq renewal keeps the access** - Renewing with `certreq -enroll -machine -q -cert <thumbprint> renew` gives the new key the old key's permissions, with a new key or the same one, so the gMSA can read it. After a renewal by autoenrollment or the certificate snap-in, check the new key as in [Check](#check).
 * **A new certificate needs it again** - A certificate that replaces the old one in another way, for example a new request, a PFX import or a certificate lifecycle tool, has a key the gMSA can't read. Run the steps in [Let the service read the key](#let-the-service-read-the-key) for it.
 
-If the gMSA can't read the new certificate's key, the proxy keeps serving the old one and writes event 212 within an hour, naming the new certificate and how to fix it. Proxy versions before 0.5.0 say nothing until the old certificate expires, when clients can't connect and the proxy writes event 300. To check a new certificate yourself, run `icacls` on its key as in [Check](#check).
+If the gMSA can't read the new certificate's key, the proxy keeps serving the old one and writes event 212 within an hour, naming the new certificate and how to fix it. With `CERTTHUMBPRINT` set, the proxy looks only at that certificate, so change the setting to the new thumbprint. Proxy versions before 0.5.0 say nothing until the old certificate expires, when clients can't connect and the proxy writes event 300. To check a new certificate yourself, run `icacls` on its key as in [Check](#check).
 
 ## Check
 ```powershell
@@ -65,4 +65,4 @@ Get-ChildItem Cert:\LocalMachine\My -SSLServerAuthentication -DnsName enroll.cor
 icacls $file.FullName      # lists CORP\wepgmsa$:(R)
 ```
 
-If the service can't read the key, the proxy writes event 300 ("…it has no private key on this server, or the service's account may not read it…") and clients can't connect. Next is [Install the proxy](install.md).
+If the service can't read the key and has no other certificate it can serve, the proxy writes event 300 ("…it has no private key on this server, or the service's account may not read it…") and clients can't connect. Next is [Install the proxy](install.md).

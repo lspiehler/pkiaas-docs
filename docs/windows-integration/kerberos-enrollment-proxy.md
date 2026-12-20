@@ -16,7 +16,7 @@ Each step below is one or two commands, then a check that proves it worked. The 
 ## 1. Prepare Active Directory
 Pick the DNS name clients will reach the proxy at, and the account the service runs as. Use Local System for one proxy server, and a group managed service account (gMSA) for several proxies under one name. A name other than the server's own needs a DNS A record and its `HTTP/` SPNs on the service's account.
 
-To check, `setspn -Q HTTP/<name>` should find no account for the server's own name, or only the service's own account. For a gMSA, `Test-ADServiceAccount <gMSA>` should say `True` on the proxy server and `setspn -L <gMSA>$` should list `HTTP/<name>`. See [Active Directory prerequisites](kerberos-proxy/active-directory.md).
+To check, `setspn -Q HTTP/<name>` should find no account for the server's own name, or only the account the service runs as, which for Local System is the server's computer account. For a gMSA, `Test-ADServiceAccount <gMSA>` should say `True` on the proxy server and `setspn -L <gMSA>$` should list `HTTP/<name>`. See [Active Directory prerequisites](kerberos-proxy/active-directory.md).
 
 ## 2. Give the proxy an HTTPS certificate
 The proxy needs a certificate for its name in the server's **Local Computer -> Personal** store, from an issuer your clients trust, and the service's account must be allowed to read its key.
