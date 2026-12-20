@@ -51,6 +51,14 @@ $file = Get-ChildItem "$env:ProgramData\Microsoft\Crypto\Keys\$name", "$env:Prog
 icacls $file.FullName /grant 'CORP\wepgmsa$:R'
 ```
 
+## Renewing with a gMSA
+Local System can read every machine key, so a new certificate works with no change. A gMSA can only read the keys it was allowed to read.
+
+* **A Windows renewal keeps the access** - Renewing with `certreq -enroll -machine -q -cert <thumbprint> renew` gives the new key the old key's permissions, with a new key or the same one, so the gMSA can read it.
+* **A new certificate needs it again** - A certificate that replaces the old one in another way, for example a new request, a PFX import or a certificate lifecycle tool, has a key the gMSA can't read. Run the steps in [Let the service read the key](#let-the-service-read-the-key) for it.
+
+If the gMSA can't read the new certificate's key, the proxy writes event 300 within an hour naming that certificate, and keeps serving the old one. Once the old one expires, clients can't connect.
+
 ## Check
 ```powershell
 Get-ChildItem Cert:\LocalMachine\My -SSLServerAuthentication -DnsName enroll.corp.example

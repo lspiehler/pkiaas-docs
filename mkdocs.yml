@@ -76,6 +76,7 @@ nav:
       - Kerberos Enrollment Proxy:
           - Deploy a Proxy: windows-integration/kerberos-enrollment-proxy.md
           - Active Directory: windows-integration/kerberos-proxy/active-directory.md
+          - How Kerberos Logins Work: windows-integration/kerberos-proxy/kerberos-logins.md
           - HTTPS Certificate: windows-integration/kerberos-proxy/https-certificate.md
           - Install: windows-integration/kerberos-proxy/install.md
           - Group Policy and Autoenrollment: windows-integration/kerberos-proxy/group-policy.md

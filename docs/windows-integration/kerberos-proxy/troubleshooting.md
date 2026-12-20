@@ -7,6 +7,7 @@ Back to [Kerberos Enrollment Proxy](../kerberos-enrollment-proxy.md).
 ## Where to look
 * **The proxy** - Look in the **Application** event log, source `windows-enrollment-proxy`, with `Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='windows-enrollment-proxy'} -MaxEvents 20`. Each entry says what to do.
 * **PKIaaS.io** - Look in the CA's log, and run `pkiaas windows proxy show <proxy>` to see whether it is enabled, when it was last seen and its certificate. The event for a refused request names a request ID that the CA's log has.
+* **Kerberos logins** - [How Kerberos logins work](kerberos-logins.md) explains how a login reaches the proxy, with a table of what you see, why and what to do.
 * **Clients** - Look at the errors from `Get-Certificate` and `certreq`, and the **CertificateServicesClient-CertEnroll** events (13, 82 and others) in their Application log.
 
 ## The proxy's events
@@ -47,7 +48,7 @@ Events 1xx are information, 2xx are warnings and 3xx are errors.
 |---|---|
 | `WS_E_ENDPOINT_NOT_FOUND 0x803d000d` | The policy is disabled or deleted, or the address is wrong. |
 | `WS_E_ENDPOINT_TOO_BUSY 0x803d0012` | PKIaaS.io didn't take the proxy's request. The proxy is disabled or doesn't serve the CA, or PKIaaS.io can't be reached. The proxy's event 202 or 209 says which. Event 82 "failed in authentication to all urls" means every proxy the client knows failed. |
-| `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | The client's Kerberos ticket is for another account than the service's. For a gMSA, its `HTTP/` SPNs may be missing. For Local System or a gMSA, another account may hold `HTTP/<name>`, and `setspn -Q HTTP/<name>` lists who does. The proxy may log nothing, as it can't read such a ticket. See [Active Directory](active-directory.md). |
+| `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | The client's Kerberos ticket is for another account than the service's. For a gMSA, its `HTTP/` SPNs may be missing. For Local System or a gMSA, another account may hold `HTTP/<name>`, and `setspn -Q HTTP/<name>` lists who does. The proxy may log nothing, as it can't read such a ticket. See [How Kerberos logins work](kerberos-logins.md#find-why-a-login-fails). |
 | `WS_E_OPERATION_TIMED_OUT 0x803d0006` or `12029`, after a wait | The client can't reach the proxy's port. Windows Firewall on the proxy server blocks it, or the proxy is stopped. |
 | `CERT_E_WRONG_USAGE 0x800b0110` on a renewal | The certificate isn't in its renewal period yet, which is the template's **Renewal period**. |
 | `CRYPT_E_NOT_FOUND` | There is no template the caller may enroll for. Check `pkiaas windows template permission list <template>`. A group change applies once the caller has a new Kerberos ticket. |

@@ -8,10 +8,10 @@ Clients ask Kerberos for a ticket to `HTTP/<the proxy's DNS name>`. Only the acc
 | Clients reach the proxy at | Service account | SPNs |
 |---|---|---|
 | The server's own DNS name, such as `proxy01.corp.example` | **Local System** (the default) | None. The computer account has `HOST/`, which covers `HTTP/` |
-| A name of its own, such as `enroll.corp.example` | A **gMSA** | `HTTP/enroll.corp.example` and `HTTP/enroll` on the gMSA |
-| One name for several proxies ([High availability](high-availability.md)) | One **gMSA** shared by every proxy | As above, plus each server allowed to use the gMSA |
+| Another name for one server, such as `enroll.corp.example` | **Local System** | `HTTP/enroll.corp.example` and `HTTP/enroll` on the server's computer account |
+| One name for several proxies ([High availability](high-availability.md)) | One **gMSA** shared by every proxy | `HTTP/<name>` and `HTTP/<short name>` on the gMSA, and each server allowed to use it |
 
-The name needs a DNS A record or CNAME that clients resolve to the proxy server or the load balancer. Clients must use the name. When they connect by IP address, Windows falls back to NTLM, which the proxy refuses.
+The name needs a DNS A record that points at the proxy server, or at the load balancer. A CNAME doesn't work, because Windows then asks for a ticket for the name the CNAME points to. Clients must use the name. When they connect by IP address, Windows falls back to NTLM, which the proxy refuses. [How Kerberos logins work](kerberos-logins.md) explains why, and how to find out why a login fails.
 
 **Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>`, for example an old service or an earlier gMSA, clients get tickets for that account and every login fails with access denied (0x803d0005). Check before you choose:
 
@@ -22,8 +22,24 @@ setspn -Q HTTP/proxy01
 
 "No such SPN found" is right for Local System. If an account is listed, either run the service as that account if it is a gMSA the proxy server may use, or remove the SPN from it with `setspn -D HTTP/proxy01.corp.example <account>`.
 
+## Another name for one server
+In this example `CORP` is your domain's NetBIOS name, `PROXY01` is the proxy server's computer name and `192.0.2.10` is its IP address. Add the A record in **DNS Manager**, or run this on a DNS server:
+
+```powershell
+Add-DnsServerResourceRecordA -ZoneName corp.example -Name enroll -IPv4Address 192.0.2.10
+```
+
+Then run these as a domain admin to give the server's computer account the name's SPNs:
+
+```powershell
+setspn -S HTTP/enroll.corp.example 'CORP\PROXY01$'
+setspn -S HTTP/enroll 'CORP\PROXY01$'
+```
+
+To check, `setspn -L 'CORP\PROXY01$'` should list both, and `Resolve-DnsName enroll.corp.example` should show an A record with the server's address.
+
 ## Make a gMSA
-Run these in PowerShell as a domain admin. The KDS root key is needed once per forest. Adding one is a lasting change to the forest, so check first:
+Only several proxies under one name need a gMSA. Run these in PowerShell as a domain admin. The KDS root key is needed once per forest. Adding one is a lasting change to the forest, so check first:
 
 ```powershell
 Get-KdsRootKey     # if nothing is listed, add one and wait about 10 hours until every domain controller has it

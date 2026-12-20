@@ -14,9 +14,9 @@ Each step below is one or two commands, then a check that proves it worked. The 
 * A Windows enrollment policy on the CA and templates with Windows settings. See [Set Up an Enrollment Policy](set-up-enrollment-policy.md), or run `pkiaas windows policy create --name <policy> --templates <template>,...`. For the templates, see [Windows Template Settings](windows-template-settings.md). With the command line, start from its [example files](windows-template-settings.md#with-the-command-line). In these steps, **policy** means that Windows enrollment policy, and `pkiaas windows policy list` lists them.
 
 ## 1. Prepare Active Directory
-Pick the DNS name clients will reach the proxy at, and the account the service runs as. Use Local System for the server's own name, or a group managed service account (gMSA) for a name of its own or for several proxies under one name. A gMSA needs `HTTP/` SPNs for that name.
+Pick the DNS name clients will reach the proxy at, and the account the service runs as. Use Local System for one proxy server, and a group managed service account (gMSA) for several proxies under one name. A name other than the server's own needs a DNS A record and its `HTTP/` SPNs on the service's account.
 
-To check, `setspn -Q HTTP/<name>` should find no account (right for Local System) or only the service's own. For a gMSA, `Test-ADServiceAccount <gMSA>` should say `True` on the proxy server and `setspn -L <gMSA>$` should list `HTTP/<name>`. See [Active Directory prerequisites](kerberos-proxy/active-directory.md).
+To check, `setspn -Q HTTP/<name>` should find no account for the server's own name, or only the service's own account. For a gMSA, `Test-ADServiceAccount <gMSA>` should say `True` on the proxy server and `setspn -L <gMSA>$` should list `HTTP/<name>`. See [Active Directory prerequisites](kerberos-proxy/active-directory.md).
 
 ## 2. Give the proxy an HTTPS certificate
 The proxy needs a certificate for its name in the server's **Local Computer -> Personal** store, from an issuer your clients trust, and the service's account must be allowed to read its key.
