@@ -57,7 +57,7 @@ Local System can read every machine key, so a new certificate works with no chan
 * **A Windows renewal keeps the access** - Renewing with `certreq -enroll -machine -q -cert <thumbprint> renew` gives the new key the old key's permissions, with a new key or the same one, so the gMSA can read it.
 * **A new certificate needs it again** - A certificate that replaces the old one in another way, for example a new request, a PFX import or a certificate lifecycle tool, has a key the gMSA can't read. Run the steps in [Let the service read the key](#let-the-service-read-the-key) for it.
 
-If the gMSA can't read the new certificate's key, the proxy keeps serving the old one. Once the old one expires, clients can't connect, and the proxy writes event 300 naming the new certificate and why it can't use it. To check a new certificate before then, run `icacls` on its key as in [Check](#check).
+If the gMSA can't read the new certificate's key, the proxy keeps serving the old one and writes event 212 within an hour, naming the new certificate and how to fix it. Proxy versions before 0.5.0 say nothing until the old certificate expires, when clients can't connect and the proxy writes event 300. To check a new certificate yourself, run `icacls` on its key as in [Check](#check).
 
 ## Check
 ```powershell

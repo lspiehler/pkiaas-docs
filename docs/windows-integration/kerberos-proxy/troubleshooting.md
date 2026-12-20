@@ -33,6 +33,7 @@ Events 1xx are information, 2xx are warnings and 3xx are errors.
 | 207 | The service couldn't be restarted after a change |
 | 208 | The Windows Firewall port couldn't be opened, so open it yourself |
 | 209 | Disabled on PKIaaS.io. It relays nothing, and `/health` answers 503 |
+| 212 | A newer HTTPS certificate for its name can't be used, for example because the service's account may not read its key. It names the certificate, why and the fix, and says which certificate HTTPS keeps using until it expires. It repeats once a day while it lasts (proxy 0.5.0 or later) |
 | 300 | No HTTPS certificate it can serve. Names each certificate passed over and why |
 | 301 | PKIaaS.io can't be reached |
 | 302 | Active Directory can't be reached |

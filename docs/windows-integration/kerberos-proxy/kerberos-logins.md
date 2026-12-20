@@ -43,6 +43,6 @@ For a user, run `klist purge`, enroll again as that user and run `klist`. The li
 | Event 201 "…the login's channel binding is missing or doesn't match this connection's certificate" | Something between the client and the proxy ends TLS, such as a load balancer or a firewall that inspects TLS | Pass TLS through to the proxy unchanged (TCP mode) |
 | Event 201 "…is not a user or computer of this proxy's forest…" | The client is in another forest, or is a local account | One proxy serves one forest. Install a proxy in the client's forest |
 | Nothing in the proxy's log, and the client shows `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | Another account holds `HTTP/<name>`, so the proxy can't read the ticket | Remove the SPN from that account with `setspn -D` and add it to the service's account with `setspn -S`. Then run `klist purge` on the client |
-| Event 300 saying the service's account may not read a certificate's key, with a gMSA | The gMSA can't read the new certificate's key | See [Renewing with a gMSA](https-certificate.md#renewing-with-a-gmsa) |
+| Event 212, or event 300, saying the service's account may not read a certificate's key, with a gMSA | The gMSA can't read the new certificate's key | See [Renewing with a gMSA](https-certificate.md#renewing-with-a-gmsa) |
 
 A client keeps its tickets for up to 10 hours, so after you change an SPN or a DNS record, purge its tickets with `klist purge` before you test again.
