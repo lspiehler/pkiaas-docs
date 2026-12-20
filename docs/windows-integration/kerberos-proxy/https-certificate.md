@@ -7,13 +7,13 @@ Clients connect to the proxy over HTTPS. Back to [Kerberos Enrollment Proxy](../
 ## What it needs
 * **Store** - The certificate goes in the proxy server's **Local Computer -> Personal** store (`Cert:\LocalMachine\My`), with its private key.
 * **Names** - It needs the **Server Authentication** EKU, and the proxy's DNS name in its subject alternative names. For several proxies under one name, use that shared name.
-* **Key** - Use an RSA or ECDSA key in a CNG key storage provider, such as the Microsoft Software Key Storage Provider. A key in a legacy CryptoAPI provider (CSP) can't be used, so request the certificate with a template whose cryptography provider category is Key Storage Provider.
+* **Key** - Use an RSA or ECDSA key. Keys from Windows' own software providers work, both the Microsoft Software Key Storage Provider and the older CryptoAPI providers (CSP) that templates such as **Machine** and **Web Server** use. If the proxy can't open a key, the Event Log says why.
 * **Issuer** - Your domain's clients must trust the issuer. A certificate from a CA in your domain works, and so does one from a PKIaaS.io CA the domain trusts.
 
 Among the certificates whose subject alternative names include `CERTNAME` (by default its `PROXYNAME`), the proxy serves the one that is valid now with the latest start date. `CERTTHUMBPRINT` pins one certificate instead. The Event Log names each certificate that was passed over and why, for example its name, its EKU, its key type, or a key it can't use. Event 104 names the certificate it serves. At 30 days before that certificate expires, the proxy writes event 200, and its **TLS** status on PKIaaS.io turns to expiring.
 
 ## Request one from AD CS
-With a template whose cryptography provider category is **Key Storage Provider**, the certificate snap-in's **Request New Certificate** gives a usable key. An older template, such as the built-in **Machine** or **Web Server** (schema version 1), makes a legacy CSP key unless the request asks for a KSP. To do that, run this in an elevated PowerShell on the proxy server with your names:
+The certificate snap-in's **Request New Certificate** gives a usable key with any template the proxy server may enroll for, such as the built-in **Machine** template. To request one from a script instead, run this in an elevated PowerShell on the proxy server with your names:
 
 ```powershell
 @"
