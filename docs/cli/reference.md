@@ -46,6 +46,10 @@ pkiaas
 │   ├── export                 --ca=STRING --chain --cps --csr --force --format=STRING --out=STRING --provisioning-certificate
 │   ├── import                 --ca=STRING --cert=STRING --chain-file=STRING
 │   ├── list
+│   ├── revision
+│   │   ├── list               --ca=STRING --limit=INT
+│   │   ├── restore N          --ca=STRING --dry-run
+│   │   └── show N             --ca=STRING
 │   ├── set NAME|ID
 │   ├── show                   --ca=STRING
 │   └── update                 --ca=STRING --cps-file=STRING --dry-run --policies-file=STRING --service-key-type=STRING --service-signature-algorithm=STRING
@@ -1718,7 +1722,7 @@ Side effects:
 
 ## pkiaas ca
 
-Create certificate authorities, list them, show one, change its settings, import or export its certificate, export its CSR or CPS, set the active one, delete one.
+Create certificate authorities, list them, show one, change its settings or restore earlier ones, import or export its certificate, export its CSR or CPS, set the active one, delete one.
 
 ```
 pkiaas ca [flags]
@@ -1731,6 +1735,7 @@ Commands:
 - [`pkiaas ca export`](reference.md#pkiaas-ca-export)
 - [`pkiaas ca import`](reference.md#pkiaas-ca-import)
 - [`pkiaas ca list`](reference.md#pkiaas-ca-list)
+- [`pkiaas ca revision`](reference.md#pkiaas-ca-revision)
 - [`pkiaas ca set`](reference.md#pkiaas-ca-set)
 - [`pkiaas ca show`](reference.md#pkiaas-ca-show)
 - [`pkiaas ca update`](reference.md#pkiaas-ca-update)
@@ -2214,6 +2219,227 @@ With `--json`, the result is an array of objects with these fields:
 | `signed` | boolean | false while the CA waits for its signed certificate to be imported |
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
 | `active` | boolean | whether it is the active CA, which commands work in unless told otherwise |
+
+## pkiaas ca revision
+
+A CA's saved settings: list the revisions, show one, restore one.
+
+```
+pkiaas ca revision [flags]
+```
+
+Commands:
+
+- [`pkiaas ca revision list`](reference.md#pkiaas-ca-revision-list)
+- [`pkiaas ca revision restore`](reference.md#pkiaas-ca-revision-restore)
+- [`pkiaas ca revision show`](reference.md#pkiaas-ca-revision-show)
+
+## pkiaas ca revision list
+
+List the revisions of a CA's settings, newest first.
+
+```
+pkiaas ca revision list [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the saved versions of a CA's settings (those `pkiaas ca update` changes: the certificate policies, the
+CPS and the service certificate key), newest first: when each was saved, by whom, from where, and what changed.
+The CA is the one `--ca` names (by default the active CA). Every save that changes them adds a revision, from the
+website, the CLI or the API. History starts with the settings as they were when the server began keeping it, or
+as the CA was made (revision 1).
+
+It lists the first `--limit` revisions (default 50, at most 1000); total says how many there are. `pkiaas ca
+revision show N` shows one, and `pkiaas ca revision restore N` puts it back.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many revisions to list (1-1000). Default: `50`. |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas ca revision list
+pkiaas ca revision list --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `total` | integer | how many revisions its settings have; more than are listed when it exceeds `--limit` |
+| `items` | object[] | the first `--limit` revisions, newest first |
+| `items[].revision` | integer | the revision number, counting from 1 per CA |
+| `items[].savedAt` | string | when it was saved, RFC 3339 UTC |
+| `items[].by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (migration, found, outside) |
+| `items[].via` | string | where it was saved: app (the website), cli, api (another API client); migration: the settings as they were when the server started keeping their history; created: as the CA was made; found: the settings of a CA that had no history yet, recorded at their next change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
+| `items[].changed` | string[] | the settings that changed from the revision before: cps, certificatePolicies, serviceCertificates; empty for the first revision (via migration, created or found) |
+| `items[].restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
+
+## pkiaas ca revision restore
+
+Put a revision of a CA's settings back, as a new revision.
+
+```
+pkiaas ca revision restore N [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Save the settings of revision N as the CA's newest revision, marked as restored from N; history is never
+rewritten. The CA is the one `--ca` names (by default the active CA). All of the revision's settings come back: the
+certificate policies, the CPS (an HTML CPS as it was) and the service certificate key. Restoring needs the modify
+privilege in the CA (error forbidden without it).
+
+The server checks the restore as it checks `pkiaas ca update`, signing test certificates with the settings on a
+throwaway CA, so a revision whose settings would be refused today (e.g. a certificate policy that a template of
+the CA now has too, or a service certificate key the server no longer offers) is refused (http_400; the message
+names the field) and nothing is saved. A revision the server can't read is refused (ca_revision_unreadable).
+If someone changed the CA's settings since the command read them, nothing is saved and it fails with ca_changed:
+run it again. Restoring settings that are current already changes nothing. `--dry-run` asks the server to run the
+same checks and shows what would change, old → new, and saves nothing.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | save nothing: the server checks the restore and runs the signing trial, and shows what would change |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas ca revision restore 2 --dry-run
+pkiaas ca revision restore 2
+pkiaas ca revision restore 1 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `server` | string | the server |
+| `id` | string or null | the CA's ID; null if the account has no CAs |
+| `name` | string or null | the CA's name (its certificate's common name) |
+| `source` | string | how the CA was chosen: flag (`--ca`), environment (`PKIAAS_CA`), or as the active CA: set (with `pkiaas ca set`, or at login), website (the CA last used on the website), first (the first CA by name); none if the account has no CAs. For `pkiaas ca create`: created, or set with `--set` |
+| `signed` | boolean or null | false while the CA waits for its signed certificate to be imported |
+| `hsm` | boolean or null | whether the CA's private key is on the user's HSM rather than on the platform |
+| `keyType` | string or null | the algorithm of the CA's key, as OpenSSL names it, e.g. rsaEncryption, id-ecPublicKey, ML-DSA-65 |
+| `keySize` | integer or null | the key size in bits (the curve size for EC keys); null where it doesn't apply, e.g. ML-DSA |
+| `signatureAlgorithm` | string or null | the algorithm of the CA certificate's signature, as OpenSSL names it |
+| `serial` | string or null | the CA certificate's serial number (hex); null if unsigned |
+| `thumbprint` | string or null | the CA certificate's SHA-1 fingerprint (hex), as Windows shows it; null if unsigned |
+| `validFrom` | string or null | when the CA's certificate became valid (ISO 8601, UTC); null if unsigned |
+| `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
+| `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
+| `urls` | object or null | the CA's public services; null until the CA is signed |
+| `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
+| `urls.chain` | string | the CA's certificate and those that issued it (PKCS#7, DER) |
+| `urls.crl` | string | the CRL (CRL distribution point) |
+| `urls.ocsp` | string | the OCSP responder (AIA OCSP) |
+| `urls.timestamp` | string | the RFC 3161 time-stamping service |
+| `urls.cps` | string | the CA's public page: its certification practice statement and downloads |
+| `settings` | object or null | the CA's settings, which `pkiaas ca update` changes (the website's Edit CA page); null if the account has no CAs |
+| `settings.certificatePolicies` | object | the CA's certificate policies |
+| `settings.certificatePolicies.policies` | object[] | the CA's certificate policies: certificates from templates that include them get them, in this order, before the template's own; empty for none |
+| `settings.certificatePolicies.policies[].oid` | string | the policy, in dotted form, e.g. 2.16.840.1.101.3.2.1.3.13 |
+| `settings.certificatePolicies.policies[].cps` | object[] | its CPS pointers, in order; empty for none |
+| `settings.certificatePolicies.policies[].cps[].kind` | string | hosted: the CA's CPS page on pkiaas (its address follows the platform's host name); url: the address in url |
+| `settings.certificatePolicies.policies[].cps[].url` | string, optional | the address: for url, an http or https address; for hosted, the CA's CPS page (read-only, may be left out when sent) |
+| `settings.certificatePolicies.policies[].userNotices` | object[] | its user notices, in order, after the CPS pointers in certificates; empty for none |
+| `settings.certificatePolicies.policies[].userNotices[].explicitText` | object or null | the text a relying party may show; null for none |
+| `settings.certificatePolicies.policies[].userNotices[].explicitText.text` | string | the text, at most 200 characters |
+| `settings.certificatePolicies.policies[].userNotices[].explicitText.encoding` | string | utf8 (UTF8String, what RFC 6818 recommends) or visible (VisibleString: printable ASCII only) |
+| `settings.certificatePolicies.policies[].userNotices[].noticeRef` | object or null | an organization and the numbers of its notices; null for none (RFC 5280 advises against it) |
+| `settings.certificatePolicies.policies[].userNotices[].noticeRef.organization` | string | the organization, printable ASCII |
+| `settings.certificatePolicies.policies[].userNotices[].noticeRef.noticeNumbers` | integer[] | the numbers of its notices |
+| `settings.cps` | object | the certification practice statement on the CA's public page (urls.cps) |
+| `settings.cps.format` | string | markdown, or html for a CPS written in the website's old editor (shown as it is until someone converts it to Markdown) |
+| `settings.cps.text` | string | the CPS as stored; `pkiaas ca export --cps` writes it to a file |
+| `settings.serviceCertificates` | object | the key the OCSP responder and time-stamping certificates get when they are next made: when they expire (yearly) or are revoked |
+| `settings.serviceCertificates.keyType` | string or null | the key type, as `pkiaas key types` names it; null if the stored one is none of them (e.g. the retired dilithium) |
+| `settings.serviceCertificates.signatureAlgorithm` | string or null | the hash they are signed with: sha1, sha256, sha384 or sha512; null for ML-DSA and SLH-DSA keys, which have their own |
+| `changed` | string[] | the settings the restore changed (with `--dry-run`: would change): cps, certificatePolicies, serviceCertificates; empty when the CA has the revision's settings already |
+| `revision` | integer or null | the new revision the restore saved; null with `--dry-run` or when nothing changed |
+| `dryRun` | boolean | true for `--dry-run`: nothing was saved, and settings are those the CA would get |
+
+Side effects:
+
+- saves the revision's settings (certificate policies, CPS, service certificate key) as the CA's newest revision, marked as restored; nothing when they are current already, or with `--dry-run`
+- certificates issued from then on get the restored certificate policies; OCSP and time-stamping certificates get the restored key when they are next made (yearly, or when revoked)
+- the CA's log records the restore
+
+## pkiaas ca revision show
+
+Show one revision of a CA's settings.
+
+```
+pkiaas ca revision show N [--ca NAME|ID] [flags]
+```
+
+Show one saved version of a CA's settings: what `pkiaas ca revision restore N` would put back. The CA is the
+one `--ca` names (by default the active CA); N is the revision number from `pkiaas ca revision list`. The text shows
+the CPS by its format and size; `--json` has its text.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas ca revision show 2
+pkiaas ca revision show 1 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `revision` | integer | the revision number, counting from 1 per CA |
+| `savedAt` | string | when it was saved, RFC 3339 UTC |
+| `by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (migration, found, outside) |
+| `via` | string | where it was saved: app (the website), cli, api (another API client); migration: the settings as they were when the server started keeping their history; created: as the CA was made; found: the settings of a CA that had no history yet, recorded at their next change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
+| `changed` | string[] | the settings that changed from the revision before: cps, certificatePolicies, serviceCertificates; empty for the first revision (via migration, created or found) |
+| `restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
+| `readable` | boolean | false when the server can't read the revision (a later release saved it, or it's stored in a form this release can't read); settings is null then, and it can't be restored |
+| `settings` | object or null | the CA's settings as the revision saved them, as `pkiaas ca show --json` has them: what `pkiaas ca revision restore` would put back |
+| `settings.certificatePolicies` | object | the CA's certificate policies |
+| `settings.certificatePolicies.policies` | object[] | the CA's certificate policies: certificates from templates that include them get them, in this order, before the template's own; empty for none |
+| `settings.certificatePolicies.policies[].oid` | string | the policy, in dotted form, e.g. 2.16.840.1.101.3.2.1.3.13 |
+| `settings.certificatePolicies.policies[].cps` | object[] | its CPS pointers, in order; empty for none |
+| `settings.certificatePolicies.policies[].cps[].kind` | string | hosted: the CA's CPS page on pkiaas (its address follows the platform's host name); url: the address in url |
+| `settings.certificatePolicies.policies[].cps[].url` | string, optional | the address: for url, an http or https address; for hosted, the CA's CPS page (read-only, may be left out when sent) |
+| `settings.certificatePolicies.policies[].userNotices` | object[] | its user notices, in order, after the CPS pointers in certificates; empty for none |
+| `settings.certificatePolicies.policies[].userNotices[].explicitText` | object or null | the text a relying party may show; null for none |
+| `settings.certificatePolicies.policies[].userNotices[].explicitText.text` | string | the text, at most 200 characters |
+| `settings.certificatePolicies.policies[].userNotices[].explicitText.encoding` | string | utf8 (UTF8String, what RFC 6818 recommends) or visible (VisibleString: printable ASCII only) |
+| `settings.certificatePolicies.policies[].userNotices[].noticeRef` | object or null | an organization and the numbers of its notices; null for none (RFC 5280 advises against it) |
+| `settings.certificatePolicies.policies[].userNotices[].noticeRef.organization` | string | the organization, printable ASCII |
+| `settings.certificatePolicies.policies[].userNotices[].noticeRef.noticeNumbers` | integer[] | the numbers of its notices |
+| `settings.cps` | object | the certification practice statement on the CA's public page (urls.cps) |
+| `settings.cps.format` | string | markdown, or html for a CPS written in the website's old editor (shown as it is until someone converts it to Markdown) |
+| `settings.cps.text` | string | the CPS as stored; `pkiaas ca export --cps` writes it to a file |
+| `settings.serviceCertificates` | object | the key the OCSP responder and time-stamping certificates get when they are next made: when they expire (yearly) or are revoked |
+| `settings.serviceCertificates.keyType` | string or null | the key type, as `pkiaas key types` names it; null if the stored one is none of them (e.g. the retired dilithium) |
+| `settings.serviceCertificates.signatureAlgorithm` | string or null | the hash they are signed with: sha1, sha256, sha384 or sha512; null for ML-DSA and SLH-DSA keys, which have their own |
 
 ## pkiaas ca set
 
@@ -5982,7 +6208,8 @@ pkiaas windows issuance-policy delete OID [--yes] [--ca NAME|ID] [flags]
 
 Delete an issuance policy of a CA, by default the active CA's, by its OID. While a template's Windows settings
 require it, it isn't deleted (issuance_policy_in_use): take it out of them first (`pkiaas windows template
-update`). Certificates already issued keep its OID.
+update`). Refused (issuance_policy_usage_unknown) while a later release saved some templates' Windows settings, which
+may use the policy. Certificates already issued keep its OID.
 
 It shows the policy and asks to confirm; without a terminal, `--yes` is needed. If someone changed it since it was
 shown, nothing is deleted and it fails with windows_changed. One deleted already is reported as deleted.
@@ -6154,7 +6381,8 @@ certificates issued from then on carry it.
 If someone changed the policy since the command read it, nothing is saved and it fails with windows_changed: run
 it again. Restoring what is current changes nothing. `--dry-run` sends nothing and shows what would change, old →
 new. A revision this release of the server can't read (a later release saved it, or it's stored in a form this
-release can't read) is refused (windows_revision_unreadable).
+release can't read) is refused (windows_revision_unreadable). Refused (issuance_policy_usage_unknown) while a later
+release saved some templates' Windows settings, which may use the policy.
 
 This command calls the PKIaaS server and needs a login.
 
@@ -6297,7 +6525,9 @@ pkiaas windows issuance-policy update OID [--name NAME] [--cps-url URL|none] [--
 
 Change an issuance policy of a CA, by default the active CA's, by its OID: `--name` renames it, `--cps-url` changes
 the address of its practice statement (none removes it). The OID never changes. Certificates issued from now on
-carry the new address; the policy is tried on throwaway certificates before it is saved.
+carry the new address; the policy is tried on throwaway certificates before it is saved. Refused
+(issuance_policy_usage_unknown) while a later release saved some templates' Windows settings, which may use the
+policy.
 
 The command reads the policy, changes what is given, and sends it back with the version it read. If someone
 changed it in between, nothing is saved and it fails with windows_changed: run it again. When it already has the
