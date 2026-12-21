@@ -19,6 +19,7 @@ Everything is set up per CA, in the **Windows (CEP/CES)** section of the navigat
 * **Templates**: a certificate template is offered to Windows only once it has Windows settings: its Windows name, whether it is for computers or users, its key and provider settings, how the subject is built, and when and how it renews. See [Windows Template Settings](windows-template-settings.md).
 * **Issuance Policies**: certificate policy OIDs that a template's Windows settings can name.
 * **Issuances**: the certificates Windows clients received through the CA's policies, with the policy, credential, template and login method of each.
+* **Proxies**: a [Kerberos Enrollment Proxy](kerberos-enrollment-proxy.md) on one of your Windows servers lets domain computers and users get certificates with their Active Directory login, with no passwords to hand out.
 
 Each template with Windows settings has its own object identifier (OID), shown on the **Templates** page. Windows records it in every certificate it gets, and uses it to find the template again when the certificate is renewed, so a template keeps its OID for good, even if its Windows settings are removed and added again.
 
@@ -42,5 +43,6 @@ Computers set up before enrollment policies were introduced used the CA's classi
 4. [Request Certificates](request-certificates.md)
 5. [Autoenrollment and Renewal](autoenrollment-and-renewal.md)
 6. [Move from the Classic Addresses](move-from-classic-addresses.md), for computers set up before enrollment policies
+7. [Kerberos Enrollment Proxy](kerberos-enrollment-proxy.md), for domain computers and users that log in with Active Directory
 
 If something doesn't work, see [Troubleshooting](troubleshooting.md).
