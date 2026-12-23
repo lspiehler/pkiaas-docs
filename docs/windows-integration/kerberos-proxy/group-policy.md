@@ -92,7 +92,7 @@ Then `pkiaas windows issuance list --proxy "Head office"` lists the certificates
 ## Clients behind a web proxy
 Domain members must reach the proxy server directly, not through a web proxy. If they use one, add `*.<your AD domain>` or the proxy's name to their proxy bypass list. `<local>` doesn't cover it, and an IP address range such as `10.*` doesn't either, because clients use the name.
 
-The place matters. On a computer with machine-wide proxy settings (`ProxySettingsPerUser` is `0`), enrollment used the bypass list in `DefaultConnectionSettings` under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections`. A bypass in that value was enough on its own, and a bypass only in `netsh winhttp` or `ProxyOverride` wasn't used. A Group Policy Preferences registry item can deliver the value, copied from a computer where enrollment already bypasses the web proxy. It replaces the whole value, proxy address included, so use it only for computers with the same proxy settings.
+The place matters. On a computer with machine-wide proxy settings (`ProxySettingsPerUser` is `0`), enrollment used the bypass list in `DefaultConnectionSettings` under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections`. A bypass in that value was enough on its own, and a bypass only in `netsh winhttp` or `ProxyOverride` wasn't used. Other proxy setups weren't tested. A Group Policy Preferences registry item can deliver the value, copied from a computer where enrollment already bypasses the web proxy. It replaces the whole value, proxy address included, so use it only for computers with the same proxy settings.
 
 To deliver it, copy the value as text on such a computer:
 
@@ -106,11 +106,11 @@ Then put it in the Group Policy object as a domain admin, on a computer with the
 Set-GPPrefRegistryValue -Name '<GPO>' -Context Computer -Action Update -Key 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections' -ValueName DefaultConnectionSettings -Type Binary -Value ([Convert]::FromBase64String($text))
 ```
 
-To check, run this on a domain member with the proxy's name. It prints the address you gave it when the bypass works, and the web proxy's address when it doesn't. It reads the settings of the account that runs it, and computer certificates are enrolled by Local System.
+To check, run `certutil -pulse` on a domain member. It enrolls when the bypass works, and fails with `0x80072efe` when it doesn't. For a quick look, the line below prints the address you gave it when the bypass works, and the web proxy's address when it doesn't. It reads the settings of the account that runs it, and computer certificates are enrolled by Local System.
 
 ```powershell
 [Net.WebRequest]::GetSystemWebProxy().GetProxy('https://enroll.corp.example')
 ```
 
 ## If clients log in with NTLM
-The proxy takes only Kerberos. Its event 201 "the client logged in with NTLM" means the client reached it by an IP address or a name without an SPN, or Windows didn't treat the name as an intranet site. Use the proxy's DNS name, check its SPN ([Active Directory](active-directory.md)), and add `https://<proxy name>` to the Local Intranet zone. One way is **Computer Configuration -> Policies -> Administrative Templates -> Windows Components -> Internet Explorer -> Internet Control Panel -> Security Page -> Site to Zone Assignment List** with the value `1`.
+The proxy takes only Kerberos. Its event 201 "the client logged in with NTLM" means the client reached it by an IP address that its certificate covers, or by a name without an SPN, or Windows didn't treat the name as an intranet site. Use the proxy's DNS name, check its SPN ([Active Directory](active-directory.md)), and add `https://<proxy name>` to the Local Intranet zone. One way is **Computer Configuration -> Policies -> Administrative Templates -> Windows Components -> Internet Explorer -> Internet Control Panel -> Security Page -> Site to Zone Assignment List** with the value `1`.

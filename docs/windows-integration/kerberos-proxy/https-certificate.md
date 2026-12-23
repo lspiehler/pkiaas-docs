@@ -38,11 +38,11 @@ certreq -accept -q proxy-https.cer
 `certutil -dump` on a domain member lists the CA's `Config` string for `-config`. The **Machine** template doesn't work here, because the CA then looks for the name in the account that submits the request, which is your user account.
 
 ## Request one from a PKIaaS.io CA
-Trust the CA in your domain first, as in [Trust the CA](group-policy.md#1-trust-the-ca), and run `certutil -pulse` on the proxy server so it gets the CA's certificate. Make the INF file as in [Request one from AD CS](https-certificate.md#request-one-from-ad-cs), then run this on the proxy server. PKIaaS.io signs the request with a template that takes its names from the request, such as **Web Server**, which every new CA has.
+Trust the CA in your domain first, as in [Trust the CA](group-policy.md#1-trust-the-ca), and run `certutil -pulse` on the proxy server so it gets the CA's certificate. Make the INF file as in [Request one from AD CS](https-certificate.md#request-one-from-ad-cs). PKIaaS.io signs the request with a template that takes its names from the request, such as **Web Server**, which every new CA has. Run the two `certreq` commands on the proxy server. The `pkiaas` command can run on any computer where it is logged in, with `proxy-https.req` copied there and `proxy-https.cer` copied back. Neither file is a secret.
 
 ```powershell
 certreq -new -q proxy-https.inf proxy-https.req
-pkiaas request create --csr proxy-https.req --template "Web Server" --approve --out proxy-https.cer
+pkiaas request create --ca "Example CA" --csr proxy-https.req --template "Web Server" --approve --out proxy-https.cer
 certreq -accept -q proxy-https.cer
 ```
 
