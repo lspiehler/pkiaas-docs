@@ -24,7 +24,7 @@ So the name clients use, the account that holds `HTTP/<name>` and the account th
 A gMSA must also be allowed to read the HTTPS certificate's private key, including the key of each new certificate that wasn't renewed with `certreq`. See [Renewing with a gMSA](https-certificate.md#renewing-with-a-gmsa).
 
 ## Find why a login fails
-Start with the proxy's event 201, which says why it refused a login. The proxy writes event 201 at most once every 10 minutes for the same kind of refusal from the same client address, so after a failed test, wait 10 minutes or test from another client before you read the log again. When the proxy logs nothing, the client never reached it. Proxies older than version 0.5.1 also log nothing when the client's ticket is for another account and the client shows `0x803d0005`.
+Start with the proxy's event 201, which says why it refused a login. The proxy writes event 201 at most once every 10 minutes for the same kind of refusal from the same client address, so after a failed test, wait 10 minutes or test from another client before you read the log again. When the proxy logs nothing, the client most likely never reached it, or it stopped before it sent a ticket. Proxies older than version 0.5.1 also log nothing when the client's ticket is for another account and the client shows `0x803d0005`.
 
 To see which ticket a computer asked for, run this on the client in an elevated PowerShell. It deletes the computer's tickets, makes it enroll again and lists its new tickets.
 
