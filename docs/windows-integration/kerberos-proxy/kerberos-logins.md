@@ -14,8 +14,8 @@ So the name clients use, the account that holds `HTTP/<name>` and the account th
 
 ## The name
 * **An A record** - The name needs a DNS A record that points at the proxy server, or at the load balancer when several proxies share it.
-* **No CNAME** - When the name is a CNAME, Windows asks for a ticket for the name the CNAME points to, not the name in the URL, and the login fails. The proxy writes event 201 "…the login failed: AcceptSecurityContext: The token supplied to the function is invalid." Replace the CNAME with an A record.
-* **No IP address** - A client that connects by IP address can't ask for a ticket, so Windows logs in with NTLM, which the proxy refuses with event 201.
+* **No CNAME** - When the name is a CNAME, Windows asks for a ticket for the name the CNAME points to, not the name in the URL, and the login fails with `0x803d0005`. The proxy often logs nothing. Replace the CNAME with an A record.
+* **No IP address** - A client that connects by IP address fails on the HTTPS certificate's name with `0x80072f06`, before it logs in.
 
 ## The account
 * **One proxy server** - Use Local System. It runs as the server's computer account, which holds `HOST/` for the server's own names, and that covers `HTTP/`. For another name, add its `HTTP/` SPNs to the computer account, as [Active Directory](active-directory.md#another-name-for-one-server) shows.
@@ -24,7 +24,7 @@ So the name clients use, the account that holds `HTTP/<name>` and the account th
 A gMSA must also be allowed to read the HTTPS certificate's private key, including the key of each new certificate that wasn't renewed with `certreq`. See [Renewing with a gMSA](https-certificate.md#renewing-with-a-gmsa).
 
 ## Find why a login fails
-Start with the proxy's event 201, which says why it refused a login. The proxy writes one event 201 for each client address every 10 minutes, so after a failed test, wait 10 minutes or test from another client before you read the log again. When the proxy logs nothing at all, the client never reached it.
+Start with the proxy's event 201, which says why it refused a login. The proxy writes one event 201 for each client address every 10 minutes, so after a failed test, wait 10 minutes or test from another client before you read the log again. When the proxy logs nothing, either the client never reached it, or the client's ticket is for another account and the client shows `0x803d0005`.
 
 To see which ticket a computer asked for, run this on the client in an elevated PowerShell. It deletes the computer's tickets, makes it enroll again and lists its new tickets.
 
@@ -40,8 +40,8 @@ The list should include `HTTP/<the name in the URL>`. Then `setspn -Q HTTP/<that
 
 | What you see | Why | What to do |
 |---|---|---|
-| Event 201 "…logged in with NTLM…" | The client used an IP address, the name isn't the server's own and no account holds `HTTP/<name>`, or the name is outside the client's Local Intranet zone | Use the DNS name in the URL, add the SPN to the service's account, and add the name to the Local Intranet zone |
-| Event 201 "…The token supplied to the function is invalid" | The client's ticket is for another account than the service's. Either the name is a CNAME, and `klist` shows a ticket for another name than the URL's, or another account holds `HTTP/<name>`, and `setspn -Q HTTP/<name>` lists it. The client may show `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | Replace a CNAME with an A record. Remove the SPN from the other account with `setspn -D` and add it to the service's account with `setspn -S`. Then purge the client's tickets as below |
+| Event 201 "…logged in with NTLM…" | The client used an IP address that the certificate covers, the name isn't the server's own and no account holds `HTTP/<name>`, or the name is outside the client's Local Intranet zone | Use the DNS name in the URL, add the SPN to the service's account, and add the name to the Local Intranet zone |
+| `0x803d0005` on the client, and event 201 "…The token supplied to the function is invalid" or nothing in the proxy's log | The client's ticket is for another account than the service's. Either the name is a CNAME, and `klist` shows a ticket for another name than the URL's, or another account holds `HTTP/<name>`, and `setspn -Q HTTP/<name>` lists it | Replace a CNAME with an A record. Remove the SPN from the other account with `setspn -D` and add it to the service's account with `setspn -S`. Then purge the client's tickets as below |
 | Event 201 "…the login's channel binding is missing or doesn't match this connection's certificate" | Something between the client and the proxy ends TLS, such as a load balancer or a firewall that inspects TLS, or the client doesn't send a channel binding | Pass TLS through to the proxy unchanged (TCP mode) |
 | Event 201 "…is not a user or computer of this proxy's forest…" | The client is in another forest, or is a local account | One proxy serves one forest. Install a proxy in the client's forest |
 | Event 212, or event 300, saying the service's account may not read a certificate's key, with a gMSA | The gMSA can't read the new certificate's key | See [Renewing with a gMSA](https-certificate.md#renewing-with-a-gmsa) |

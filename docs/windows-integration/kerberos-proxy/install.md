@@ -98,7 +98,7 @@ Set them with `msiexec /i <msi> /qn NAME=value …`. An upgrade or a second run 
 | `CERTNAME` / `CERTTHUMBPRINT` | `PROXYNAME` | Which certificate to serve ([HTTPS certificate](https-certificate.md)) |
 | `DIRECTORYSEARCH` | `on` | Lets PKIaaS.io search your Active Directory through the proxy, for the Security tab's search and `pkiaas windows directory list` |
 | `CONFIGUREFIREWALL` | `on` | Adds the Windows Firewall rule "PKIaaS Windows enrollment proxy (HTTPS)" for `PORT`. With `off` the firewall is left to you, for example rules set by Group Policy, and a rule an earlier install added is removed |
-| `WEBPROXY` | | A web proxy for the outgoing connection to PKIaaS.io |
+| `WEBPROXY` | | A web proxy for the outgoing connection to PKIaaS.io, such as `http://proxy.corp.example:8080`. Set it if the server goes out through one, because the installer and the service don't use the server's Windows proxy settings or `HTTPS_PROXY` |
 
 ## Check
 ```powershell
