@@ -13,7 +13,7 @@ Clients ask Kerberos for a ticket to `HTTP/<the proxy's DNS name>`. Only the acc
 
 The name needs a DNS A record that points at the proxy server, or at the load balancer. A CNAME doesn't work, because Windows then asks for a ticket for the name the CNAME points to. Clients must use the name. When they connect by IP address, the HTTPS certificate doesn't match and the connection fails with `0x80072f06` before any login. [How Kerberos logins work](kerberos-logins.md) explains the name and the account, and how to find out why a login fails.
 
-**Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>`, for example an old service or an earlier gMSA, clients get tickets for that account and every login fails with access denied (0x803d0005), and the proxy often logs nothing. Check before you choose:
+**Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>`, for example an old service or an earlier gMSA, clients get tickets for that account and every login fails with access denied (0x803d0005). The proxy's event 201 then names the ticket's SPN and the command that moves it to the service's account. Check before you choose:
 
 ```powershell
 setspn -Q HTTP/proxy01.corp.example
