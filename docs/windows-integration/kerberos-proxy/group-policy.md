@@ -106,7 +106,7 @@ Then put it in the Group Policy object as a domain admin, on a computer with the
 Set-GPPrefRegistryValue -Name '<GPO>' -Context Computer -Action Update -Key 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections' -ValueName DefaultConnectionSettings -Type Binary -Value ([Convert]::FromBase64String($text))
 ```
 
-To check, run `certutil -pulse` on a domain member. It enrolls when the bypass works, and fails with `0x80072efe` when it doesn't. For a quick look, the line below prints the address you gave it when the bypass works, and the web proxy's address when it doesn't. It reads the settings of the account that runs it, and computer certificates are enrolled by Local System.
+To check, run `certutil -pulse` on a domain member that has no certificate from the CA yet. It gets one when the bypass works. When it doesn't, the client's Application log shows `0x80072efe`. For a quick look, the line below prints the address you gave it when the bypass works, and the web proxy's address when it doesn't. It reads the settings of the account that runs it, and computer certificates are enrolled by Local System.
 
 ```powershell
 [Net.WebRequest]::GetSystemWebProxy().GetProxy('https://enroll.corp.example')
