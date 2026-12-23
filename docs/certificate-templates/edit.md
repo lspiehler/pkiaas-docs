@@ -37,7 +37,6 @@ The Certificate Policies extension tells applications which policies a certifica
 
 1. **The CA's certificate policies** - included when **Include the CA's certificate policies** is checked. These are configured on the **Certificate Policies** tab of the CA. See [Edit Certificate Authorities](../certificate-authorities/edit.md#certificate-policies).
 2. **The template's own policies** - the policies listed under the checkbox. Certificates always get these, even when the CA's policies aren't included.
-3. **Windows issuance policies** - the issuance policies chosen in the template's Windows settings. Certificates always get these too. See [Windows Template Settings](../windows-integration/windows-template-settings.md#extensions).
 
 Each policy only appears in a certificate once. If the template has no policies of its own and doesn't include the CA's, certificates are issued without the extension. The **Certificates get** list below the policies shows what a certificate would contain and where each policy comes from. It updates as you make changes.
 
@@ -50,7 +49,7 @@ Click **Add policy** to add a policy to the template.
 
 Use the arrows to change the order of the policies. Certificates list them in the same order. A template can have up to 16 policies, and each policy can have up to 4 CPS addresses and 4 user notices. If the template includes the CA's policies, it can't also list one of those policies as its own.
 
-The entire extension can't be larger than 4,096 bytes (4 KiB). This includes the CA's policies, the template's policies and the Windows issuance policies. If a change makes it larger, the save is refused and the size is shown. Remove policies or shorten the user notices or CPS addresses to fix it. PKIaaS.io also signs test certificates with the policies when the template is saved. If the test certificates can't be signed or don't contain the policies exactly as configured, the save is refused.
+The entire extension can't be larger than 4,096 bytes (4 KiB). This includes the CA's policies and the template's policies. If a change makes it larger, the save is refused and the size is shown. Remove policies or shorten the user notices or CPS addresses to fix it. PKIaaS.io also signs test certificates with the policies when the template is saved. If the test certificates can't be signed or don't contain the policies exactly as configured, the save is refused.
 
 ### SCEP
 Simple Certificate Enrollment Protocol is a protocol designed to simplify the process of managing and issuing digital certificates in a scalable and automated manner. It is commonly used in environments where devices like routers, printers, and mobile devices need to enroll for certificates to enable secure communications. The SCEP URL for the template can be found by navigating to **Certificate Templates -> Manage Templates**, next click on a template, and choose the **Show Template Service URLs** option. A modal will appear revealing the template service URLs including the SCEP URL.

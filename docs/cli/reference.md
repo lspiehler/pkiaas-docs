@@ -107,16 +107,6 @@ pkiaas
     │   └── update ID          --all-templates --allow-wildcards=STRING --ca=STRING --dry-run --enabled=STRING --expires=STRING --force --idempotency-key=STRING --name=STRING --new-secret --out=STRING --permit=STRING --policy=STRING --requires-approval=STRING --templates=STRING --username=STRING
     ├── issuance
     │   └── list               --ca=STRING --credential=STRING --limit=INT --method=STRING --policy=STRING --sid=STRING --since=STRING --template=STRING --until=STRING
-    ├── issuance-policy
-    │   ├── create             --ca=STRING --cps-url=STRING --idempotency-key=STRING --name=STRING --oid=STRING
-    │   ├── delete OID         --ca=STRING --yes
-    │   ├── list               --ca=STRING --limit=INT
-    │   ├── revision
-    │   │   ├── list OID       --ca=STRING --limit=INT
-    │   │   ├── restore OID N  --ca=STRING --dry-run
-    │   │   └── show OID N     --ca=STRING
-    │   ├── show OID           --ca=STRING
-    │   └── update OID         --ca=STRING --cps-url=STRING --dry-run --name=STRING
     ├── policy
     │   ├── create             --allow-certificate=STRING --allow-password=STRING --allow-renewal=STRING --ca=STRING --dry-run --enabled=STRING --friendly-name=STRING --idempotency-key=STRING --name=STRING --refresh-hours=INT --revoke-on-renewal=STRING --templates=STRING
     │   ├── delete NAME|ID     --ca=STRING --yes
@@ -4509,7 +4499,7 @@ With `--json`, the result is an object with these fields:
 | `authorityInfoAccess.ocsp` | boolean | certificates get the OCSP address |
 | `crlDistributionPoints` | boolean | certificates get the CA's CRL address |
 | `certificatePolicies` | object | the certificate policies extension |
-| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies and those it adds either way |
+| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies either way |
 | `certificatePolicies.policies` | object[] | the template's own policies, in order, after the CA's certificate policies; certificates get them whether or not those are included; empty for none (`--policies-file` sets them) |
 | `certificatePolicies.policies[].oid` | string | the policy, in dotted form, e.g. 2.16.840.1.101.3.2.1.3.13 |
 | `certificatePolicies.policies[].cps` | object[] | its CPS pointers, in order; empty for none |
@@ -4534,7 +4524,7 @@ With `--json`, the result is an object with these fields:
 | `certificatePolicies.issued[].userNotices[].noticeRef` | object or null | an organization and the numbers of its notices; null for none (RFC 5280 advises against it) |
 | `certificatePolicies.issued[].userNotices[].noticeRef.organization` | string | the organization, printable ASCII |
 | `certificatePolicies.issued[].userNotices[].noticeRef.noticeNumbers` | integer[] | the numbers of its notices |
-| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`), template (the template's own) or added (the policies the template adds) |
+| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`) or template (the template's own) |
 | `ctLogs` | string[] | the Certificate Transparency logs certificates are submitted to (https addresses) |
 | `scep` | object | SCEP enrollment |
 | `scep.enabled` | boolean | SCEP enrollment is on |
@@ -4885,7 +4875,7 @@ With `--json`, the result is an object with these fields:
 | `authorityInfoAccess.ocsp` | boolean | certificates get the OCSP address |
 | `crlDistributionPoints` | boolean | certificates get the CA's CRL address |
 | `certificatePolicies` | object | the certificate policies extension |
-| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies and those it adds either way |
+| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies either way |
 | `certificatePolicies.policies` | object[] | the template's own policies, in order, after the CA's certificate policies; certificates get them whether or not those are included; empty for none (`--policies-file` sets them) |
 | `certificatePolicies.policies[].oid` | string | the policy, in dotted form, e.g. 2.16.840.1.101.3.2.1.3.13 |
 | `certificatePolicies.policies[].cps` | object[] | its CPS pointers, in order; empty for none |
@@ -4910,7 +4900,7 @@ With `--json`, the result is an object with these fields:
 | `certificatePolicies.issued[].userNotices[].noticeRef` | object or null | an organization and the numbers of its notices; null for none (RFC 5280 advises against it) |
 | `certificatePolicies.issued[].userNotices[].noticeRef.organization` | string | the organization, printable ASCII |
 | `certificatePolicies.issued[].userNotices[].noticeRef.noticeNumbers` | integer[] | the numbers of its notices |
-| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`), template (the template's own) or added (the policies the template adds) |
+| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`) or template (the template's own) |
 | `ctLogs` | string[] | the Certificate Transparency logs certificates are submitted to (https addresses) |
 | `scep` | object | SCEP enrollment |
 | `scep.enabled` | boolean | SCEP enrollment is on |
@@ -5048,7 +5038,7 @@ With `--json`, the result is an object with these fields:
 | `template.authorityInfoAccess.ocsp` | boolean | certificates get the OCSP address |
 | `template.crlDistributionPoints` | boolean | certificates get the CA's CRL address |
 | `template.certificatePolicies` | object | the certificate policies extension |
-| `template.certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies and those it adds either way |
+| `template.certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies either way |
 | `template.certificatePolicies.policies` | object[] | the template's own policies, in order, after the CA's certificate policies; certificates get them whether or not those are included; empty for none (`--policies-file` sets them) |
 | `template.certificatePolicies.policies[].oid` | string | the policy, in dotted form, e.g. 2.16.840.1.101.3.2.1.3.13 |
 | `template.certificatePolicies.policies[].cps` | object[] | its CPS pointers, in order; empty for none |
@@ -5073,7 +5063,7 @@ With `--json`, the result is an object with these fields:
 | `template.certificatePolicies.issued[].userNotices[].noticeRef` | object or null | an organization and the numbers of its notices; null for none (RFC 5280 advises against it) |
 | `template.certificatePolicies.issued[].userNotices[].noticeRef.organization` | string | the organization, printable ASCII |
 | `template.certificatePolicies.issued[].userNotices[].noticeRef.noticeNumbers` | integer[] | the numbers of its notices |
-| `template.certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`), template (the template's own) or added (the policies the template adds) |
+| `template.certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`) or template (the template's own) |
 | `template.ctLogs` | string[] | the Certificate Transparency logs certificates are submitted to (https addresses) |
 | `template.scep` | object | SCEP enrollment |
 | `template.scep.enabled` | boolean | SCEP enrollment is on |
@@ -5170,7 +5160,7 @@ With `--json`, the result is an object with these fields:
 | `authorityInfoAccess.ocsp` | boolean | certificates get the OCSP address |
 | `crlDistributionPoints` | boolean | certificates get the CA's CRL address |
 | `certificatePolicies` | object | the certificate policies extension |
-| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies and those it adds either way |
+| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies either way |
 | `certificatePolicies.policies` | object[] | the template's own policies, in order, after the CA's certificate policies; certificates get them whether or not those are included; empty for none (`--policies-file` sets them) |
 | `certificatePolicies.policies[].oid` | string | the policy, in dotted form, e.g. 2.16.840.1.101.3.2.1.3.13 |
 | `certificatePolicies.policies[].cps` | object[] | its CPS pointers, in order; empty for none |
@@ -5195,7 +5185,7 @@ With `--json`, the result is an object with these fields:
 | `certificatePolicies.issued[].userNotices[].noticeRef` | object or null | an organization and the numbers of its notices; null for none (RFC 5280 advises against it) |
 | `certificatePolicies.issued[].userNotices[].noticeRef.organization` | string | the organization, printable ASCII |
 | `certificatePolicies.issued[].userNotices[].noticeRef.noticeNumbers` | integer[] | the numbers of its notices |
-| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`), template (the template's own) or added (the policies the template adds) |
+| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`) or template (the template's own) |
 | `ctLogs` | string[] | the Certificate Transparency logs certificates are submitted to (https addresses) |
 | `scep` | object | SCEP enrollment |
 | `scep.enabled` | boolean | SCEP enrollment is on |
@@ -5448,7 +5438,7 @@ With `--json`, the result is an object with these fields:
 | `authorityInfoAccess.ocsp` | boolean | certificates get the OCSP address |
 | `crlDistributionPoints` | boolean | certificates get the CA's CRL address |
 | `certificatePolicies` | object | the certificate policies extension |
-| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies and those it adds either way |
+| `certificatePolicies.includeCaPolicies` | boolean | certificates get the CA's certificate policies first (`pkiaas ca update --policies-file`); they get the template's own policies either way |
 | `certificatePolicies.policies` | object[] | the template's own policies, in order, after the CA's certificate policies; certificates get them whether or not those are included; empty for none (`--policies-file` sets them) |
 | `certificatePolicies.policies[].oid` | string | the policy, in dotted form, e.g. 2.16.840.1.101.3.2.1.3.13 |
 | `certificatePolicies.policies[].cps` | object[] | its CPS pointers, in order; empty for none |
@@ -5473,7 +5463,7 @@ With `--json`, the result is an object with these fields:
 | `certificatePolicies.issued[].userNotices[].noticeRef` | object or null | an organization and the numbers of its notices; null for none (RFC 5280 advises against it) |
 | `certificatePolicies.issued[].userNotices[].noticeRef.organization` | string | the organization, printable ASCII |
 | `certificatePolicies.issued[].userNotices[].noticeRef.noticeNumbers` | integer[] | the numbers of its notices |
-| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`), template (the template's own) or added (the policies the template adds) |
+| `certificatePolicies.issued[].source` | string | where it comes from: ca (the CA's certificate policies, `pkiaas ca update --policies-file`) or template (the template's own) |
 | `ctLogs` | string[] | the Certificate Transparency logs certificates are submitted to (https addresses) |
 | `scep` | object | SCEP enrollment |
 | `scep.enabled` | boolean | SCEP enrollment is on |
@@ -5604,7 +5594,7 @@ With `--json`, the result is an object with these fields:
 
 ## pkiaas windows
 
-Manage a CA's Windows enrollment (CEP/CES): policies, credentials, templates' Windows settings, issuance policies, and who received certificates.
+Manage a CA's Windows enrollment (CEP/CES): policies, credentials, templates' Windows settings, and who received certificates.
 
 ```
 pkiaas windows [flags]
@@ -5614,7 +5604,6 @@ Commands:
 
 - [`pkiaas windows credential`](reference.md#pkiaas-windows-credential)
 - [`pkiaas windows issuance`](reference.md#pkiaas-windows-issuance)
-- [`pkiaas windows issuance-policy`](reference.md#pkiaas-windows-issuance-policy)
 - [`pkiaas windows policy`](reference.md#pkiaas-windows-policy)
 - [`pkiaas windows template`](reference.md#pkiaas-windows-template)
 
@@ -6121,460 +6110,6 @@ With `--json`, the result is an object with these fields:
 | `issuances[].proxy.id` | string | the proxy's ID |
 | `issuances[].proxy.name` | string | the proxy's name |
 | `issuances[].clientIp` | string | the client's IP address |
-
-## pkiaas windows issuance-policy
-
-List a CA's issuance policies (certificate policy OIDs Windows templates can require), show, create, update or delete one, and its revisions.
-
-```
-pkiaas windows issuance-policy [flags]
-```
-
-Commands:
-
-- [`pkiaas windows issuance-policy create`](reference.md#pkiaas-windows-issuance-policy-create)
-- [`pkiaas windows issuance-policy delete`](reference.md#pkiaas-windows-issuance-policy-delete)
-- [`pkiaas windows issuance-policy list`](reference.md#pkiaas-windows-issuance-policy-list)
-- [`pkiaas windows issuance-policy revision`](reference.md#pkiaas-windows-issuance-policy-revision)
-- [`pkiaas windows issuance-policy show`](reference.md#pkiaas-windows-issuance-policy-show)
-- [`pkiaas windows issuance-policy update`](reference.md#pkiaas-windows-issuance-policy-update)
-
-## pkiaas windows issuance-policy create
-
-Create an issuance policy.
-
-```
-pkiaas windows issuance-policy create --name NAME [--cps-url URL] [--oid OID] [--ca NAME|ID] [--idempotency-key KEY] [flags]
-```
-
-Create an issuance policy in a CA, by default the active CA: a certificate policy OID that templates' Windows
-settings can require. `--name` is its name (1 to 255 characters); `--cps-url` the address of its practice statement,
-given in certificates. Without `--oid`, it gets an OID under the platform's OID root; `--oid` gives your own OID,
-outside that root and PKIaaS.io's arc 1.3.6.1.4.1.67606 (e.g. under your organisation's arc). The policy is tried by signing throwaway certificates with
-it before it is saved; one that would break signing is refused (http_400 → usage).
-
-Each run is a new issuance policy, unless it has the `--idempotency-key` of an earlier run and the same flags:
-within 24 hours that gives the earlier result instead of a second one. Without `--idempotency-key`, the CLI makes a
-key and reports it (idempotencyKey), and uses it when it retries by itself.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--cps-url` | string | the address of the policy's practice statement, given in certificates: an http or https URL of printable ASCII without $ (default: none) |
-| `--idempotency-key` | string | repeat an earlier run with this key instead of creating a second issuance policy (default: a new random key) |
-| `--name` | string | the issuance policy's name, 1 to 255 characters |
-| `--oid` | string | your own OID for it, outside the platform's OID root and PKIaaS.io's arc 1.3.6.1.4.1.67606 (default: one allocated under that root) |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy create --name "Medium assurance"
-pkiaas windows issuance-policy create --name "Medium assurance" --cps-url https://example.com/cps --json
-pkiaas windows issuance-policy create --name "Our high assurance" --oid 1.3.6.1.4.1.99999.1.3 --ca "Example CA" --idempotency-key 8e03978e-40d5-43e8-bc93-6894a57f9324 --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policy belongs to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
-| `name` | string | the policy's name |
-| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
-| `createdAt` | string | when it was created, RFC 3339 UTC |
-| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
-| `idempotencyKey` | string | the Idempotency-Key it was sent with: the same command with `--idempotency-key` and this key, within 24 hours, gives this result again instead of a second policy |
-
-Side effects:
-
-- creates an issuance policy in the CA on the server, after trying it on throwaway certificates; with the `--idempotency-key` of an earlier run (within 24 hours), nothing new
-- the CA's log records it
-
-## pkiaas windows issuance-policy delete
-
-Delete an issuance policy.
-
-```
-pkiaas windows issuance-policy delete OID [--yes] [--ca NAME|ID] [flags]
-```
-
-Delete an issuance policy of a CA, by default the active CA's, by its OID. While a template's Windows settings
-require it, it isn't deleted (issuance_policy_in_use): take it out of them first (`pkiaas windows template
-update`). Refused (issuance_policy_usage_unknown) while a later release saved some templates' Windows settings, which
-may use the policy. Certificates already issued keep its OID.
-
-It shows the policy and asks to confirm; without a terminal, `--yes` is needed. If someone changed it since it was
-shown, nothing is deleted and it fails with windows_changed. One deleted already is reported as deleted.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-| `--yes` | bool | delete without asking |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy delete 1.3.6.1.4.1.32473.2.7
-pkiaas windows issuance-policy delete 1.3.6.1.4.1.32473.2.7 --yes --ca "Example CA" --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policy belongs to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
-| `name` | string | the policy's name |
-| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
-| `createdAt` | string | when it was created, RFC 3339 UTC |
-| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
-| `deleted` | boolean | true: the issuance policy is deleted; certificates that carry its OID keep it |
-
-Side effects:
-
-- deletes the issuance policy on the server; certificates already issued keep its OID
-- the CA's log records the delete
-
-## pkiaas windows issuance-policy list
-
-List a CA's issuance policies.
-
-```
-pkiaas windows issuance-policy list [--limit N] [--ca NAME|ID] [flags]
-```
-
-List the issuance policies of a CA, by default the active CA's: certificate policy OIDs, each with a name and an
-optional practice statement (CPS) address, that a template's Windows settings can require (`pkiaas windows template
-update`, issuance.policies), so its certificates carry them. The OID is what the other 'windows issuance-policy'
-commands take.
-
-It lists the first `--limit` issuance policies (default 50, at most 1000); total says how many there are.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--limit` | int | how many issuance policies to list (1-1000). Default: `50`. |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy list
-pkiaas windows issuance-policy list --ca "Example CA" --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policies belong to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `total` | integer | how many issuance policies the CA has; more than are listed when it exceeds `--limit` |
-| `policies` | object[] | the first `--limit` issuance policies |
-| `policies[].oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `policies[].oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
-| `policies[].name` | string | the policy's name |
-| `policies[].cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
-| `policies[].createdAt` | string | when it was created, RFC 3339 UTC |
-| `policies[].updatedAt` | string | when it was last changed, RFC 3339 UTC |
-
-## pkiaas windows issuance-policy revision
-
-An issuance policy's saved versions: list them, show one, restore one.
-
-```
-pkiaas windows issuance-policy revision [flags]
-```
-
-Commands:
-
-- [`pkiaas windows issuance-policy revision list`](reference.md#pkiaas-windows-issuance-policy-revision-list)
-- [`pkiaas windows issuance-policy revision restore`](reference.md#pkiaas-windows-issuance-policy-revision-restore)
-- [`pkiaas windows issuance-policy revision show`](reference.md#pkiaas-windows-issuance-policy-revision-show)
-
-## pkiaas windows issuance-policy revision list
-
-List an issuance policy's revisions, newest first.
-
-```
-pkiaas windows issuance-policy revision list OID [--limit N] [--ca NAME|ID] [flags]
-```
-
-List the saved versions of an issuance policy, newest first: when each was saved, by whom, from where, and what
-changed. OID is the policy's OID from `pkiaas windows issuance-policy list`, in the CA `--ca` names (by default the
-active CA). Every change of its name or CPS address adds one revision.
-
-It lists the first `--limit` revisions (default 50, at most 1000); total says how many there are. `pkiaas windows
-issuance-policy revision show OID N` shows one, and `pkiaas windows issuance-policy revision restore OID N` puts it
-back.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--limit` | int | how many revisions to list (1-1000). Default: `50`. |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy revision list 1.3.6.1.4.1.32473.2.7
-pkiaas windows issuance-policy revision list 1.3.6.1.4.1.32473.2.7 --ca "Example CA" --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policy belongs to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `issuancePolicy` | object | the issuance policy |
-| `issuancePolicy.oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `issuancePolicy.name` | string | the policy's name |
-| `total` | integer | how many revisions it has; more than are listed when it exceeds `--limit` |
-| `items` | object[] | the first `--limit` revisions, newest first |
-| `items[].revision` | integer | the revision number |
-| `items[].savedAt` | string | when it was saved, RFC 3339 UTC |
-| `items[].by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
-| `items[].via` | string | where it was saved: app (the website), cli, api (another API client); found: the policy or settings as they were when their history started, recorded at their first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
-| `items[].changed` | string[] | added, removed, or what changed from the revision before |
-| `items[].restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
-
-## pkiaas windows issuance-policy revision restore
-
-Put a revision of an issuance policy back, as a new revision.
-
-```
-pkiaas windows issuance-policy revision restore OID N [--dry-run] [--ca NAME|ID] [flags]
-```
-
-Save the name and CPS address of revision N of an issuance policy as its newest revision, marked as restored from
-N; history is never rewritten. OID is the policy's OID, in the CA `--ca` names (by default the active CA). A CPS
-address that changes is tried on throwaway certificates first, as with `pkiaas windows issuance-policy update`;
-certificates issued from then on carry it.
-
-If someone changed the policy since the command read it, nothing is saved and it fails with windows_changed: run
-it again. Restoring what is current changes nothing. `--dry-run` sends nothing and shows what would change, old →
-new. A revision this release of the server can't read (a later release saved it, or it's stored in a form this
-release can't read) is refused (windows_revision_unreadable). Refused (issuance_policy_usage_unknown) while a later
-release saved some templates' Windows settings, which may use the policy.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--dry-run` | bool | send nothing; show what would change |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy revision restore 1.3.6.1.4.1.32473.2.7 2 --dry-run
-pkiaas windows issuance-policy revision restore 1.3.6.1.4.1.32473.2.7 2 --ca "Example CA" --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policy belongs to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
-| `name` | string | the policy's name |
-| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
-| `createdAt` | string | when it was created, RFC 3339 UTC |
-| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
-| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the policy is as it is now |
-| `changes` | object[] | the settings that changed (or would, with `--dry-run`); empty if none |
-| `changes[].field` | string | the setting, as the result names it |
-| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
-| `changes[].to` | string | its value after, as from |
-
-Side effects:
-
-- saves the revision's name and CPS address as the issuance policy's newest revision, marked as restored, after trying a changed CPS address on throwaway certificates; nothing when they are current already, or with `--dry-run`
-- certificates issued from now on carry the restored CPS address; the CA's log records the restore
-
-## pkiaas windows issuance-policy revision show
-
-Show one revision of an issuance policy.
-
-```
-pkiaas windows issuance-policy revision show OID N [--ca NAME|ID] [flags]
-```
-
-Show one saved version of an issuance policy: the name and CPS address `pkiaas windows issuance-policy revision
-restore OID N` would put back. OID is the policy's OID, in the CA `--ca` names (by default the active CA); N is the
-revision number from `pkiaas windows issuance-policy revision list`.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy revision show 1.3.6.1.4.1.32473.2.7 2
-pkiaas windows issuance-policy revision show 1.3.6.1.4.1.32473.2.7 1 --ca "Example CA" --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policy belongs to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `issuancePolicy` | object | the issuance policy, as it is named now |
-| `issuancePolicy.oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `issuancePolicy.name` | string | the policy's name |
-| `revision` | integer | the revision number |
-| `savedAt` | string | when it was saved, RFC 3339 UTC |
-| `by` | string or null | the email of the user who saved it; null for the revisions pkiaas recorded itself (found, outside) |
-| `via` | string | where it was saved: app (the website), cli, api (another API client); found: the policy or settings as they were when their history started, recorded at their first change; outside: a change made without a revision (such as by an older release of the server), recorded at the next change |
-| `changed` | string[] | added, removed, or what changed from the revision before |
-| `restoredFrom` | integer or null | the revision it restored; null if it isn't a restore |
-| `readable` | boolean | false when this release of the server can't read the revision (a later release saved it, or it's stored in a form this release can't read); settings is null then |
-| `settings` | object or null | the issuance policy as the revision saved it: what `pkiaas windows issuance-policy revision restore` would put back |
-| `settings.name` | string | the policy's name |
-| `settings.cpsUrl` | string or null | the address of its practice statement; null for none |
-
-## pkiaas windows issuance-policy show
-
-Show an issuance policy.
-
-```
-pkiaas windows issuance-policy show OID [--ca NAME|ID] [flags]
-```
-
-Show an issuance policy of a CA, by default the active CA's, by its OID from `pkiaas windows issuance-policy list`:
-its name, where its OID comes from, and its practice statement (CPS) address.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy show 1.3.6.1.4.1.32473.2.7
-pkiaas windows issuance-policy show 1.3.6.1.4.1.32473.2.7 --ca "Example CA" --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policy belongs to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
-| `name` | string | the policy's name |
-| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
-| `createdAt` | string | when it was created, RFC 3339 UTC |
-| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
-
-## pkiaas windows issuance-policy update
-
-Rename an issuance policy or change its practice statement address.
-
-```
-pkiaas windows issuance-policy update OID [--name NAME] [--cps-url URL|none] [--dry-run] [--ca NAME|ID] [flags]
-```
-
-Change an issuance policy of a CA, by default the active CA's, by its OID: `--name` renames it, `--cps-url` changes
-the address of its practice statement (none removes it). The OID never changes. Certificates issued from now on
-carry the new address; the policy is tried on throwaway certificates before it is saved. Refused
-(issuance_policy_usage_unknown) while a later release saved some templates' Windows settings, which may use the
-policy.
-
-The command reads the policy, changes what is given, and sends it back with the version it read. If someone
-changed it in between, nothing is saved and it fails with windows_changed: run it again. When it already has the
-settings given, nothing is sent. `--dry-run` sends nothing and shows what would change.
-
-This command calls the PKIaaS server and needs a login.
-
-Flags:
-
-| Flag | Type | Description |
-|---|---|---|
-| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
-| `--cps-url` | string | the address of the policy's practice statement, given in certificates: an http or https URL of printable ASCII without $; none removes it |
-| `--dry-run` | bool | send nothing; show what would change |
-| `--name` | string | the issuance policy's new name, 1 to 255 characters |
-| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
-
-Examples:
-
-```sh
-pkiaas windows issuance-policy update 1.3.6.1.4.1.32473.2.7 --cps-url https://example.com/cps/v2 --dry-run
-pkiaas windows issuance-policy update 1.3.6.1.4.1.32473.2.7 --name "Medium assurance (2026)" --cps-url none --ca "Example CA" --json
-```
-
-With `--json`, the result is an object with these fields:
-
-| Field | Type | Description |
-|---|---|---|
-| `ca` | object | the CA the issuance policy belongs to |
-| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
-| `ca.name` | string or null | the CA's name (its certificate's common name) |
-| `oid` | string | the policy's OID, which the 'windows issuance-policy' commands take to name it |
-| `oidOrigin` | string | allocated: under the platform's OID root, given when it was created; external: the customer's own OID |
-| `name` | string | the policy's name |
-| `cpsUrl` | string or null | the address of its practice statement, given in certificates; null for none |
-| `createdAt` | string | when it was created, RFC 3339 UTC |
-| `updatedAt` | string | when it was last changed, RFC 3339 UTC |
-| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the policy is as it is now |
-| `changes` | object[] | the settings that changed (or would, with `--dry-run`); empty if none |
-| `changes[].field` | string | the setting, as the result names it |
-| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
-| `changes[].to` | string | its value after, as from |
-
-Side effects:
-
-- changes the issuance policy's name or CPS address on the server, after trying it on throwaway certificates; nothing when it already has them, or with `--dry-run`
-- certificates issued from now on carry the new CPS address; the CA's log records the change
 
 ## pkiaas windows policy
 
@@ -7313,7 +6848,7 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
@@ -7447,7 +6982,7 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
@@ -7455,7 +6990,7 @@ With `--json`, the result is an object with these fields:
 | `validityLimitDays` | integer or null | the most days certificates are valid for while no subscription covers the CA, when that is fewer than validityDays (or the template has no day count); null when the limit shortens nothing. A CA's owner subscribes from their profile page |
 | `renewalWarning` | string or null | set while validityLimitDays shortens the template's certificates and the renewal period is at least as long as they are valid: Windows then renews them by its own rule, near the end of their life. A warning: the settings are saved and offered; null otherwise |
 | `dryRun` | boolean, optional | true for `--dry-run`: the server checked the settings as a save would and saved nothing; the result is the template as saving them would leave it (a template that never had settings has no OID or revision yet: only the save gives them) |
-| `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal, issuance; all of them when the template had none; empty if none |
+| `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal; all of them when the template had none; empty if none |
 
 Side effects:
 
@@ -7564,7 +7099,7 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
@@ -7581,9 +7116,10 @@ pkiaas windows template update TEMPLATE --file FILE [--dry-run] [--ca NAME|ID] [
 ```
 
 Set the Windows enrollment (CEP/CES) settings of a template, replacing them whole: what Windows is offered for it,
-its Windows name and type, the key, where the subject comes from, enrollment and renewal behaviour, and the
-issuance policies its certificates carry (`pkiaas windows issuance-policy list`). TEMPLATE is its name in any case or
-its ID, in the CA `--ca` names (by default the active CA).
+its Windows name and type, the key, where the subject comes from, and enrollment and renewal behaviour. Windows sees
+the certificate policies the template's certificates get (the CA's when the template includes them, then its own,
+set with `pkiaas template update --policies-file`) as its issuance policies. TEMPLATE is its name in any case or its
+ID, in the CA `--ca` names (by default the active CA).
 
 `--file` FILE (- for standard input) is the settings document, with every field of the examples below. `pkiaas
 windows template show TEMPLATE --json > FILE` writes one to edit: the template's settings, or for a template without
@@ -7591,8 +7127,8 @@ any, the settings to start from (settingsSaved false). Only its settings field i
 settings document works too. Its majorRevision and minorRevision, when present, must still be the template's: if the
 settings changed (or were added) since the file was written, nothing is sent and it fails with windows_changed (show
 again and redo the edit). The first settings give the template its Windows OID. The server checks them against the
-template and the CA's issuance policies, and tries the certificates they make by signing throwaway ones; settings it
-refuses fail with usage, naming each problem.
+template, and tries the certificates they make by signing throwaway ones; settings it refuses fail with usage, naming
+each problem.
 
 `--dry-run` has the server check the settings as a save would, with every check and signing trial, and save nothing:
 it shows which sections would change, or fails as the save would. A save after it is checked again.
@@ -7616,8 +7152,7 @@ AD CS's Computer template:
     "enrollment": { "autoenroll": true, "managerApproval": false, "userInteraction": false,
                     "removeInvalidCertificates": false, "includeSymmetricAlgorithms": false },
     "renewal": { "periodDays": 6, "keyBasedRenewal": false, "requireValidCertificate": false,
-                 "subjectFromOldCertificate": false },
-    "issuance": { "policies": [] }
+                 "subjectFromOldCertificate": false }
   }
 
 A user certificate, as AD CS's User template without the e-mail address, which not every account has:
@@ -7632,8 +7167,7 @@ A user certificate, as AD CS's User template without the e-mail address, which n
     "enrollment": { "autoenroll": true, "managerApproval": false, "userInteraction": false,
                     "removeInvalidCertificates": false, "includeSymmetricAlgorithms": false },
     "renewal": { "periodDays": 6, "keyBasedRenewal": false, "requireValidCertificate": false,
-                 "subjectFromOldCertificate": false },
-    "issuance": { "policies": [] }
+                 "subjectFromOldCertificate": false }
   }
 
 The values each field takes:
@@ -7654,7 +7188,6 @@ The values each field takes:
                               the account in Active Directory, with nameFormat none, commonName,
                               fullDistinguishedName or dnsAsCommonName, and emailInSubject, altNames, sidExtension)
   renewal.periodDays          days before expiry that Windows renews, at most the certificates' validity
-  issuance.policies           OIDs of the CA's issuance policies
   The other fields are true or false.
 
 This command calls the PKIaaS server and needs a login.
@@ -7692,7 +7225,7 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment, renewal and issuance sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
@@ -7700,7 +7233,7 @@ With `--json`, the result is an object with these fields:
 | `validityLimitDays` | integer or null | the most days certificates are valid for while no subscription covers the CA, when that is fewer than validityDays (or the template has no day count); null when the limit shortens nothing. A CA's owner subscribes from their profile page |
 | `renewalWarning` | string or null | set while validityLimitDays shortens the template's certificates and the renewal period is at least as long as they are valid: Windows then renews them by its own rule, near the end of their life. A warning: the settings are saved and offered; null otherwise |
 | `dryRun` | boolean, optional | true for `--dry-run`: the server checked the settings as a save would and saved nothing; the result is the template as saving them would leave it (a template that never had settings has no OID or revision yet: only the save gives them) |
-| `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal, issuance; all of them when the template had none; empty if none |
+| `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal; all of them when the template had none; empty if none |
 
 Side effects:
 

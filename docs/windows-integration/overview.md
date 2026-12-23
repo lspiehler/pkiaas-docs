@@ -17,7 +17,6 @@ Everything is set up per CA, in the **Windows (CEP/CES)** section of the navigat
 * **Policies**: an enrollment policy is what Windows is pointed at. It offers some of the CA's templates and says how clients may log in: with a username and password, with a client certificate (to renew it), and with key-based renewal. A CA can have several policies, for example one for servers and one for laptops. See [Set Up an Enrollment Policy](set-up-enrollment-policy.md).
 * **Credentials**: the usernames and passwords of a policy. Each credential may request all of the templates the policy offers or only the ones chosen, may be limited to certain names, and may make its requests wait for approval.
 * **Templates**: a certificate template is offered to Windows only once it has Windows settings: its Windows name, whether it is for computers or users, its key and provider settings, how the subject is built, and when and how it renews. See [Windows Template Settings](windows-template-settings.md).
-* **Issuance Policies**: certificate policy OIDs that a template's Windows settings can name.
 * **Issuances**: the certificates Windows clients received through the CA's policies, with the policy, credential, template and login method of each.
 * **Proxies**: a [Kerberos Enrollment Proxy](kerberos-enrollment-proxy.md) on one of your Windows servers lets domain computers and users get certificates with their Active Directory login, with no passwords to hand out.
 
