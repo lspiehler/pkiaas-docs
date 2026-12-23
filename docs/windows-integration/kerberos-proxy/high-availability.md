@@ -16,11 +16,16 @@ Every proxy answers at one name, behind a load balancer that checks each proxy's
 ```
 backend enroll
     mode tcp
+    timeout connect 2s
+    retries 3
+    option redispatch 1
     option httpchk
     http-check send meth GET uri /health
-    server proxy01 10.0.0.11:443 check check-ssl verify none
-    server proxy02 10.0.0.12:443 check check-ssl verify none
+    server proxy01 10.0.0.11:443 check inter 2s check-ssl verify none
+    server proxy02 10.0.0.12:443 check inter 2s check-ssl verify none
 ```
+
+The short connect timeout and `option redispatch 1` send a request to another proxy when one has just stopped, before the health check notices. In a test, a request right after a stop took 3 to 5 seconds. With a 5 second connect timeout and no redispatch it failed after 20 seconds.
 
 Other load balancers work the same way, with an HTTPS monitor on `/health` that expects `200`.
 

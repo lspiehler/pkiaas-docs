@@ -11,9 +11,9 @@ Clients ask Kerberos for a ticket to `HTTP/<the proxy's DNS name>`. Only the acc
 | Another name for one server, such as `enroll.corp.example` | **Local System** | `HTTP/enroll.corp.example` and `HTTP/enroll` on the server's computer account |
 | One name for several proxies ([High availability](high-availability.md)) | One **gMSA** shared by every proxy | `HTTP/<name>` and `HTTP/<short name>` on the gMSA, and each server allowed to use it |
 
-The name needs a DNS A record that points at the proxy server, or at the load balancer. A CNAME doesn't work, because Windows then asks for a ticket for the name the CNAME points to. Clients must use the name. When they connect by IP address, Windows falls back to NTLM, which the proxy refuses. [How Kerberos logins work](kerberos-logins.md) explains why, and how to find out why a login fails.
+The name needs a DNS A record that points at the proxy server, or at the load balancer. A CNAME doesn't work, because Windows then asks for a ticket for the name the CNAME points to. Clients must use the name. When they connect by IP address, the HTTPS certificate doesn't match and the connection fails with `0x80072f06` before any login. [How Kerberos logins work](kerberos-logins.md) explains the name and the account, and how to find out why a login fails.
 
-**Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>`, for example an old service or an earlier gMSA, clients get tickets for that account and every login fails with access denied (0x803d0005) and the proxy's event 201 "…The token supplied to the function is invalid". Check before you choose:
+**Only the service's account may hold the name's `HTTP/` SPN.** If another account has `HTTP/<name>`, for example an old service or an earlier gMSA, clients get tickets for that account and every login fails with access denied (0x803d0005), and the proxy often logs nothing. Check before you choose:
 
 ```powershell
 setspn -Q HTTP/proxy01.corp.example
@@ -56,7 +56,7 @@ setspn -S HTTP/enroll 'CORP\wepgmsa$'
 
 `setspn -S` refuses an SPN that another account already has. Remove it there first with `setspn -D`, or Kerberos can't tell which account the ticket is for. To add a server later, give the whole list again with `Set-ADServiceAccount wepgmsa -PrincipalsAllowedToRetrieveManagedPassword 'PROXY01$','PROXY02$'`.
 
-On the proxy server, run these as administrator. A server that was just added to the list may need a restart, or `klist purge -li 0x3e7`, before its ticket shows the change.
+On the proxy server, run these in an elevated PowerShell, signed in with a domain account that is an administrator of the server. A local account fails with "Unable to contact the server", because the commands look up the gMSA in Active Directory. A server that was just added to the list may need a restart, or `klist purge -li 0x3e7`, before its ticket shows the change.
 
 ```powershell
 Install-WindowsFeature RSAT-AD-PowerShell

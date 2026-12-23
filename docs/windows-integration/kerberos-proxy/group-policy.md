@@ -92,7 +92,19 @@ Then `pkiaas windows issuance list --proxy "Head office"` lists the certificates
 ## Clients behind a web proxy
 Domain members must reach the proxy server directly, not through a web proxy. If they use one, add `*.<your AD domain>` or the proxy's name to their proxy bypass list. `<local>` doesn't cover it, and an IP address range such as `10.*` doesn't either, because clients use the name.
 
-One place may not be enough. On computers with machine-wide proxy settings (`ProxySettingsPerUser` is `0`), a bypass set with `netsh winhttp` and in `ProxyOverride` under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings` wasn't used until it was also in `Connections\DefaultConnectionSettings` under that key.
+The place matters. On a computer with machine-wide proxy settings (`ProxySettingsPerUser` is `0`), enrollment used the bypass list in `DefaultConnectionSettings` under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections`. A bypass in that value was enough on its own, and a bypass only in `netsh winhttp` or `ProxyOverride` wasn't used. A Group Policy Preferences registry item can deliver the value, copied from a computer where enrollment already bypasses the web proxy. It replaces the whole value, proxy address included, so use it only for computers with the same proxy settings.
+
+To deliver it, copy the value as text on such a computer:
+
+```powershell
+[Convert]::ToBase64String((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections').DefaultConnectionSettings)
+```
+
+Then put it in the Group Policy object as a domain admin, on a computer with the Group Policy Management tools, after `$text = '<that text>'`:
+
+```powershell
+Set-GPPrefRegistryValue -Name '<GPO>' -Context Computer -Action Update -Key 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections' -ValueName DefaultConnectionSettings -Type Binary -Value ([Convert]::FromBase64String($text))
+```
 
 To check, run this on a domain member with the proxy's name. It prints the address you gave it when the bypass works, and the web proxy's address when it doesn't. It reads the settings of the account that runs it, and computer certificates are enrolled by Local System.
 

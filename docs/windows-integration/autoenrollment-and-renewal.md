@@ -103,7 +103,7 @@ certutil -pulse
 The CA log then shows `CEP V2: GetPolicies with a client certificate for policy <policy ID>: the certificate with serial … logged in; sent the policy`, and, once the certificate is in its renewal period, `CES V2 key-based renewal: issued certificate …, renewing certificate …` (or `CES V2 certificate login renewal: …` when the template doesn't allow key-based renewal).
 
 ## Domain-joined computers
-Until PKIaaS.io can log domain computers in with Kerberos, domain-joined computers work as above: each one gets its first certificate by hand ([step 1](autoenrollment-and-renewal.md#1-get-the-first-certificate)), and Group Policy hands out the addresses and turns on autoenrollment. A computer without a certificate from the CA gets nothing from these settings.
+Domain computers can get certificates with their Active Directory login through a [Kerberos enrollment proxy](kerberos-enrollment-proxy.md). Without one, domain-joined computers work as above: each one gets its first certificate by hand ([step 1](autoenrollment-and-renewal.md#1-get-the-first-certificate)), and Group Policy hands out the addresses and turns on autoenrollment. A computer without a certificate from the CA gets nothing from these settings.
 
 In a Group Policy object that applies to the computers, under **Computer Configuration › Policies › Windows Settings › Security Settings › Public Key Policies**:
 
