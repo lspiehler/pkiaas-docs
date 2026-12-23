@@ -94,7 +94,7 @@ The template's own key usage and extended key usage (for example Client Authenti
 Certificates from the templates chosen here are replaced by certificates from this one. Templates of the CA with a Windows OID are listed; another template's OID can be added by hand.
 
 ## Extensions
-* **Issuance Policies** - Select the issuance policies certificates issued using this template should include. These are chosen from the CA's **Windows (CEP/CES) -> Issuance Policies**. Certificates get them after the template's other certificate policies. See [Edit Templates](../certificate-templates/edit.md#certificate-policies). The save is refused if the Certificate Policies extension would be larger than 4,096 bytes (4 KiB).
+* **Issuance Policies** - Windows sees the certificate policies this template's certificates get as its issuance policies. Change them on the template's **Certificate Policies** tab. See [Edit Templates](../certificate-templates/edit.md#certificate-policies).
 
 Key usage, extended key usage and the other extensions come from the template.
 
