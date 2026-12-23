@@ -89,5 +89,16 @@ Get-ChildItem Cert:\CurrentUser\My | Where-Object Issuer -like '*Example CA*'
 
 Then `pkiaas windows issuance list --proxy "Head office"` lists the certificates, and `--json` adds each account's SID. A template is offered only to callers its **Security** permissions allow, which `pkiaas windows template permission list <template>` shows. Group changes apply once the computer has a new Kerberos ticket, after a restart or `klist purge -li 0x3e7`.
 
+## Clients behind a web proxy
+Domain members must reach the proxy server directly, not through a web proxy. If they use one, add `*.<your AD domain>` or the proxy's name to their proxy bypass list. `<local>` doesn't cover it, and an IP address range such as `10.*` doesn't either, because clients use the name.
+
+One place may not be enough. On computers with machine-wide proxy settings (`ProxySettingsPerUser` is `0`), a bypass set with `netsh winhttp` and in `ProxyOverride` under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings` wasn't used until it was also in `Connections\DefaultConnectionSettings` under that key.
+
+To check, run this on a domain member with the proxy's name. It prints the address you gave it when the bypass works, and the web proxy's address when it doesn't. It reads the settings of the account that runs it, and computer certificates are enrolled by Local System.
+
+```powershell
+[Net.WebRequest]::GetSystemWebProxy().GetProxy('https://enroll.corp.example')
+```
+
 ## If clients log in with NTLM
 The proxy takes only Kerberos. Its event 201 "the client logged in with NTLM" means the client reached it by an IP address or a name without an SPN, or Windows didn't treat the name as an intranet site. Use the proxy's DNS name, check its SPN ([Active Directory](active-directory.md)), and add `https://<proxy name>` to the Local Intranet zone. One way is **Computer Configuration -> Policies -> Administrative Templates -> Windows Components -> Internet Explorer -> Internet Control Panel -> Security Page -> Site to Zone Assignment List** with the value `1`.

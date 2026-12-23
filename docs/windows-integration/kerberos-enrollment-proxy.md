@@ -9,9 +9,10 @@ The proxy is a Windows service on a member server of your domain. Domain members
 Each step below is one or two commands, then a check that proves it worked. The linked pages have the detail. Every step can be done with the [pkiaas command line](../cli/overview.md) and PowerShell, so an AI agent can follow it too.
 
 ## What you need
-* A member server running **Windows Server 2025** or later, with outgoing HTTPS (port 443) to PKIaaS.io.
+* A member server running **Windows Server 2025** or later, with outgoing HTTPS (port 443) to PKIaaS.io. If it goes out through a web proxy, give the installer that proxy as `WEBPROXY`, because the proxy doesn't use the server's Windows proxy settings.
 * A domain admin for step 1, and the pkiaas command line logged in as someone who may change the CA.
 * A Windows enrollment policy on the CA and templates with Windows settings. See [Set Up an Enrollment Policy](set-up-enrollment-policy.md), or run `pkiaas windows policy create --name <policy> --templates <template>,...`. For the templates, see [Windows Template Settings](windows-template-settings.md). With the command line, start from its [example files](windows-template-settings.md#with-the-command-line). In these steps, **policy** means that Windows enrollment policy, and `pkiaas windows policy list` lists them.
+* Domain members that use a web proxy must reach the proxy server directly. See [Clients behind a web proxy](kerberos-proxy/group-policy.md#clients-behind-a-web-proxy).
 
 ## 1. Prepare Active Directory
 Pick the DNS name clients will reach the proxy at, and the account the service runs as. Use Local System for one proxy server, and a group managed service account (gMSA) for several proxies under one name. A name other than the server's own needs a DNS A record and its `HTTP/` SPNs on the service's account.
@@ -19,7 +20,7 @@ Pick the DNS name clients will reach the proxy at, and the account the service r
 To check, `setspn -Q HTTP/<name>` should find no account for the server's own name, or only the account the service runs as, which for Local System is the server's computer account. For a gMSA, `Test-ADServiceAccount <gMSA>` should say `True` on the proxy server and `setspn -L <gMSA>$` should list `HTTP/<name>`. See [Active Directory prerequisites](kerberos-proxy/active-directory.md).
 
 ## 2. Give the proxy an HTTPS certificate
-The proxy needs a certificate for its name in the server's **Local Computer -> Personal** store, from an issuer your clients trust, and the service's account must be allowed to read its key.
+The proxy needs a certificate for its name in the server's **Local Computer -> Personal** store, from an issuer your clients trust, and the service's account must be allowed to read its key. For a certificate from a PKIaaS.io CA, [trust the CA](kerberos-proxy/group-policy.md#1-trust-the-ca) in the domain first.
 
 To check, `Get-ChildItem Cert:\LocalMachine\My -SSLServerAuthentication -DnsName <name>` should show it. See [HTTPS certificate](kerberos-proxy/https-certificate.md).
 

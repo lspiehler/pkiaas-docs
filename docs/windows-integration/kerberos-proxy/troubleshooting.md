@@ -23,6 +23,7 @@ Events 1xx are information, 2xx are warnings and 3xx are errors.
 | 106 | Installed, naming the service's account |
 | 107 | Updated to a new version |
 | 108 | Enabled again on PKIaaS.io. It relays again, and `/health` answers 200 |
+| 109 | A failed install was rolled back. It names what was undone |
 | 200 | Its HTTPS certificate expires within 30 days |
 | 201 | A client was refused because it logged in with NTLM, it isn't in the proxy's forest, or its login failed |
 | 202 | PKIaaS.io refused a relayed request, and the CA's log says why |
@@ -33,6 +34,8 @@ Events 1xx are information, 2xx are warnings and 3xx are errors.
 | 207 | The service couldn't be restarted after a change |
 | 208 | The Windows Firewall port couldn't be opened, so open it yourself |
 | 209 | Disabled on PKIaaS.io. It relays nothing, and `/health` answers 503 |
+| 210 | The install couldn't save the key's account for the installer's pages. Run `windows-enrollment-proxy.exe key create` to save it |
+| 211 | A failed install was rolled back, but not all of it. It names each step that failed, for example a proxy PKIaaS.io couldn't be told is gone, so clients are still sent to it. Disable it with `pkiaas windows proxy update <proxy> --enabled off` or delete it with `pkiaas windows proxy delete <proxy> --yes`. To install again instead, give it a new token with `pkiaas windows proxy update <proxy> --new-secret --out <file>` |
 | 212 | A newer HTTPS certificate for its name can't be used, for example because the service's account may not read its key. It names the certificate, why and the fix, and says which certificate HTTPS keeps using until it expires. It repeats once a day while it lasts (proxy 0.5.0 or later) |
 | 300 | No HTTPS certificate it can serve. Names each certificate passed over and why |
 | 301 | PKIaaS.io can't be reached |
@@ -51,5 +54,6 @@ Events 1xx are information, 2xx are warnings and 3xx are errors.
 | `WS_E_ENDPOINT_TOO_BUSY 0x803d0012` | PKIaaS.io didn't take the proxy's request. The proxy is disabled or doesn't serve the CA, or PKIaaS.io can't be reached. The proxy's event 202 or 209 says which. Event 82 "failed in authentication to all urls" means every proxy the client knows failed. |
 | `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | The client's Kerberos ticket is for another account than the service's, and the proxy writes event 201 "…The token supplied to the function is invalid". Another account may hold `HTTP/<name>`, and `setspn -Q HTTP/<name>` lists who does. For a gMSA under the server's own name, the ticket is for the computer account, so add the `HTTP/` SPNs to the gMSA. See [How Kerberos logins work](kerberos-logins.md#find-why-a-login-fails). |
 | `WS_E_OPERATION_TIMED_OUT 0x803d0006` or `12029`, after a wait | The client can't reach the proxy's port. Windows Firewall on the proxy server blocks it, or the proxy is stopped. |
+| `0x80072efe` or WinHTTP `12030`, and nothing in the proxy's log | The client sent its request to its web proxy, which closed the connection. The client logs CertEnroll events 68, 67 and 15 and AutoEnrollment event 6. Add the proxy's name to the client's bypass list, as in [Clients behind a web proxy](group-policy.md#clients-behind-a-web-proxy). |
 | `CERT_E_WRONG_USAGE 0x800b0110` on a renewal | The certificate isn't in its renewal period yet, which is the template's **Renewal period**. |
 | `CRYPT_E_NOT_FOUND` | There is no template the caller may enroll for. Check `pkiaas windows template permission list <template>`. A group change applies once the caller has a new Kerberos ticket. |
