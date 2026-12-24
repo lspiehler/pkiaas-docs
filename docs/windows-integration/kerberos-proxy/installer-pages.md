@@ -60,4 +60,4 @@ Next, [allow Kerberos logins](../kerberos-enrollment-proxy.md#4-allow-kerberos-l
 * **Clients can't connect** - Look for event 300, which says why the proxy has no HTTPS certificate it can use. See [HTTPS certificate](https-certificate.md) and [Troubleshooting](troubleshooting.md).
 
 ## Change settings and upgrade
-The other [installer properties](install.md#installer-properties), such as `DIRECTORYSEARCH`, aren't on the pages. Set them after the install with `msiexec`. Opening a newer installer upgrades the proxy and keeps its settings and registration, so it needs no token.
+The other [installer properties](install.md#installer-properties), such as `DIRECTORYSEARCH`, aren't on the pages. Set them after the install with `msiexec` in an administrator window. Opening a newer installer upgrades the proxy and keeps its settings and registration, so it needs no token. To upgrade version 0.4.0 to 0.5.2, start the installer from an administrator window with `msiexec /i <msi>`, or run `windows-enrollment-proxy.exe update` there.

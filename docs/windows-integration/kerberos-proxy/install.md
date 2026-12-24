@@ -79,7 +79,7 @@ If the token is lost or expired, make a new one with `pkiaas windows proxy updat
 ## Change the service's account
 The proxy's key is made for one account with `key create --account`, and the service runs as that account. On a server that already has a key, `key create` shows that key and ignores `--account`. To move the service to another account, for example from Local System to a gMSA:
 
-1. Uninstall with `msiexec /x <msi> /qn`. This deletes the key and disables the proxy on PKIaaS.io, but the proxy itself stays there.
+1. Uninstall with `msiexec /x <msi> /qn` in an elevated PowerShell. This deletes the key and disables the proxy on PKIaaS.io, but the proxy itself stays there.
 2. Run `windows-enrollment-proxy.exe key create --account 'CORP\wepgmsa$'` elevated. It makes a new key and prints its thumbprint.
 3. Run `pkiaas windows proxy update <proxy> --new-secret --thumbprint <THUMBPRINT> --out proxy.token`.
 4. Install again with that `TOKENFILE` (step 4 of the script). Registering enables the proxy again.
@@ -87,7 +87,7 @@ The proxy's key is made for one account with `key create --account`, and the ser
 The new account needs Read on the HTTPS certificate's key ([HTTPS certificate](https-certificate.md)).
 
 ## Installer properties
-Set them with `msiexec /i <msi> /qn NAME=value …`. An upgrade or a second run keeps the values it isn't given, and `default` puts one back to its default. Each run restarts the service.
+Set them with `msiexec /i <msi> /qn NAME=value …` in an elevated PowerShell. An upgrade or a second run keeps the values it isn't given, and `default` puts one back to its default. Each run restarts the service.
 
 | Property | Default | Meaning |
 |---|---|---|
