@@ -70,4 +70,4 @@ setspn -L 'CORP\wepgmsa$'          # lists HTTP/enroll.corp.example and HTTP/enr
 Resolve-DnsName enroll.corp.example
 ```
 
-The installer makes the service log on as the account the proxy's key was made for with `key create --account 'CORP\wepgmsa$'`. See [Install the proxy](install.md). Next is the [HTTPS certificate](https-certificate.md).
+The installer makes the service log on as the account the proxy's key was made for with `key create --account 'CORP\wepgmsa$'`, or the account you choose on the installer's pages. See [Install with the installer's pages](installer-pages.md) and [Install with a script](install.md). Next is the [HTTPS certificate](https-certificate.md).

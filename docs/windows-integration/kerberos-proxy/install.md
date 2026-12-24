@@ -1,10 +1,10 @@
 ---
-title: "Kerberos Proxy: Install"
+title: "Kerberos Proxy: Install with a Script"
 description: Download the proxy, make its key, create it on PKIaaS.io with a one-time token, and install it silently.
 ---
-Installing the proxy takes four steps. Download the program and its installer, make the proxy's signing key on the proxy server, create the proxy on PKIaaS.io with a registration token for that key, and run the installer with the token. Back to [Kerberos Enrollment Proxy](../kerberos-enrollment-proxy.md).
+This page installs the proxy with a script, in four steps. Download the program and its installer, make the proxy's signing key on the proxy server, create the proxy on PKIaaS.io with a registration token for that key, and run the installer with the token. To install by hand instead, see [Install with the installer's pages](installer-pages.md). Back to [Kerberos Enrollment Proxy](../kerberos-enrollment-proxy.md).
 
-Do [Active Directory](active-directory.md) and [HTTPS certificate](https-certificate.md) first. The installer checks the account and the certificate, and refuses to install without them.
+Do [Active Directory](active-directory.md) and [HTTPS certificate](https-certificate.md) first. The installer doesn't check the certificate, and without one the proxy installs but clients can't connect.
 
 ## Download
 The proxy comes as a program, `windows-enrollment-proxy-<version>-x64.exe`, and its installer, `windows-enrollment-proxy-<version>-x64.msi`. The script below downloads both and checks them, so you only need this section to get them by hand.
@@ -91,7 +91,7 @@ Set them with `msiexec /i <msi> /qn NAME=value …`. An upgrade or a second run 
 
 | Property | Default | Meaning |
 |---|---|---|
-| `TOKENFILE` | | Full path of the registration token file. Needed for a new install, and for a change of `PROXYNAME` or `PORT` |
+| `TOKENFILE` | | Full path of the registration token file. Needed for a new silent install, and for a change of `PROXYNAME` or `PORT` |
 | `SERVER` | `https://pkiaas.io` | The PKIaaS server |
 | `PROXYNAME` | the server's DNS name | The name clients reach the proxy at |
 | `PORT` | `443` | Its HTTPS port |
