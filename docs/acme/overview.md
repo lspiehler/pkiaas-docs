@@ -6,6 +6,8 @@ The ACME (Automatic Certificate Management Environment) protocol is a standard f
 
 **Note:** PKIaaS.io requires use of an EAB (External Account Binding) to register an ACME account. Because of this requirement, only ACME clients that support EAB will work with the PKIaaS.io ACME service.
 
+iPhones and iPads managed by Intune or Jamf Pro don't need an EAB. They get certificates through [Device Enrollment](device-enrollment.md) instead.
+
 A few steps must be completed before requesting a certificate with an ACME client:
 
 1. [Create an ACME Policy](create-acme-policy.md)
@@ -21,3 +23,5 @@ An ACME client proves it controls each domain in an order with an HTTP-01 or DNS
 Every other domain needs a challenge. This is why a client such as certbot can renew without asking for a DNS record or web server file again.
 
 **The ACME directory URL for all PKIaaS.io ACME requests is [https://acme-v02-api.pkiaas.io/directory](https://acme-v02-api.pkiaas.io/directory)**
+
+Device enrollment uses its own directory URL for each policy, shown when you turn it on.

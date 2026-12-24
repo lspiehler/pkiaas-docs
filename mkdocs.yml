@@ -55,6 +55,15 @@ nav:
     - Create an ACME Policy: acme/create-acme-policy.md
     - Generate EAB Credentials: acme/generate-eab-credentials.md
     - Register an ACME Account: acme/register-acme-account.md
+    - Device Enrollment:
+      - Set Up Device Enrollment: acme/device-enrollment.md
+      - Inventory Sources: acme/device-enrollment/inventory-sources.md
+      - Turn On Device Enrollment: acme/device-enrollment/turn-on.md
+      - Certificate Names: acme/device-enrollment/certificate-names.md
+      - MDM Profiles: acme/device-enrollment/mdm-profiles.md
+      - Waiting List: acme/device-enrollment/waiting-list.md
+      - Privacy: acme/device-enrollment/privacy.md
+      - Troubleshooting: acme/device-enrollment/troubleshooting.md
     - ACME Clients:
       - Certbot: acme/acme-clients/certbot.md
       - Certify the Web: acme/acme-clients/certify-the-web.md
