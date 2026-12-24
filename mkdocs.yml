@@ -87,7 +87,8 @@ nav:
           - Active Directory: windows-integration/kerberos-proxy/active-directory.md
           - How Kerberos Logins Work: windows-integration/kerberos-proxy/kerberos-logins.md
           - HTTPS Certificate: windows-integration/kerberos-proxy/https-certificate.md
-          - Install: windows-integration/kerberos-proxy/install.md
+          - Install with the Installer's Pages: windows-integration/kerberos-proxy/installer-pages.md
+          - Install with a Script: windows-integration/kerberos-proxy/install.md
           - Group Policy and Autoenrollment: windows-integration/kerberos-proxy/group-policy.md
           - High Availability: windows-integration/kerberos-proxy/high-availability.md
           - Troubleshooting: windows-integration/kerberos-proxy/troubleshooting.md
