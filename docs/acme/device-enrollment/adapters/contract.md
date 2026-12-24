@@ -62,7 +62,7 @@ The filter list is a small fixed format, not JSON Schema. It holds up to 10 entr
 * **default** - Optional. A value that follows the entry's own rules. When a policy is saved without a filter for the adapter, it gets the defaults of the entries that have one. A policy can also choose no filter at all.
 
 ### When PKIaaS.io reads it
-PKIaaS.io reads the capabilities when the source is added, when its URL or token changes, and when you click **Refresh** on the source. Lookups and policy saves use the copy PKIaaS.io stored then, so change your adapter's capabilities and then refresh the source. A refresh is refused when the new capabilities no longer allow what one of your policies uses, for example a field in its certificate names or a filter value it saved. Change the policy first, then refresh.
+PKIaaS.io reads the capabilities when the source is added, when its URL, token or CA root changes, and when you click **Refresh** on the source. Lookups and policy saves use the copy PKIaaS.io stored then, so change your adapter's capabilities and then refresh the source. A refresh is refused when the new capabilities no longer allow what one of your policies uses, for example a field in its certificate names or a filter value it saved. Change the policy first, then refresh.
 
 ## POST /lookup
 PKIaaS.io sends the serial number that Apple attested, the device's UDID if the adapter asks for it, and the policy's filter. This example is a lookup for an adapter that asks for the UDID.
