@@ -8,7 +8,7 @@ Clients connect to the proxy over HTTPS. Back to [Kerberos Enrollment Proxy](../
 * **Store** - The certificate goes in the proxy server's **Local Computer -> Personal** store (`Cert:\LocalMachine\My`), with its private key.
 * **Names** - It needs the **Server Authentication** EKU, and the proxy's DNS name in its subject alternative names. For several proxies under one name, use that shared name.
 * **Key** - Use an RSA or ECDSA key. Keys from Windows' own software providers work, both the Microsoft Software Key Storage Provider and the older CryptoAPI providers (CSP) that templates such as **Machine** and **Web Server** use. If the proxy can't open a key, the Event Log says why.
-* **Issuer** - Your domain's clients must trust the issuer. A certificate from a CA in your domain works, and so does one from a PKIaaS.io CA the domain trusts.
+* **Issuer** - Your domain's clients must trust the issuer. A certificate from a CA in your domain works, and so does one from a PKIaaS.io CA the domain trusts. The issuer needs an RSA or ECDSA key too. Windows clients refuse a certificate from an ML-DSA CA, even when the certificate's own key is RSA or ECDSA.
 
 Among the certificates whose subject alternative names include `CERTNAME` (by default its `PROXYNAME`), the proxy serves the one it can use that is valid now with the latest start date. `CERTTHUMBPRINT` pins one certificate instead. The Event Log names each certificate that was passed over and why, for example its name, its EKU, its key type, or a key it can't use. Event 104 names the certificate it serves. At 30 days before that certificate expires, the proxy writes event 200, and its **TLS** status on PKIaaS.io turns to expiring.
 
