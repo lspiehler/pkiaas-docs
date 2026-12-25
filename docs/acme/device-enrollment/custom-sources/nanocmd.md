@@ -31,7 +31,7 @@ Set two environment variables for Caddy.
 * **PKIAAS_PASSWORD_HASH** - The output of `caddy hash-password` for a new random password. You give the password itself to PKIaaS.io. The hash has `$` signs, so put it in single quotes in a shell, and write each `$` as `$$` in a Docker Compose file.
 * **NANOCMD_LOGIN** - The output of `printf '%s' 'nanocmd:<API key>' | openssl base64 -A`.
 
-If a tunnel or another proxy in front of Caddy handles https, replace the first line with `http://:8080 {` and send the tunnel to that port. The URL in the mapping is then the public address of the tunnel.
+If a tunnel or another proxy on the same computer handles https, replace the first line with `http://:8080 {`, add the line `bind 127.0.0.1` below it, and send the tunnel to that port. Caddy then only accepts requests from the same computer. The URL in the mapping is the public address of the tunnel.
 
 NanoCMD's documentation has the lookup at `/v1/inventory`, but versions 0.7.0 and 0.7.1 answer at `/inventory`. Use the path that yours answers, here and in the mapping.
 
