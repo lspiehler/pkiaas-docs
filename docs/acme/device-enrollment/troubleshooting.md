@@ -38,5 +38,3 @@ Each label below is a shortened part of the log line, without the serial number.
 
 ## Certificates of devices that leave
 Removing a device from the MDM or from an allowlist doesn't revoke its certificate. Removing the profile removes the certificate from the device. To make sure it can't be used, revoke it in PKIaaS.io.
-
-<!-- PENDING iOS renewal watch on dev: how and when a device renews its certificate -->

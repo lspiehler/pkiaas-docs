@@ -8,7 +8,7 @@ Each step below has the page in PKIaaS.io, the command that does the same, and a
 
 ## What you need
 * iPhones or iPads with an A11 chip or later, enrolled in Intune or Jamf Pro with Automated Device Enrollment or device enrollment. User Enrollment doesn't work, because Apple leaves the serial number out of the attestation there. Mac computers aren't supported yet.
-* A CA and a certificate template for the devices. The template can't send certificates to CT logs, because device certificates carry user names.
+* A CA and a certificate template for the devices. For Wi-Fi or VPN, create one from the **OpenVPN Client** starter template, because its certificates are for client authentication. The template can't send certificates to CT logs, because device certificates carry user names.
 * The CA's owner for steps 1 and 3, because device enrollment uses the owner's inventory sources.
 * The pkiaas command line logged in, if you use it. Its commands work on your active CA, and `--ca "<CA>"` picks another one. The device enrollment commands aren't listed in `pkiaas help` yet, but `pkiaas help acme device-enrollment` and `pkiaas help acme inventory` describe them. A server without device enrollment answers them with `feature_unavailable`.
 
@@ -18,7 +18,7 @@ An inventory source is where PKIaaS.io looks a device up. It can be your Intune 
 To check, open the source and use **Check a Serial Number** with the serial number of one of your devices, or run `pkiaas acme inventory source ping "<source>" --serial <serial>`. Its outcome should be found. See [Inventory sources](device-enrollment/inventory-sources.md).
 
 ## 2. Create an ACME policy
-Create an ACME policy with the template for the devices, as described in [Create an ACME Policy](create-acme-policy.md), or run `pkiaas acme policy create --name "<policy>" --template "<template>"`. Leave out pre-approved domains, because a policy with device enrollment can't have any.
+If you don't have a template for the devices yet, create it first, for example with `pkiaas template create --name "<template>" --starter "OpenVPN Client"`. Create an ACME policy with the template for the devices, as described in [Create an ACME Policy](create-acme-policy.md), or run `pkiaas acme policy create --name "<policy>" --template "<template>"`. Leave out pre-approved domains, because a policy with device enrollment can't have any.
 
 To check, `pkiaas acme policy show "<policy>"` should show the template and no pre-approved domains.
 

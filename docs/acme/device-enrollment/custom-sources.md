@@ -11,7 +11,7 @@ Use the built-in sources for Intune and Jamf Pro, and an [allowlist](inventory-s
 * An `https://` address for that API that PKIaaS.io can reach from the internet. See [Security and connections](custom-sources/security.md).
 * A login for the API that can only read devices.
 * The serial number of a device that the API knows, and one that it doesn't know.
-* The pkiaas command line logged in, if you use it. See [Command line](../../cli/overview.md).
+* The pkiaas command line logged in, if you use it. The inventory commands aren't listed in `pkiaas help` yet, but `pkiaas help acme inventory` describes them. See [Command line](../../cli/overview.md).
 
 An MDM that needs several requests to find a device doesn't fit a mapping. Put a small [API of your own](custom-sources/own-api.md) in front of it.
 
@@ -64,3 +64,16 @@ Add the source to an ACME policy as described in [Turn on device enrollment](tur
 }
 ```
 The conditions in the mapping decide which devices are accepted, and they apply to every policy that uses the source.
+
+## 5. Send the profile
+A device gets its certificate through a profile that your MDM sends. For Intune and Jamf Pro, see [MDM profiles](mdm-profiles.md). For another MDM, export the Intune profile.
+```
+pkiaas acme device-enrollment export --policy "<policy>" --mdm intune --out device.mobileconfig
+```
+The profile has `{{serialnumber}}` where the device's serial number goes. If your MDM can fill in the serial number, replace it with the variable of your MDM. Otherwise make a profile for each device.
+```
+sed 's/{{serialnumber}}/<serial>/g' device.mobileconfig > <serial>.mobileconfig
+```
+A profile for each device was tested with NanoMDM. Variables of other MDMs weren't tested.
+
+To check, see [Check the first device](../device-enrollment.md#5-check-the-first-device).
