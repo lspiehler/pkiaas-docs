@@ -80,6 +80,8 @@ pkiaas acme inventory source create --name "NanoCMD" --type custom --file nanocm
 ```
 
 ## 4. Send the profile
+First use the source in an ACME policy, as described in [Use it in a policy](../custom-sources.md#4-use-it-in-a-policy).
+
 NanoMDM doesn't fill in the serial number the way Intune does, so each device needs its own profile. Export the profile, then replace `{{serialnumber}}` with the device's serial number before you send it.
 ```
 pkiaas acme device-enrollment export --policy "<policy>" --mdm intune --out device.mobileconfig
