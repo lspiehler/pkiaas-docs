@@ -64,15 +64,14 @@ const server = createServer((request, response) => {
   if (request.method !== 'GET' || serial === undefined) {
     return answer(400, { error: 'use GET /devices/<serial number>' });
   }
-  let devices;
+  let device;
   try {
     // read for each request, so a change to the list counts at once
-    devices = JSON.parse(readFileSync('devices.json', 'utf8'));
+    device = JSON.parse(readFileSync('devices.json', 'utf8')).find((one) => one.serial === serial);
   } catch (err) {
-    console.error(`devices.json can't be read: ${err.message}`);
+    console.error(`devices.json isn't a list of devices: ${err.message}`);
     return answer(500, { error: 'the device list cannot be read' });
   }
-  const device = devices.find((one) => one.serial === serial);
   return device ? answer(200, device) : answer(404, { error: 'unknown device' });
 });
 
@@ -122,7 +121,7 @@ Then test it with a device from your list, and add it.
 pkiaas acme inventory source test --file mapping.json --credential-file key=api-key.txt --serial EXAMPLE0003
 pkiaas acme inventory source create --name "Device list" --type custom --file mapping.json --credential-file key=api-key.txt
 ```
-The first device should be found. `EXAMPLE0004` should be filtered, because its `managed` value is false. A serial number that isn't in the list should be not found.
+The first device should be found. `EXAMPLE0004` should be found, but not accepted, because its `managed` value is false. A serial number that isn't in the list should be not found.
 
 ## The mapping line by line
 * **login** - The key goes in the header `X-Api-Key`.

@@ -68,4 +68,4 @@ pkiaas acme inventory source create --name "Intune through Graph" --type custom 
 * **device** - Microsoft Graph puts the list of devices in `value`.
 * **fields** - The names on the right are those of Microsoft Graph. A device that isn't registered in Entra ID has an `azureADDeviceId` of only zeros, so don't use `{entraDeviceId}` in certificate names unless all your devices are registered.
 * **managed** - The device must be managed, compliant and synced in the last 30 days. Remove the condition on `complianceState` to accept devices that aren't compliant.
-* **latestBy** - Intune can keep old records of a device. The one that synced last decides.
+* **latestBy** - Intune can keep old records of a device. The one that synced last decides. If two records meet the conditions and name different users, the device is refused until you delete the old record in Intune.

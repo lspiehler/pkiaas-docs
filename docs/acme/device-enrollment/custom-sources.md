@@ -32,11 +32,13 @@ pkiaas acme inventory source test --file mapping.json --credential-file key=api-
 ```
 In PKIaaS.io, navigate to **ACME -> Device Inventory** and click **Add**. Choose **Custom** as the **Type**, click **JSON** and paste the mapping. Enter the credentials, then enter a serial number under **Test** and click **Test**.
 
+If the mapping uses `{udid}`, add `--udid <UDID>` to the command, or enter the UDID next to the serial number.
+
 Test three devices before you use the source.
 
-* **A managed device** - The outcome should be found, with the right values.
-* **A serial number the API doesn't know** - The outcome should be not found. If it is unavailable, set `notFoundStatus` in the mapping.
-* **A device that shouldn't get a certificate** - The outcome should be filtered, for example for a device your MDM doesn't manage any more.
+* **A managed device** - The result should be found, with the right values.
+* **A serial number the API doesn't know** - The result should be not found. If it is no answer because of HTTP 404, set `notFoundStatus` in the mapping.
+* **A device that shouldn't get a certificate** - The result should be found, but not accepted. Use for example a device that your MDM doesn't manage any more.
 
 When a test gives something else, see [Test results](custom-sources/test-results.md).
 
@@ -46,7 +48,7 @@ pkiaas acme inventory source create --name "<name>" --type custom --file mapping
 ```
 In PKIaaS.io, enter a **Name** in the same form and click **Add**. The credentials are stored encrypted and never shown again.
 
-To check, run `pkiaas acme inventory source ping "<name>" --serial <serial>`. Its outcome should be found.
+To check, run `pkiaas acme inventory source ping "<name>" --serial <serial>`, with `--udid <UDID>` if the mapping uses it. The result should be found.
 
 ## 4. Use it in a policy
 Add the source to an ACME policy as described in [Turn on device enrollment](turn-on.md). With the command line, name it in the settings file and leave the filter out, because a custom source has no filter. This example names the certificate after the serial number, which every source has.

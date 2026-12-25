@@ -7,7 +7,7 @@ NanoMDM has no device lookup of its own, but NanoCMD keeps an inventory of each 
 **How it was tested** - With an iPad enrolled in NanoMDM, from the lookup to the installed certificate.
 
 ## 1. Publish only the lookup
-NanoCMD has a single API key that can also send commands to your devices, so don't give that key to PKIaaS.io. Put a web server in front of NanoCMD that lets only the lookup through and has a password of its own. This is a complete [Caddy](https://caddyserver.com) configuration for a NanoCMD on port 9003 of the same computer.
+NanoCMD has a single API key that can also send commands to your devices, so don't give that key to PKIaaS.io. Put a web server in front of NanoCMD that lets only the lookup through and has a password of its own. This is a complete configuration for [Caddy](https://caddyserver.com) 2.8 or later, for a NanoCMD on port 9003 of the same computer. Use a host name that nothing else uses. On the host name of NanoMDM, the last line would stop your devices from checking in.
 ```
 mdm.example.com {
 	@lookup {
@@ -29,10 +29,10 @@ mdm.example.com {
 ```
 Set two environment variables for Caddy.
 
-* **PKIAAS_PASSWORD_HASH** - The output of `caddy hash-password` for a new random password. You give the password itself to PKIaaS.io.
-* **NANOCMD_LOGIN** - The text `nanocmd:<API key>` in base64.
+* **PKIAAS_PASSWORD_HASH** - The output of `caddy hash-password` for a new random password. You give the password itself to PKIaaS.io. The hash has `$` signs, so put it in single quotes in a shell, and write each `$` as `$$` in a Docker Compose file.
+* **NANOCMD_LOGIN** - The output of `printf '%s' 'nanocmd:<API key>' | openssl base64 -A`.
 
-Some versions of NanoCMD have the lookup at `/v1/inventory`. Use the path that yours answers, here and in the mapping.
+NanoCMD's documentation has the lookup at `/v1/inventory`, but versions 0.7.0 and 0.7.1 answer at `/inventory`. Use the path that yours answers, here and in the mapping.
 
 ## 2. Keep the inventory fresh
 NanoCMD never removes a device from its inventory, not even when the device leaves NanoMDM. The mapping therefore accepts only devices that answered in the last 7 days. Start NanoCMD's inventory workflow for each device at least once a week, for example from a scheduled job. Without that, a device is refused when it asks for a certificate more than 7 days after its last answer.
@@ -78,7 +78,7 @@ pkiaas acme inventory source create --name "NanoCMD" --type custom --file nanocm
 NanoMDM doesn't fill in the serial number the way Intune does, so each device needs its own profile. Export the profile, then replace `{{serialnumber}}` with the device's serial number before you send it.
 ```
 pkiaas acme device-enrollment export --policy "<policy>" --mdm intune --out device.mobileconfig
-sed -i 's/{{serialnumber}}/<serial>/g' device.mobileconfig
+sed 's/{{serialnumber}}/<serial>/g' device.mobileconfig > <serial>.mobileconfig
 ```
 The device must be unlocked to install the profile.
 

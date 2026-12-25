@@ -7,7 +7,7 @@ description: Example custom source mappings for Mosyle, Kandji, SimpleMDM, Works
 Save the mapping as `mapping.json`. The commands to test and add it are in [Custom inventory sources](../custom-sources.md). Give each credential listed below with its own `--credential-file <name>=<file>`.
 
 ## Mosyle
-Credentials are `accessToken`, `email` and `password`.
+Credentials are `accessToken`, `email` and `password`. Create an administrator for PKIaaS.io alone, with as few permissions as Mosyle allows, and never use a person's own account.
 ```
 {
   "login": {
@@ -238,5 +238,5 @@ The credential is `key`, the token of an API-only user. Replace `fleet.example.c
 * **request** - `exclude_software=true` keeps the answer small.
 * **device** - The device is inside `host`.
 * **fields** - The user is the first one in `end_users`.
-* **managed** - Fleet has two statuses for a device whose MDM is on, and both are accepted.
+* **managed** - These two statuses are for company-owned devices. Fleet also has `On (manual - personal)` for a personal device with a manual profile, which you can add to the list. A device with `On (personal)` can't be found, because Fleet doesn't get its real serial number.
 * **notFoundStatus** - PKIaaS.io expects 404 for an unknown device.

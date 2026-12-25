@@ -22,14 +22,23 @@ In PKIaaS.io, open the source and click **Custom settings**. Enter the new crede
 ## What PKIaaS.io can connect to
 * **HTTPS only** - The URL needs `https://`, a host name and a valid certificate. Any port can be used.
 * **Public address** - Every address of the host name must be public, and one of them must be IPv4. PKIaaS.io doesn't call private addresses.
-* **A private CA** - If the certificate comes from your own CA, add its root certificate with `--ca-root <file>`, or under **CA root** in PKIaaS.io. It is then the only root trusted for the device request.
+* **A private CA** - If the certificate comes from your own CA, add its self-signed root certificate, not an intermediate one, with `--ca-root <file>`, or under **CA root** in PKIaaS.io. It is then the only root trusted for the host of the device request. A login on another host needs a certificate from a public CA.
 * **Redirects** - A `GET` can be redirected on the same host. A `POST` can't be redirected.
 
 ## Firewall
 PKIaaS.io calls custom sources from `172.170.249.58`, so you can limit your API to that address. Always keep a login on the API as well. Every PKIaaS.io customer's requests come from this address, so the address alone doesn't prove that a request is yours.
 
+When your web server gets its own certificate, as Caddy does, don't close its ports to other addresses. The certificate authority has to reach it too, and without a new certificate every device is refused later. Refuse other addresses in the web server instead. This is the sample API's Caddy configuration with that limit.
+```
+inventory.example.com {
+	@other not remote_ip 172.170.249.58
+	respond @other 403
+	reverse_proxy 127.0.0.1:18200
+}
+```
+
 ## Time
 The login and the device request have 10 seconds together. All sources of a policy have 30 seconds for one device.
 
 ## What your API learns
-Your API gets the serial number of every genuine device that tries the policy, including devices it doesn't know, and the UDID if the mapping uses it. Each request has an `X-Request-Id` header that is also in PKIaaS.io's logs, so you can match the two without logging serial numbers.
+Your API gets the serial number of every genuine device that tries the policy, including devices it doesn't know, and the UDID if the mapping uses it. Each device request has an `X-Request-Id` header that is also in PKIaaS.io's logs, so you can match the two without logging serial numbers.
