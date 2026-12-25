@@ -4,7 +4,7 @@ description: Run a small sample API that answers PKIaaS.io from a device list of
 ---
 Use an API of your own when your devices are in a spreadsheet, a database or an MDM that a mapping can't ask directly. This page has a complete sample. It needs a current version of [Node.js](https://nodejs.org) and no other packages.
 
-**How it was tested** - With this sample API and PKIaaS.io's own lookup code on one computer.
+**How it was tested** - With this sample API on a public `https://` address, the pkiaas command line and the PKIaaS.io website. No device was enrolled through it.
 
 ## 1. Make the device list
 Save your devices as `devices.json` in a new folder.
