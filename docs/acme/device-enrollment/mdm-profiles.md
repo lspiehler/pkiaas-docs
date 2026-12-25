@@ -2,7 +2,7 @@
 title: Device Enrollment MDM Profiles
 description: Send the ACME profile that points iPhones and iPads at a policy's device enrollment, with Microsoft Intune or Jamf Pro.
 ---
-The MDM profile tells a device where to get its certificate. It holds Apple's ACME certificate payload with the policy's device directory URL, the device's serial number as its client identifier, a P-256 key made in the Secure Enclave (a P-384 key works too), and Apple's attestation turned on. It holds no secret.
+The MDM profile tells a device where to get its certificate. It holds Apple's ACME certificate payload with the policy's device directory URL, the device's serial number as its client identifier, a P-384 key made in the Secure Enclave (a P-256 key works too), and Apple's attestation turned on. It holds no secret.
 
 ## Using the certificate
 The profile gets the device its certificate but doesn't use it for anything. To use the certificate for Wi-Fi or VPN, put the Wi-Fi or VPN settings in the same profile as the certificate and choose the certificate in them. With Intune, add them to the .mobileconfig before you upload it. With Jamf Pro, add the Wi-Fi or VPN payload to the same configuration profile.
