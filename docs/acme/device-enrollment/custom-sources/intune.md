@@ -4,7 +4,7 @@ description: Look devices up in Microsoft Intune with an Entra app registration 
 ---
 The built-in [Intune source](../inventory-sources.md#microsoft-intune) is simpler and has no secret to renew, so use it unless you must use an app registration of your own. This page is also a model for other APIs with an OAuth login.
 
-**How it was tested** - Written from Microsoft's documentation and not tested with a real tenant yet.
+**How it was tested** - With a real Intune tenant and an iPhone. The mapping gave the same values as the built-in Intune source. No device was enrolled through it.
 
 ## 1. Register the app
 The last step needs a Global Administrator or Privileged Role Administrator of your tenant.
@@ -61,6 +61,8 @@ Put the client ID in the file `client-id.txt` and the secret in `client-secret.t
 pkiaas acme inventory source test --file intune.json --credential-file clientId=client-id.txt --credential-file clientSecret=client-secret.txt --serial <serial>
 pkiaas acme inventory source create --name "Intune through Graph" --type custom --file intune.json --credential-file clientId=client-id.txt --credential-file clientSecret=client-secret.txt
 ```
+
+If the result says that `login.microsoftonline.com` refused the login, look at the HTTP status. With 401, check the client secret. With 400, check the tenant ID in `tokenUrl` first, then the client ID.
 
 ## The mapping line by line
 * **login** - PKIaaS.io gets a token from your tenant with the client ID and secret, and sends it with the device request. The scope asks for the permissions you granted to the app.
