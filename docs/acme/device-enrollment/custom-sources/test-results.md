@@ -30,7 +30,7 @@ The outcome is `no-udid`. The mapping uses `{udid}` and the test had none. Add `
 The outcome is `unavailable`. PKIaaS.io couldn't get an answer it can use. The result says what failed and how to fix it.
 
 * **The server refused the credentials (HTTP 401 or 403)** - The credential is wrong, expired or may not read devices. Give the source the right one as described in [Change the credentials](security.md#change-the-credentials).
-* **The server refused the login** - The login of an `oauth` or `login-request` mapping failed. Check the client ID and secret, or the credentials you named.
+* **The server refused the login** - The login of an `oauth` or `login-request` mapping failed. Check the client ID and secret, or the credentials you named. With HTTP 400, check the login's URL too. For Microsoft, it contains your tenant ID.
 * **HTTP 404** - The URL is wrong, or the API answers an unknown device with 404. In that case set `notFoundStatus` to `404`.
 * **No verified answer** - The host name is wrong, the server can't be reached from the internet, or its certificate isn't trusted. See [Security and connections](security.md).
 * **The answer isn't valid JSON** - The URL often leads to a web page instead of the API. Check the path.
