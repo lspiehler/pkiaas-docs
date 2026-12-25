@@ -16,9 +16,9 @@ Gh2Yt6Ns0Vr4Kc8Mx1Dp5Qw9Bj3Lf7  alice@example.com  pendingApproval (no CSR)  Use
 
 The status says what each request waits for:
 
-- **pendingApproval:** a member of the CA approves or declines it. Approving a request with a CSR issues the certificate; approving one without a CSR (`(no CSR)` in the list), such as one from the public request form, emails the requester an approved voucher (see [Requests Without a CSR](#requests-without-a-csr)).
+- **pendingApproval:** a member of the CA approves or declines it. Approving a request with a CSR issues the certificate; approving one without a CSR (`(no CSR)` in the list), such as one from the public request form, emails the requester an approved voucher (see [Requests Without a CSR](pending-requests.md#requests-without-a-csr)).
 - **pendingEmailVerification:** the requester has yet to confirm their email address.
-- **preApproved:** it's issued when the requester picks it up with its voucher, SCEP challenge or Apple profile. [`pkiaas request resend`](#resend-the-email) emails the requester a new link.
+- **preApproved:** it's issued when the requester picks it up with its voucher, SCEP challenge or Apple profile. [`pkiaas request resend`](pending-requests.md#resend-the-email) emails the requester a new link.
 - **processing:** it's being signed, which takes seconds. One that has been processing for more than 10 minutes is stuck: decline it, and the requester can make a new request.
 
 Issued and declined requests aren't listed, nor are requests from ACME. **Search** by name with `--search example.com`, in any case, and **sort** with `--sort` (requestedAt, name or template) and `--order asc` or `desc`. It lists 50 requests by default; `--limit` shows up to 1000.
@@ -64,8 +64,8 @@ Approved the request Gh2Yt6Ns0Vr4Kc8Mx1Dp5Qw9Bj3Lf7 for alice@example.com: email
 ```
 
 - **No certificate yet:** it's issued when the requester picks it up, so `--out` is refused, and with `--json` the result has `status` `preApproved`, no `serial`, and the voucher's `expiresAt`. The voucher is never shown.
-- **Changes:** `--subject`, `--san`, `--not-before` and `--not-after` go into the voucher (see [Change the Certificate When Approving](#change-the-certificate-when-approving)).
-- **Safe to repeat:** approving it again changes nothing and sends no second voucher. To send the requester a new one, [resend the email](#resend-the-email).
+- **Changes:** `--subject`, `--san`, `--not-before` and `--not-after` go into the voucher (see [Change the Certificate When Approving](pending-requests.md#change-the-certificate-when-approving)).
+- **Safe to repeat:** approving it again changes nothing and sends no second voucher. To send the requester a new one, [resend the email](pending-requests.md#resend-the-email).
 - **When the email fails:** if the mail server doesn't take the email, the command fails with `email_failed` (exit code 1), but the request is approved all the same. Once the mail server works, run `pkiaas request resend <ID>`.
 
 ## Change the Certificate When Approving
