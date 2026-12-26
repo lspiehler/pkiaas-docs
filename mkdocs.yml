@@ -58,6 +58,15 @@ nav:
     - Device Enrollment:
       - Set Up Device Enrollment: acme/device-enrollment.md
       - Inventory Sources: acme/device-enrollment/inventory-sources.md
+      - Custom Inventory Sources:
+        - Add a Custom Source: acme/device-enrollment/custom-sources.md
+        - NanoCMD: acme/device-enrollment/custom-sources/nanocmd.md
+        - Intune with Your Own App: acme/device-enrollment/custom-sources/intune.md
+        - Your Own API: acme/device-enrollment/custom-sources/own-api.md
+        - Other MDMs: acme/device-enrollment/custom-sources/other-mdms.md
+        - Mapping Reference: acme/device-enrollment/custom-sources/mapping.md
+        - Test Results: acme/device-enrollment/custom-sources/test-results.md
+        - Security and Connections: acme/device-enrollment/custom-sources/security.md
       - Turn On Device Enrollment: acme/device-enrollment/turn-on.md
       - Certificate Names: acme/device-enrollment/certificate-names.md
       - MDM Profiles: acme/device-enrollment/mdm-profiles.md

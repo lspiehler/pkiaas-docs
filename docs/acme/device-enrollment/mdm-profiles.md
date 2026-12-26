@@ -1,11 +1,11 @@
 ---
 title: Device Enrollment MDM Profiles
-description: Send the ACME profile that points iPhones and iPads at a policy's device enrollment, with Microsoft Intune or Jamf Pro.
+description: Send the ACME profile that points iPhones and iPads at a policy's device enrollment, with Microsoft Intune, Jamf Pro or another MDM.
 ---
 The MDM profile tells a device where to get its certificate. It holds Apple's ACME certificate payload with the policy's device directory URL, the device's serial number as its client identifier, a P-384 key made in the Secure Enclave (a P-256 key works too), and Apple's attestation turned on. It holds no secret.
 
 ## Using the certificate
-The profile gets the device its certificate but doesn't use it for anything. To use the certificate for Wi-Fi or VPN, put the Wi-Fi or VPN settings in the same profile as the certificate and choose the certificate in them. With Intune, add them to the .mobileconfig before you upload it. With Jamf Pro, add the Wi-Fi or VPN payload to the same configuration profile.
+The profile gets the device its certificate but doesn't use it for anything. To use the certificate for Wi-Fi or VPN, put the Wi-Fi or VPN settings in the same profile as the certificate and choose the certificate in them. With Intune, add them to the .mobileconfig before you upload it. With Jamf Pro, add the Wi-Fi or VPN payload to the same configuration profile. With another MDM, add them to the .mobileconfig before you send it.
 
 ## Device directory URL
 The profile stays the same while device enrollment is on. Turning device enrollment off and on again gives a new device directory URL, and the profile has to be exported and sent again.
@@ -46,3 +46,6 @@ PKIaaS.io calls the first two **Directory URL** and **Client Identifier**. Then 
 4. On the **Scope** tab, add the devices or groups that should get the certificate, then click **Save**.
 
 The device asks for its certificate within a minute or so. Jamf Pro sends the profile again when you edit and save it, and each time the device gets a new certificate. Certificates it got before stay valid.
+
+## Other MDMs
+Export the Intune profile and replace `{{serialnumber}}` in it with your MDM's own variable for the serial number, or make a profile for each device. See [Send the profile](custom-sources.md#5-send-the-profile).

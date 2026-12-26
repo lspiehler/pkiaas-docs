@@ -23,6 +23,13 @@ Start from an example. Save it to a file and replace the host name and the names
 * **[Your own API](custom-sources/own-api.md)** - A sample API with its mapping, to run as it is or to change.
 * **[Other MDMs](custom-sources/other-mdms.md)** - Mosyle, Kandji, SimpleMDM, Workspace ONE, Meraki and Fleet.
 
+A mapping logs in to the API in one of four ways. In the **Form** view they are the choices of **Login type**, and in the mapping they are the `type` of `login`.
+
+* **API key** - PKIaaS.io sends a key or token in a header of each request. The type is `api-key`.
+* **User name and password** - PKIaaS.io sends them with HTTP Basic authentication. The type is `basic`.
+* **OAuth client credentials** - PKIaaS.io gets a token with a client ID and secret, and sends the token with each request. The type is `oauth`.
+* **Login request** - PKIaaS.io gets a token from the API's own login and sends it with each request. The type is `login-request`.
+
 Every part of a mapping is described in [Mapping reference](custom-sources/mapping.md).
 
 ## 2. Test it

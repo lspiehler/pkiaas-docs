@@ -7,12 +7,12 @@ A device enrollment certificate gets its names from the device's inventory recor
 ## Record fields
 * **{serial}** - The serial number that Apple attested.
 * **{deviceName}** - The device's name. For an allowlist it is the note of the serial number.
-* **{mdmDeviceId}** - The device's ID in Intune or Jamf Pro.
+* **{mdmDeviceId}** - The device's ID in the MDM.
 * **{entraDeviceId}** - The device ID of the device in Microsoft Entra ID.
 * **{userPrincipalName}** - The UPN of the device's user.
 * **{userEmail}** - The email address of the device's user.
 * **{userName}** - The full name of the device's user.
-* **{userAccount}** - The login name of the device's user in Jamf Pro.
+* **{userAccount}** - The login name of the device's user in Jamf Pro or a custom source.
 
 ## Fields each source fills
 | Field | Intune | Jamf Pro | Allowlist |
@@ -25,6 +25,8 @@ A device enrollment certificate gets its names from the device's inventory recor
 | userEmail | Yes | Yes | No |
 | userName | Yes | Yes | No |
 | userAccount | No | Yes | No |
+
+A custom source fills the fields that its [mapping](custom-sources/mapping.md#fields) has. The serial number is always one of them.
 
 A required name that uses a field one of the policy's sources can't fill is refused when you save. Mark the name optional if devices from that source should get a certificate without it. A device whose record is missing a field that a required name needs is refused when it asks, and the CA's log names the field.
 
