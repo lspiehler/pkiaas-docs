@@ -13,6 +13,7 @@ An iPhone or iPad that was refused doesn't ask again by itself. In our tests not
 
 * **Intune** - Open the device and click **Sync**, then on the device open **Company Portal -> Devices** and tap **Check Status**. The device asks again within seconds, without sending the profile again.
 * **Jamf Pro** - Edit the profile and save it, so Jamf Pro sends it again. The device asks within a minute or so.
+* **Another MDM** - Send the profile to the device again.
 
 Each new try registers a new ACME account, so **ACME -> Accounts** shows one account for each try. Accounts that have no orders left and haven't been used for 90 days are removed.
 
@@ -24,7 +25,9 @@ Each label below is a shortened part of the log line, without the serial number.
 
 * **Is in none of the policy's sources** - No source knows the serial number. Add it to an allowlist or enroll the device in your MDM. If an allowlist has the waiting list on, the line also says the device is waiting for approval.
 * **Knows device, but its filter refuses it** - The source knows the device but it isn't compliant in Intune, isn't in the Jamf Pro smart group, or isn't managed by the MDM any more.
-* **Has several records for device** - The source has records for this serial number that name different users. Remove the stale records in the MDM.
+* **Knows device, but refuses it** - A custom source knows the device, but it doesn't meet the conditions in the source's mapping. The line says why, for example which value the record has and what the mapping accepts. Run **Test** on the source to see the API's answer. See [Test results](custom-sources/test-results.md#found-but-not-accepted).
+* **Looks devices up by UDID** - The mapping of a custom source uses `{udid}`, but the device's attestation has none. Use `{serial}` in the mapping if the API can find devices by it, or add the device to an allowlist that the policy asks first.
+* **Has several records for device** - The source has records for this serial number that name different users. Remove the stale records in the MDM. For a custom source, the line can also name other fields that differ. Remove the stale records, or set `latestBy` in the mapping so that the newest record decides.
 * **Couldn't be asked about device** - The source didn't answer or refused PKIaaS.io's credentials. The line says what to fix, for example connecting Intune again. PKIaaS.io keeps trying for about 10 minutes before the device is refused.
 * **Its record has no** - The device was found, but its record is missing a field that a required certificate name needs. Fill in the field in the MDM, or mark the name optional.
 * **Every name of the policy's mapping is optional** - The record fills none of the certificate's names. Make at least one name required, or fill in the fields.

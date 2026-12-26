@@ -6,7 +6,7 @@ The ACME (Automatic Certificate Management Environment) protocol is a standard f
 
 **Note:** PKIaaS.io requires use of an EAB (External Account Binding) to register an ACME account. Because of this requirement, only ACME clients that support EAB will work with the PKIaaS.io ACME service.
 
-iPhones and iPads managed by Intune or Jamf Pro don't need an EAB. They get certificates through [Device Enrollment](device-enrollment.md) instead.
+iPhones and iPads managed by an MDM such as Intune or Jamf Pro don't need an EAB. They get certificates through [Device Enrollment](device-enrollment.md) instead.
 
 A few steps must be completed before requesting a certificate with an ACME client:
 

@@ -31,12 +31,12 @@ A mapping is a JSON object that tells PKIaaS.io how to ask an API about one devi
 ```
 
 ## login
-`login` says how PKIaaS.io logs in. Its `type` is one of four.
+`login` says how PKIaaS.io logs in. Its `type` is one of four. In PKIaaS.io, `basic` is called **User name and password**.
 
 | Type | What PKIaaS.io does | Settings | Credentials |
 | --- | --- | --- | --- |
 | `api-key` | Sends a key in a header | `header`, and `prefix` for a word before the key such as `Bearer` | `key` |
-| `basic` | Sends a user name and password with HTTP Basic | None | `username`, `password` |
+| `basic` | Sends a user name and password with HTTP Basic authentication | None | `username`, `password` |
 | `oauth` | Gets a token with OAuth client credentials | `tokenUrl` and `credentialsIn` (`header` or `body`), with an optional `scope` and `audience` | `clientId`, `clientSecret` |
 | `login-request` | Gets a token from the API's own login | `request`, `token`, `lastsMinutes`, `header` and an optional `prefix` | The ones you name |
 

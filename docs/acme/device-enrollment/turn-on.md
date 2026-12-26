@@ -12,6 +12,7 @@ Log in to PKIaaS.io and navigate to **ACME -> Policies**. Edit the policy and op
 * **Inventory sources** - Click **Add source** to add each source the policy asks, up to 10. Use the arrows to put them in the order they should be asked. See [How sources are asked](inventory-sources.md#how-sources-are-asked).
 * **Compliant devices only** - For an Intune source, only devices that Intune marks compliant get a certificate. It is checked when you add an Intune source.
 * **Smart group ID** - For a Jamf Pro source, only devices in this smart group get a certificate. Leave it empty for any device.
+* **No filter** - Allowlists and custom sources show this, because they have no filter here. The conditions in a custom source's mapping decide which devices it accepts.
 * **Certificate names** - How the subject and subject alternative names are made from the device's record. It starts with the device name as the common name. See [Certificate names](certificate-names.md).
 * **Add the device's serial number to certificates** - Add the serial number as a permanent identifier. It is off unless you check it.
 
@@ -32,7 +33,7 @@ Click **Turn on**. The tab then shows the **Device directory URL** that the MDM 
   "serialSan": false
 }
 ```
-A source is named by its name or its ID from `pkiaas acme inventory source list`. Its filter is `{"compliantOnly": true}` for an Intune source, `{"smartGroupId": 12}` for a Jamf Pro source, or `null` for every device the source manages. The smart group ID is the number at the end of the group's address in Jamf Pro. When the filter is left out, an Intune source gets compliant devices only and other sources get every device they manage.
+A source is named by its name or its ID from `pkiaas acme inventory source list`. Its filter is `{"compliantOnly": true}` for an Intune source, `{"smartGroupId": 12}` for a Jamf Pro source, or `null` for every device the source accepts. Allowlists and custom sources only take `null`. The smart group ID is the number at the end of the group's address in Jamf Pro. When the filter is left out, an Intune source gets compliant devices only and other sources get every device they accept.
 
 The UPN name in this example is optional, because an allowlist can't fill it. Without `"optional": true` the save is refused. See [Fields each source fills](certificate-names.md#fields-each-source-fills).
 
