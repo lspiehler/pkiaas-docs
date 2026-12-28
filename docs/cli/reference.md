@@ -41,11 +41,19 @@ pkiaas
 │       ├── show ID            --ca=STRING
 │       └── update ID          --ca=STRING --dry-run --enabled=STRING
 ├── ca
+│   ├── certificate
+│   │   ├── delete SERIAL      --ca=STRING --yes
+│   │   ├── export SERIAL      --ca=STRING --force --format=STRING --out=STRING
+│   │   ├── list               --ca=STRING --limit=INT
+│   │   └── use SERIAL         --ca=STRING --dry-run --yes
+│   ├── chain
+│   │   └── update             --ca=STRING --chain-file=STRING --dry-run --yes
 │   ├── create                 --csr-only --days=INT --extended-key-usage=STRING --idempotency-key=STRING --iot-hsm --key=STRING --key-passphrase-env=STRING --key-passphrase-file=STRING --key-type=STRING --key-usage=STRING --name=STRING --path-length=INT --set --signature-algorithm=STRING --subject=STRING --yes
 │   ├── delete NAME|ID         --dry-run --yes
 │   ├── export                 --ca=STRING --chain --cps --csr --force --format=STRING --out=STRING --provisioning-certificate
-│   ├── import                 --ca=STRING --cert=STRING --chain-file=STRING
+│   ├── import                 --ca=STRING --cert=STRING --chain-file=STRING --dry-run --yes
 │   ├── list
+│   ├── renew                  --ca=STRING --days=INT --dry-run --use=STRING --yes
 │   ├── revision
 │   │   ├── list               --ca=STRING --limit=INT
 │   │   ├── restore N          --ca=STRING --dry-run
@@ -105,10 +113,14 @@ pkiaas
     │   ├── list               --ca=STRING --limit=INT --policy=STRING
     │   ├── show ID            --ca=STRING --policy=STRING
     │   └── update ID          --all-templates --allow-wildcards=STRING --ca=STRING --dry-run --enabled=STRING --expires=STRING --force --idempotency-key=STRING --name=STRING --new-secret --out=STRING --permit=STRING --policy=STRING --requires-approval=STRING --templates=STRING --username=STRING
+    ├── directory
+    │   └── list               --ca=STRING --search=STRING --type=STRING
+    ├── installer
+    │   └── show
     ├── issuance
-    │   └── list               --ca=STRING --credential=STRING --limit=INT --method=STRING --policy=STRING --sid=STRING --since=STRING --template=STRING --until=STRING
+    │   └── list               --ca=STRING --credential=STRING --limit=INT --method=STRING --policy=STRING --proxy=STRING --sid=STRING --since=STRING --template=STRING --until=STRING
     ├── policy
-    │   ├── create             --allow-certificate=STRING --allow-password=STRING --allow-renewal=STRING --ca=STRING --dry-run --enabled=STRING --friendly-name=STRING --idempotency-key=STRING --name=STRING --refresh-hours=INT --revoke-on-renewal=STRING --templates=STRING
+    │   ├── create             --allow-certificate=STRING --allow-kerberos=STRING --allow-password=STRING --allow-renewal=STRING --ca=STRING --dry-run --enabled=STRING --friendly-name=STRING --idempotency-key=STRING --name=STRING --refresh-hours=INT --revoke-on-renewal=STRING --templates=STRING
     │   ├── delete NAME|ID     --ca=STRING --yes
     │   ├── list               --ca=STRING --limit=INT
     │   ├── revision
@@ -116,9 +128,18 @@ pkiaas
     │   │   ├── restore POLICY N --ca=STRING --dry-run
     │   │   └── show POLICY N  --ca=STRING
     │   ├── show NAME|ID       --ca=STRING
-    │   └── update NAME|ID     --allow-certificate=STRING --allow-password=STRING --allow-renewal=STRING --ca=STRING --dry-run --enabled=STRING --friendly-name=STRING --name=STRING --refresh-hours=INT --revoke-on-renewal=STRING --templates=STRING
+    │   └── update NAME|ID     --allow-certificate=STRING --allow-kerberos=STRING --allow-password=STRING --allow-renewal=STRING --ca=STRING --dry-run --enabled=STRING --friendly-name=STRING --name=STRING --refresh-hours=INT --revoke-on-renewal=STRING --templates=STRING
+    ├── proxy
+    │   ├── create             --ca=STRING --force --idempotency-key=STRING --name=STRING --out=STRING --serves=STRING --thumbprint=STRING
+    │   ├── delete PROXY       --ca=STRING --yes
+    │   ├── list               --ca=STRING --limit=INT
+    │   ├── show PROXY         --ca=STRING
+    │   └── update PROXY       --ca=STRING --dry-run --enabled=STRING --force --idempotency-key=STRING --name=STRING --new-secret --out=STRING --serves=STRING --thumbprint=STRING
     └── template
         ├── delete TEMPLATE    --ca=STRING --yes
+        ├── permission
+        │   ├── list TEMPLATE  --ca=STRING
+        │   └── update TEMPLATE --autoenroll=STRING --ca=STRING --dry-run --enroll=STRING --name=STRING --remove --sid=STRING --type=STRING
         ├── revision
         │   ├── list TEMPLATE  --ca=STRING --limit=INT
         │   ├── restore TEMPLATE N --ca=STRING --dry-run
@@ -1712,7 +1733,7 @@ Side effects:
 
 ## pkiaas ca
 
-Create certificate authorities, list them, show one, change its settings or restore earlier ones, import or export its certificate, export its CSR or CPS, set the active one, delete one.
+Create certificate authorities, list them, show one, change its settings or restore earlier ones, renew its certificate or use an earlier one again, import or export its certificate, export its CSR or CPS, set the active one, delete one.
 
 ```
 pkiaas ca [flags]
@@ -1720,15 +1741,351 @@ pkiaas ca [flags]
 
 Commands:
 
+- [`pkiaas ca certificate`](reference.md#pkiaas-ca-certificate)
+- [`pkiaas ca chain`](reference.md#pkiaas-ca-chain)
 - [`pkiaas ca create`](reference.md#pkiaas-ca-create)
 - [`pkiaas ca delete`](reference.md#pkiaas-ca-delete)
 - [`pkiaas ca export`](reference.md#pkiaas-ca-export)
 - [`pkiaas ca import`](reference.md#pkiaas-ca-import)
 - [`pkiaas ca list`](reference.md#pkiaas-ca-list)
+- [`pkiaas ca renew`](reference.md#pkiaas-ca-renew)
 - [`pkiaas ca revision`](reference.md#pkiaas-ca-revision)
 - [`pkiaas ca set`](reference.md#pkiaas-ca-set)
 - [`pkiaas ca show`](reference.md#pkiaas-ca-show)
 - [`pkiaas ca update`](reference.md#pkiaas-ca-update)
+
+## pkiaas ca certificate
+
+A CA's own certificates: list them, export one, use another one, delete one that was never used.
+
+```
+pkiaas ca certificate [flags]
+```
+
+Commands:
+
+- [`pkiaas ca certificate delete`](reference.md#pkiaas-ca-certificate-delete)
+- [`pkiaas ca certificate export`](reference.md#pkiaas-ca-certificate-export)
+- [`pkiaas ca certificate list`](reference.md#pkiaas-ca-certificate-list)
+- [`pkiaas ca certificate use`](reference.md#pkiaas-ca-certificate-use)
+
+## pkiaas ca certificate delete
+
+Delete a CA's new certificate that was never used.
+
+```
+pkiaas ca certificate delete SERIAL [--ca NAME|ID] [--yes] [flags]
+```
+
+Delete the certificate that `pkiaas ca renew` made for later, while the CA, by default the active CA, hasn't used it:
+SERIAL is its serial number from `pkiaas ca certificate list` (IN USE is "not yet", state next with `--json`). The CA goes
+on with its current certificate, and can be renewed again. If the certificate was installed on devices already, remove
+it there. A certificate the CA uses or used can't be deleted (error ca_certificate_kept).
+
+On a terminal, the command asks first. Without a terminal, give `--yes`. Running it again after it succeeded fails with
+ca_certificate_not_found. It needs the modify privilege in the CA.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | delete without asking; only after the user agreed |
+
+Examples:
+
+```sh
+pkiaas ca certificate delete 7c1fd52e7f0f4d3c9d7e1a2b3c4d5e6f70819203
+pkiaas ca certificate delete 7c1fd52e7f0f4d3c9d7e1a2b3c4d5e6f70819203 --ca "Example Root CA" --yes --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `serial` | string | the serial number (hex) that was asked for |
+| `deleted` | boolean | always true |
+
+Side effects:
+
+- deletes the renewed certificate the CA never used; the CA goes on with its current one
+
+## pkiaas ca certificate export
+
+Export one of the certificates a CA uses or used itself.
+
+```
+pkiaas ca certificate export SERIAL [--format pem|der] [--out FILE] [--ca NAME|ID] [flags]
+```
+
+Export one of a CA's own certificates, by default the active CA's: SERIAL is its serial number from `pkiaas ca
+certificate list`. It doesn't matter whether the CA uses it now, so a renewed root certificate can be exported for
+the devices that trust the CA before the CA uses it. `pkiaas ca export` exports the one in use,
+and `pkiaas cert export` a certificate the CA issued.
+
+Without `--out` (or with `--out` -), the output goes to standard output, as OpenSSL writes it, to read or to pipe to
+another command; there is no result then, so `--json` needs `--out`. With `--out` FILE, it is written to the file,
+which is only replaced with `--force`, and the result describes it.
+
+`--format` is pem (default) or der, as OpenSSL's -outform. DER (.cer, .der) is the binary form Windows and Java also
+take.
+
+In Windows PowerShell 5.1, > and \| re-encode output, so write files with `--out` (PowerShell 7.4 and later
+keep the bytes).
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--force` | bool | replace the `--out` file if it exists |
+| `--format` | string | pem or der (as OpenSSL's -outform). Default: `pem`. |
+| `-o`, `--out` | string | the file to write (default: standard output, as with -) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas ca certificate export 7c1fd52e7f0f4d3c9d7e1a2b3c4d5e6f70819203 --out new-root.pem
+pkiaas ca certificate export 7c1fd52e7f0f4d3c9d7e1a2b3c4d5e6f70819203 --ca "Example Root CA" --format der --out new-root.cer --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `serial` | string | the serial number (hex) that was asked for |
+| `file` | string | the file written (`--out`) |
+| `format` | string | pem or der (`--format`) |
+
+Side effects:
+
+- with `--out`, writes the file (readable by everyone: the certificate is public); otherwise writes to standard output and prints no result
+
+## pkiaas ca certificate list
+
+List the certificates a CA uses or used itself.
+
+```
+pkiaas ca certificate list [--limit N] [--ca NAME|ID] [flags]
+```
+
+List a CA's own certificates, by default the active CA's: the one it uses, then a renewed one that isn't in use yet
+(`pkiaas ca renew`), then the ones it used before, newest first. `pkiaas ca certificate use` has the CA use another one. A CA that was never renewed has one. A CA that waits for its signed certificate has none.
+`pkiaas ca certificate export` gets one of them. The certificates the CA issued are in `pkiaas cert list`.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many certificates to list (1-1000). Default: `50`. |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas ca certificate list
+pkiaas ca certificate list --ca "Example Root CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `total` | integer | how many certificates the CA has had; more than are listed when it exceeds `--limit` |
+| `items` | object[] | the first `--limit` certificates: the one in use, then one that isn't in use yet, then the earlier ones, newest first |
+| `items[].serial` | string | the serial number (hex), which `pkiaas ca certificate export` and 'use' take |
+| `items[].state` | string | current: the certificate the CA uses; next: a renewed one that isn't in use yet, at most one; previous: one it used before |
+| `items[].origin` | string | original: the CA's first certificate; renewed: made by a renewal; imported: signed by the CA's parent for a renewal |
+| `items[].validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `items[].validTo` | string | when it expires (ISO 8601, UTC) |
+| `items[].issuer` | string | the name of the CA that signed it; a root's is its own |
+| `items[].selfSigned` | boolean | true for a root's certificate, which `pkiaas ca renew` can renew |
+| `items[].thumbprint` | string | the SHA-1 fingerprint (hex), as Windows shows it |
+| `items[].createdAt` | string | when the CA got it (ISO 8601, UTC); for its first certificate, the date it became valid |
+| `items[].by` | string or null | the email of the user who renewed the CA; null for its first certificate |
+
+## pkiaas ca certificate use
+
+Have a CA use its new certificate, or an earlier one again, which undoes a renewal.
+
+```
+pkiaas ca certificate use SERIAL [--ca NAME|ID] [--dry-run] [--yes] [flags]
+```
+
+Have a CA, by default the active CA, use another of its certificates: SERIAL is its serial number from
+`pkiaas ca certificate list`. It is the new one that `pkiaas ca renew` made, once the devices that trust the CA have
+it, or one the CA used before, which undoes a renewal. The certificate it replaces is kept, so the CA can be switched
+back to it the same way. The key is the same, so certificates the CA issued in between still verify; some may
+expire later than the CA's certificate then does. A certificate that has expired can't be used (error
+ca_certificate_expired), nor one that the CA above revoked (ca_certificate_revoked). For a CA that another CA
+issued, the stored chain stays and must lead from the certificate to a root (ca_chain_outdated otherwise).
+
+The command first asks the server what would change and prints what that means. `--dry-run` stops there. Otherwise, on
+a terminal, it asks for the CA's name to be typed: anything else changes nothing. Without a terminal, give `--yes`.
+It names the SCEP templates and Windows enrollment policies whose devices may need the certificate, as `pkiaas ca
+renew --use now` does. Naming the certificate the CA uses already changes nothing and succeeds, so the command is safe to run again. It needs the modify privilege in the CA.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | show what would change and what to agree to, and change nothing |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | switch without asking; only after the user saw what changes and agreed |
+
+Examples:
+
+```sh
+pkiaas ca certificate use 7c1fd52e7f0f4d3c9d7e1a2b3c4d5e6f70819203 --dry-run
+pkiaas ca certificate use 25ab765c7238b3d28d2bab03271f5fa8f2fccf86 --ca "Example Root CA" --yes --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `status` | string | created (a renewed certificate was made, and the CA goes on with the current one), renewed (the CA uses a new certificate), switched (it uses another one it had), or unchanged when it uses the certificate already; with `--dry-run`, what would be done |
+| `dryRun` | boolean | true for `--dry-run`: nothing was changed |
+| `previous` | object | the certificate the CA used before |
+| `previous.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `previous.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `previous.validTo` | string | when it expires (ISO 8601, UTC) |
+| `current` | object | the certificate the CA uses now; with `--dry-run`, the one it would use. The same as previous when created |
+| `current.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `current.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `current.validTo` | string | when it expires (ISO 8601, UTC) |
+| `next` | object or null | the renewed certificate that was made and isn't in use yet (created): its serial number is what `pkiaas ca certificate export` and 'use' take; null otherwise |
+| `next.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `next.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `next.validTo` | string | when it expires (ISO 8601, UTC) |
+| `effects` | string[] | what the change means, in sentences: show them to the user before giving `--yes`. Empty when unchanged |
+| `confirmations` | object[] | consequences the user has to agree to (`--dry-run`), or agreed to; show them to the user before giving `--yes`. Often empty |
+| `confirmations[].code` | string | what it is about, e.g. scep |
+| `confirmations[].message` | string | what the user agrees to |
+
+Side effects:
+
+- the CA uses its certificate SERIAL; nothing with `--dry-run`
+- the certificate it replaces is kept, and can be used again the same way
+
+## pkiaas ca chain
+
+The certificates above a CA: update the CA's stored copy after one of them was renewed.
+
+```
+pkiaas ca chain [flags]
+```
+
+Commands:
+
+- [`pkiaas ca chain update`](reference.md#pkiaas-ca-chain-update)
+
+## pkiaas ca chain update
+
+Update a CA's stored chain after a CA above it was renewed.
+
+```
+pkiaas ca chain update [--chain-file FILE] [--ca NAME|ID] [--dry-run] [--yes] [flags]
+```
+
+Replace the chain stored with a CA that another CA issued, by default the active CA: the certificates above it, up to
+the root. Each CA has its own copy, so when a CA above it is renewed, the copy still is the old certificate until
+this command updates it. The CA's own certificate stays the same, and no other CA changes. It also works for a CA
+whose key is on an IoT HSM, which can't issue certificates once a certificate in its stored chain has expired.
+
+Without `--chain-file`, the server downloads each certificate from the address in the certificate it issued (Authority
+Information Access, "CA Issuers"). One that can't be downloaded stays as it is stored (notDownloaded); if none can
+be, the command fails with chain_not_found. Status unchanged means that the certificates above the CA haven't been
+renewed yet, or aren't published at their address. `--chain-file` has the whole chain instead, from the CA that
+issued this one up to the root (PEM, DER or PKCS#7, in any order; - for standard input).
+
+The chain must lead from the CA's certificate to a self-signed root, by signature, CA flag and dates; otherwise the
+server refuses it (ca_certificate_refused, chain_not_found) and nothing changes. If the new chain goes through another
+CA, expires earlier than the current one, or is sent to devices over SCEP, the user has to agree: on a terminal the
+command prints that and asks for the CA's name to be typed, and without a terminal it needs `--yes`. `--dry-run` shows
+what would change, with the texts to show to the user in confirmations.
+
+To undo an update, save the chain first with `pkiaas ca export --chain`, and give that file with `--chain-file`. A root
+CA has no chain (error ca_is_root). Updating needs the modify privilege in the CA, and counts toward the limit of 20
+CA certificate imports an hour, twice because of the dry run it starts with.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--chain-file` | string | the whole new chain, up to the root (PEM, DER or PKCS#7; - for standard input); without it, the server downloads the certificates |
+| `--dry-run` | bool | show the new chain and what to agree to, and change nothing |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | agree to the confirmations without being asked; only after the user saw them and agreed |
+
+Examples:
+
+```sh
+pkiaas ca chain update --dry-run
+pkiaas ca chain update --ca "Example Issuing CA"
+pkiaas ca chain update --ca "Example Issuing CA" --chain-file new-root.pem --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `status` | string | updated, or unchanged when the CA has this chain already: after a download, the certificates above the CA haven't been renewed yet; with `--dry-run`, what would be done |
+| `dryRun` | boolean | true for `--dry-run`: nothing was changed |
+| `previous` | object[] | the chain before: the CA that issued this one first, the root last |
+| `previous[].subject` | string | the name of the CA it belongs to |
+| `previous[].validFrom` | string | when it became valid (ISO 8601, UTC) |
+| `previous[].validTo` | string | when it expires (ISO 8601, UTC) |
+| `current` | object[] | the chain now, or with `--dry-run` the new one |
+| `current[].subject` | string | the name of the CA it belongs to |
+| `current[].validFrom` | string | when it became valid (ISO 8601, UTC) |
+| `current[].validTo` | string | when it expires (ISO 8601, UTC) |
+| `validTo` | string | when the current chain expires: when the first of its certificates does (ISO 8601, UTC) |
+| `effects` | string[] | what the change means, in sentences. Empty when unchanged |
+| `confirmations` | object[] | consequences the user has to agree to (`--dry-run`), or agreed to; show them to the user before giving `--yes`. Often empty |
+| `confirmations[].code` | string | what it is about, e.g. scep |
+| `confirmations[].message` | string | what the user agrees to |
+| `notDownloaded` | object[] | certificates that couldn't be downloaded and stay as they are stored; empty with `--chain-file` |
+| `notDownloaded[].subject` | string | the name of the CA it belongs to |
+| `notDownloaded[].url` | string or null | the address it was looked for at; null when the certificate below it names none |
+| `notDownloaded[].error` | string or null | why the download failed; null when there is no address |
+
+Side effects:
+
+- replaces the certificates stored above the CA; nothing with `--dry-run`, and no other CA changes
+- without `--chain-file`, the server downloads certificates from the addresses in the CA's certificate and its chain
+- the CA's log records the update, or why it was refused
+- counts toward the limit of 20 CA certificate imports per user an hour, twice because of the dry run it starts with
 
 ## pkiaas ca create
 
@@ -1844,6 +2201,14 @@ With `--json`, the result is an object with these fields:
 | `thumbprint` | string or null | the CA certificate's SHA-1 fingerprint (hex), as Windows shows it; null if unsigned |
 | `validFrom` | string or null | when the CA's certificate became valid (ISO 8601, UTC); null if unsigned |
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
+| `certificateStatus` | string or null | valid, expiring (from 90 days before the end of the CA's certificate, or in the last third of its life if that is shorter) or expired: renew it with `pkiaas ca renew`, or for a CA that another CA issued with `pkiaas ca export --csr` and `pkiaas ca import`; null if unsigned, or if the server is too old to say |
+| `chainWarning` | object or null | the certificate in the CA's stored chain (the certificates above its own) that expires first, once it is expiring or expired: update the chain with `pkiaas ca chain update`; null otherwise, or if the server is too old to say |
+| `chainWarning.subject` | string | the certificate's name: its common name, or its whole subject when it has none |
+| `chainWarning.notAfter` | string | when it expires (ISO 8601, UTC) |
+| `chainWarning.status` | string | expiring or expired |
+| `nextCertificate` | object or null | a renewed certificate that isn't in use yet: install it on the devices that trust the CA (`pkiaas ca certificate export`), then start using it with `pkiaas ca certificate use`; null when there is none, or if the server is too old to say |
+| `nextCertificate.serial` | string | its serial number (hex) |
+| `nextCertificate.validTo` | string | when it expires (ISO 8601, UTC) |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
@@ -1964,7 +2329,7 @@ Side effects:
 
 ## pkiaas ca export
 
-Export a CA's certificate, its chain, the CSR of an unsigned CA, the provisioning certificate of an IoT HSM CA, or its CPS.
+Export a CA's certificate, its chain, its CSR for another CA to sign, the provisioning certificate of an IoT HSM CA, or its CPS.
 
 ```
 pkiaas ca export [--chain | --csr | --provisioning-certificate | --cps] [--format pem|der] [--out FILE] [--ca NAME|ID] [flags]
@@ -1977,8 +2342,10 @@ The certificate of a root CA is what clients add to their trust store.
 
 A CA waiting for its signed certificate fails with ca_not_signed. With `--csr`, it exports such a CA's
 certificate signing request instead (e.g. of a CA made with `pkiaas ca create --csr-only`), for another CA to
-sign; the signed certificate is then imported with `pkiaas ca import`. A signed CA has no CSR to export (error
-conflict). An `--out` file with a CSR is readable by its owner only, as for `pkiaas cert export --csr`.
+sign; the signed certificate is then imported with `pkiaas ca import`. For a signed CA that another CA issued, `--csr`
+makes the CSR of its renewal, with the name, key and extensions of its certificate: have the CA that issued it sign
+the CSR, then import the certificate with `pkiaas ca import` too. That needs the modify privilege in the CA. A root CA
+has no CSR: it renews itself with `pkiaas ca renew` (error ca_is_root). An `--out` file with a CSR is readable by its owner only, as for `pkiaas cert export --csr`.
 
 A CA whose key is on an IoT HSM (hsm is true in `pkiaas ca show --json`) has no CSR (error ca_on_hsm). With
 `--provisioning-certificate`, it exports such a CA's provisioning certificate while it waits for the HSM's
@@ -2016,7 +2383,7 @@ Flags:
 | `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
 | `--chain` | bool | export the CA's certificate followed by the certificates that issued it |
 | `--cps` | bool | export the CA's CPS (Markdown, or HTML for an old one) instead, to edit it for `pkiaas ca update --cps-file` |
-| `--csr` | bool | export the CSR of a CA that waits for its signed certificate instead |
+| `--csr` | bool | export the CSR for another CA to sign instead: of a CA that waits for its signed certificate, or of the renewal of one that another CA issued |
 | `--force` | bool | replace the `--out` file if it exists |
 | `--format` | string | pem or der (as OpenSSL's -outform). Default: `pem`. |
 | `-o`, `--out` | string | the file to write (default: standard output, as with -) |
@@ -2031,6 +2398,7 @@ pkiaas ca export --out ca.pem
 pkiaas ca export --chain --out chain.pem --json
 pkiaas ca export --ca a1B2c3D4e5 --format der --out root.cer
 pkiaas ca export --csr --ca a1B2c3D4e5 --out ca.csr --json
+pkiaas ca export --csr --ca "Example Issuing CA" --out renewal.csr
 pkiaas ca export --provisioning-certificate --ca "Example HSM Root CA" --out provisioning.crt
 pkiaas ca export --cps > cps.md
 pkiaas ca export --cps --ca a1B2c3D4e5 --out cps.md --json
@@ -2053,10 +2421,10 @@ Side effects:
 
 ## pkiaas ca import
 
-Import the signed certificate of a CA that waits for it.
+Import the signed certificate of a CA: its first one, or its renewed one.
 
 ```
-pkiaas ca import --cert FILE [--chain-file FILE] [--ca NAME|ID] [flags]
+pkiaas ca import --cert FILE [--chain-file FILE] [--ca NAME|ID] [--dry-run] [--yes] [flags]
 ```
 
 Import the certificate another CA signed for a CA, by default the active CA, as the website's Import Signed
@@ -2075,8 +2443,17 @@ A refused certificate fails with ca_certificate_refused, and the message says wh
 becomes the certificate's common name. Importing needs the modify privilege in the CA.
 
 Running the command again with the same certificate is safe: on a signed CA it changes nothing (status
-unchanged), and it finishes an import that stopped after the certificate was stored (ca_import_unfinished). A
-signed CA's certificate is never replaced (error conflict).
+unchanged), and it finishes an import that stopped after the certificate was stored (ca_import_unfinished).
+
+On a signed CA that another CA issued, the command renews the CA. Export its CSR with `pkiaas ca export --csr`, have
+the CA that issued it sign the CSR, and import the certificate. It must have the CA's key, name and key identifier,
+come from the same issuer, and expire later than the current one. The CA uses it and its chain at once, and
+certificates it issued before stay valid. The command first asks the server what would change and prints what that
+means. `--dry-run` stops there. Otherwise, on a terminal, it asks for the CA's name to be typed: anything else changes
+nothing. Without a terminal, give `--yes`. With `--json`, effects and confirmations have those texts: show them to the
+user, and give `--yes` only if they agree. `pkiaas ca certificate use` undoes the renewal, and so does importing the
+earlier certificate again (status switched). A root CA renews itself with `pkiaas ca renew` (error ca_is_root), and a
+CA whose key is on an IoT HSM can't be renewed yet (error ca_not_renewable).
 
 A CA whose key is on an IoT HSM (made with `pkiaas ca create --iot-hsm`; hsm is true in `pkiaas ca show --json`)
 gets the HSM's certificate, which the IoT-HSM agent's provisioning wizard made from the CA's provisioning
@@ -2091,8 +2468,8 @@ the CA; if it answers without signing (e.g. its token rejected the PIN), it fail
 to fix first. The CLI retries neither by itself. The provisioning certificate itself is refused
 (ca_certificate_refused). A different certificate before the second run starts over with it.
 
-You can import at most 20 CA certificates an hour, refused ones included; beyond that the server refuses with
-http_429 and says when to try again.
+You can import at most 20 CA certificates an hour, refused ones, dry runs and chain updates included; a renewal takes
+two, because of its dry run. Beyond that the server refuses with http_429 and says when to try again.
 
 This command calls the PKIaaS server and needs a login.
 
@@ -2103,7 +2480,9 @@ Flags:
 | `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
 | `--cert` | string | the signed certificate (PEM, DER or PKCS#7; certificates after the first are its chain; - for standard input) |
 | `--chain-file` | string | the certificates that issued it, up to the root (PEM, DER or PKCS#7; - for standard input) |
+| `--dry-run` | bool | for a signed CA, show what the renewal changes and what to agree to, and change nothing |
 | `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | for a signed CA, renew without asking; only after the user saw what changes and agreed |
 
 Examples:
 
@@ -2113,6 +2492,8 @@ pkiaas ca import --ca "Example Issuing CA" --cert signed.pem --json
 pkiaas ca import --ca a1B2c3D4e5 --cert fullchain.pem
 pkiaas ca import --ca "Example Issuing CA" --cert - --json < fullchain.pem
 pkiaas ca import --ca "Example HSM CA" --cert hsm.crt --json
+pkiaas ca import --ca "Example Issuing CA" --cert renewed.pem --dry-run --json
+pkiaas ca import --ca "Example Issuing CA" --cert renewed.pem --yes --json
 ```
 
 With `--json`, the result is an object with these fields:
@@ -2132,6 +2513,14 @@ With `--json`, the result is an object with these fields:
 | `thumbprint` | string or null | the CA certificate's SHA-1 fingerprint (hex), as Windows shows it; null if unsigned |
 | `validFrom` | string or null | when the CA's certificate became valid (ISO 8601, UTC); null if unsigned |
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
+| `certificateStatus` | string or null | valid, expiring (from 90 days before the end of the CA's certificate, or in the last third of its life if that is shorter) or expired: renew it with `pkiaas ca renew`, or for a CA that another CA issued with `pkiaas ca export --csr` and `pkiaas ca import`; null if unsigned, or if the server is too old to say |
+| `chainWarning` | object or null | the certificate in the CA's stored chain (the certificates above its own) that expires first, once it is expiring or expired: update the chain with `pkiaas ca chain update`; null otherwise, or if the server is too old to say |
+| `chainWarning.subject` | string | the certificate's name: its common name, or its whole subject when it has none |
+| `chainWarning.notAfter` | string | when it expires (ISO 8601, UTC) |
+| `chainWarning.status` | string | expiring or expired |
+| `nextCertificate` | object or null | a renewed certificate that isn't in use yet: install it on the devices that trust the CA (`pkiaas ca certificate export`), then start using it with `pkiaas ca certificate use`; null when there is none, or if the server is too old to say |
+| `nextCertificate.serial` | string | its serial number (hex) |
+| `nextCertificate.validTo` | string | when it expires (ISO 8601, UTC) |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
@@ -2160,18 +2549,32 @@ With `--json`, the result is an object with these fields:
 | `settings.serviceCertificates` | object | the key the OCSP responder and time-stamping certificates get when they are next made: when they expire (yearly) or are revoked |
 | `settings.serviceCertificates.keyType` | string or null | the key type, as `pkiaas key types` names it; null if the stored one is none of them (e.g. the retired dilithium) |
 | `settings.serviceCertificates.signatureAlgorithm` | string or null | the hash they are signed with: sha1, sha256, sha384 or sha512; null for ML-DSA and SLH-DSA keys, which have their own |
-| `status` | string | imported: the certificate is the CA's and the CA is signed; unchanged: the CA already had this certificate and was signed, so nothing changed; awaiting-hsm: the first of an IoT HSM CA's two imports stored the HSM's certificate, and the CA isn't signed until the IoT-HSM agent has found it and the same command runs again (see nextStep) |
+| `status` | string | imported: the certificate is the CA's first one and the CA is signed; renewed: the CA was signed, and uses the certificate in place of the one it had; switched: the CA was signed, and uses this certificate, which it had before, again; unchanged: the CA already had this certificate and was signed, so nothing changed; awaiting-hsm: the first of an IoT HSM CA's two imports stored the HSM's certificate, and the CA isn't signed until the IoT-HSM agent has found it and the same command runs again (see nextStep) |
 | `nextStep` | string or null | for awaiting-hsm, what to do next, in the server's words: click Reload in the IoT-HSM agent's web interface (or restart the agent), then run the same command again; null otherwise |
+| `dryRun` | boolean | true for `--dry-run`: nothing was changed, and status says what would be done |
+| `previous` | object or null | for a CA that was signed, the certificate it used before; null for a CA's first certificate |
+| `previous.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `previous.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `previous.validTo` | string | when it expires (ISO 8601, UTC) |
+| `current` | object or null | for a CA that was signed, the certificate it uses now, or with `--dry-run` would use; null for a CA's first certificate |
+| `current.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `current.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `current.validTo` | string | when it expires (ISO 8601, UTC) |
+| `effects` | string[] | for renewed and switched, what the change means, in sentences: show them to the user before giving `--yes`. Empty otherwise |
+| `confirmations` | object[] | for renewed and switched, consequences the user has to agree to (`--dry-run`), or agreed to; show them to the user before giving `--yes`. Often empty |
+| `confirmations[].code` | string | what it is about, e.g. scep |
+| `confirmations[].message` | string | what the user agrees to |
 
 Side effects:
 
 - makes the certificate the CA's certificate on the server, with its chain; nothing changes when it is refused, or when the CA already has it
 - the server gives the CA its OCSP responder certificate, and the CA is signed: it can issue certificates
 - for an IoT HSM CA, the first run only stores the HSM's certificate (status awaiting-hsm); the second, after the IoT-HSM agent has found the CA, has the HSM sign the OCSP responder certificate (one HSM signature) and signs the CA
+- on a signed CA, replaces the CA's certificate and chain (a renewal); nothing with `--dry-run`. The earlier certificate is kept, and `pkiaas ca certificate use` has the CA use it again
 - the CA's name becomes the certificate's common name
 - the server may fetch missing issuers from the URLs in the certificates (Authority Information Access)
 - the CA's log records the import, or why the certificate was refused or the HSM didn't answer
-- counts toward the limit of 20 CA certificate imports per user an hour
+- counts toward the limit of 20 CA certificate imports per user an hour; a renewal counts twice, because of its dry run
 
 ## pkiaas ca list
 
@@ -2184,6 +2587,10 @@ pkiaas ca list [flags]
 List the certificate authorities your account has access to: your own, and those you were invited to, by
 name. Commands take a CA's name, in any case, or its ID; scripts should keep the ID, which never changes and no
 other CA has. The active CA, which commands work in unless told otherwise, is marked with *.
+
+A CA whose certificate expires soon or has expired is marked after its date, and so is one whose stored chain (the
+certificates above its own) does. `pkiaas ca renew` renews a root CA; a CA that another CA issued is renewed with
+`pkiaas ca export --csr` and `pkiaas ca import`. `pkiaas ca chain update` updates the chain.
 
 This command calls the PKIaaS server and needs a login.
 
@@ -2208,7 +2615,101 @@ With `--json`, the result is an array of objects with these fields:
 | `name` | string or null | the CA's name (its certificate's common name) |
 | `signed` | boolean | false while the CA waits for its signed certificate to be imported |
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
+| `certificateStatus` | string or null | valid, expiring (from 90 days before the end of the CA's certificate, or in the last third of its life if that is shorter) or expired: renew it with `pkiaas ca renew`, or for a CA that another CA issued with `pkiaas ca export --csr` and `pkiaas ca import`; null if unsigned, or if the server is too old to say |
+| `chainWarning` | object or null | the certificate in the CA's stored chain (the certificates above its own) that expires first, once it is expiring or expired: update the chain with `pkiaas ca chain update`; null otherwise, or if the server is too old to say |
+| `chainWarning.subject` | string | the certificate's name: its common name, or its whole subject when it has none |
+| `chainWarning.notAfter` | string | when it expires (ISO 8601, UTC) |
+| `chainWarning.status` | string | expiring or expired |
+| `nextCertificate` | object or null | a renewed certificate that isn't in use yet: install it on the devices that trust the CA (`pkiaas ca certificate export`), then start using it with `pkiaas ca certificate use`; null when there is none, or if the server is too old to say |
+| `nextCertificate.serial` | string | its serial number (hex) |
+| `nextCertificate.validTo` | string | when it expires (ISO 8601, UTC) |
 | `active` | boolean | whether it is the active CA, which commands work in unless told otherwise |
+
+## pkiaas ca renew
+
+Renew a root CA's certificate with the same key.
+
+```
+pkiaas ca renew [--use later|now] [--days N] [--ca NAME|ID] [--dry-run] [--yes] [flags]
+```
+
+Give a root CA (a self-signed one) a new certificate that expires later, by default the active CA. The name, the
+key and the extensions stay the same, so the CA's addresses, templates and enrollment setups keep working, and
+certificates it issued before and after the renewal verify against both certificates.
+
+`--use` says when the CA uses the new certificate. later (the default) only makes it (status created), so the devices
+that trust the CA can get it first: export it with `pkiaas ca certificate export SERIAL`, install it on them, then run
+`pkiaas ca certificate use SERIAL` before the current one expires. now has the CA use it at once (status renewed);
+Windows computers that enroll from the CA can't until the new certificate is installed on them. A CA whose certificate
+has expired is renewed with now, also when `--use` is left out. A CA has at most one certificate for later (error
+ca_certificate_pending): use or delete that one before renewing again.
+
+The renewed certificate is valid for `--days` days from now, by default for as long as the current one was. It has to
+expire later than the current one. The renewal can be undone while the old certificate is valid: `pkiaas ca
+certificate list` shows both, and `pkiaas ca certificate use SERIAL` has the CA use the old one again.
+
+The command first asks the server what would change and prints what that means. `--dry-run` stops there. Otherwise, on
+a terminal, it asks for the CA's name to be typed: anything else changes nothing. Without a terminal, give `--yes`.
+With `--use` now, it names the SCEP templates and Windows enrollment policies whose devices may need the new
+certificate. With `--json`, effects and confirmations have those texts: show them to the user, and give `--yes` only if they agree.
+
+A CA that another CA issued can't sign its own renewal (error ca_needs_parent): export its CSR with `pkiaas ca export
+--csr`, have that CA sign it, and import the certificate with `pkiaas ca import`. A CA whose key is on an IoT HSM
+can't be renewed yet (error ca_not_renewable). Renewing needs the modify privilege in the CA.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--days` | int | how many days from now the renewed certificate is valid, 1 to 36500 (default: as long as the current one was). Default: `0`. |
+| `--dry-run` | bool | show the new expiration date and what to agree to, and change nothing |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--use` | string | when the CA uses the new certificate: later (made now, used once you run `pkiaas ca certificate use`) or now. Default: `later`. |
+| `--yes` | bool | renew without asking; only after the user saw what changes and agreed |
+
+Examples:
+
+```sh
+pkiaas ca renew --dry-run
+pkiaas ca renew --ca "Example Root CA" --days 3650
+pkiaas ca renew --ca "Example Root CA" --use now
+pkiaas ca renew --ca "Example Root CA" --yes --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `status` | string | created (a renewed certificate was made, and the CA goes on with the current one), renewed (the CA uses a new certificate), switched (it uses another one it had), or unchanged when it uses the certificate already; with `--dry-run`, what would be done |
+| `dryRun` | boolean | true for `--dry-run`: nothing was changed |
+| `previous` | object | the certificate the CA used before |
+| `previous.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `previous.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `previous.validTo` | string | when it expires (ISO 8601, UTC) |
+| `current` | object | the certificate the CA uses now; with `--dry-run`, the one it would use. The same as previous when created |
+| `current.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `current.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `current.validTo` | string | when it expires (ISO 8601, UTC) |
+| `next` | object or null | the renewed certificate that was made and isn't in use yet (created): its serial number is what `pkiaas ca certificate export` and 'use' take; null otherwise |
+| `next.serial` | string or null | the serial number (hex); null for the certificate a dry run of a renewal would make |
+| `next.validFrom` | string | when it became valid (ISO 8601, UTC); a renewal keeps this date |
+| `next.validTo` | string | when it expires (ISO 8601, UTC) |
+| `effects` | string[] | what the change means, in sentences: show them to the user before giving `--yes`. Empty when unchanged |
+| `confirmations` | object[] | consequences the user has to agree to (`--dry-run`), or agreed to; show them to the user before giving `--yes`. Often empty |
+| `confirmations[].code` | string | what it is about, e.g. scep |
+| `confirmations[].message` | string | what the user agrees to |
+
+Side effects:
+
+- makes a new certificate with the same name and key and a later expiration date; nothing with `--dry-run`
+- with `--use` later (the default), the CA goes on with its current certificate; with `--use` now, it uses the new one at once
+- the CA's old certificate is kept, and `pkiaas ca certificate use` has the CA use it again
 
 ## pkiaas ca revision
 
@@ -2330,6 +2831,14 @@ With `--json`, the result is an object with these fields:
 | `thumbprint` | string or null | the CA certificate's SHA-1 fingerprint (hex), as Windows shows it; null if unsigned |
 | `validFrom` | string or null | when the CA's certificate became valid (ISO 8601, UTC); null if unsigned |
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
+| `certificateStatus` | string or null | valid, expiring (from 90 days before the end of the CA's certificate, or in the last third of its life if that is shorter) or expired: renew it with `pkiaas ca renew`, or for a CA that another CA issued with `pkiaas ca export --csr` and `pkiaas ca import`; null if unsigned, or if the server is too old to say |
+| `chainWarning` | object or null | the certificate in the CA's stored chain (the certificates above its own) that expires first, once it is expiring or expired: update the chain with `pkiaas ca chain update`; null otherwise, or if the server is too old to say |
+| `chainWarning.subject` | string | the certificate's name: its common name, or its whole subject when it has none |
+| `chainWarning.notAfter` | string | when it expires (ISO 8601, UTC) |
+| `chainWarning.status` | string | expiring or expired |
+| `nextCertificate` | object or null | a renewed certificate that isn't in use yet: install it on the devices that trust the CA (`pkiaas ca certificate export`), then start using it with `pkiaas ca certificate use`; null when there is none, or if the server is too old to say |
+| `nextCertificate.serial` | string | its serial number (hex) |
+| `nextCertificate.validTo` | string | when it expires (ISO 8601, UTC) |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
@@ -2482,7 +2991,7 @@ pkiaas ca show [--ca NAME|ID] [flags]
 
 Show a CA's details: its key, certificate (serial, thumbprint, validity), how many certificates it has issued
 that are still valid, and the URLs of its public services (certificate, chain, CRL, OCSP, time stamping, CPS page
-and Windows enrollment).
+and Windows enrollment). It says when the certificate, or one in the CA's stored chain, expires soon or has expired.
 
 Without `--ca` or `PKIAAS_CA`, it shows the active CA: the CA that commands work in unless told otherwise. It is the
 one set with `pkiaas ca set` (or at login), on this computer for this server. Until one is set, it is the CA you
@@ -2524,6 +3033,14 @@ With `--json`, the result is an object with these fields:
 | `thumbprint` | string or null | the CA certificate's SHA-1 fingerprint (hex), as Windows shows it; null if unsigned |
 | `validFrom` | string or null | when the CA's certificate became valid (ISO 8601, UTC); null if unsigned |
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
+| `certificateStatus` | string or null | valid, expiring (from 90 days before the end of the CA's certificate, or in the last third of its life if that is shorter) or expired: renew it with `pkiaas ca renew`, or for a CA that another CA issued with `pkiaas ca export --csr` and `pkiaas ca import`; null if unsigned, or if the server is too old to say |
+| `chainWarning` | object or null | the certificate in the CA's stored chain (the certificates above its own) that expires first, once it is expiring or expired: update the chain with `pkiaas ca chain update`; null otherwise, or if the server is too old to say |
+| `chainWarning.subject` | string | the certificate's name: its common name, or its whole subject when it has none |
+| `chainWarning.notAfter` | string | when it expires (ISO 8601, UTC) |
+| `chainWarning.status` | string | expiring or expired |
+| `nextCertificate` | object or null | a renewed certificate that isn't in use yet: install it on the devices that trust the CA (`pkiaas ca certificate export`), then start using it with `pkiaas ca certificate use`; null when there is none, or if the server is too old to say |
+| `nextCertificate.serial` | string | its serial number (hex) |
+| `nextCertificate.validTo` | string | when it expires (ISO 8601, UTC) |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
@@ -2645,6 +3162,14 @@ With `--json`, the result is an object with these fields:
 | `thumbprint` | string or null | the CA certificate's SHA-1 fingerprint (hex), as Windows shows it; null if unsigned |
 | `validFrom` | string or null | when the CA's certificate became valid (ISO 8601, UTC); null if unsigned |
 | `validTo` | string or null | when the CA's certificate expires (ISO 8601, UTC); null if unsigned |
+| `certificateStatus` | string or null | valid, expiring (from 90 days before the end of the CA's certificate, or in the last third of its life if that is shorter) or expired: renew it with `pkiaas ca renew`, or for a CA that another CA issued with `pkiaas ca export --csr` and `pkiaas ca import`; null if unsigned, or if the server is too old to say |
+| `chainWarning` | object or null | the certificate in the CA's stored chain (the certificates above its own) that expires first, once it is expiring or expired: update the chain with `pkiaas ca chain update`; null otherwise, or if the server is too old to say |
+| `chainWarning.subject` | string | the certificate's name: its common name, or its whole subject when it has none |
+| `chainWarning.notAfter` | string | when it expires (ISO 8601, UTC) |
+| `chainWarning.status` | string | expiring or expired |
+| `nextCertificate` | object or null | a renewed certificate that isn't in use yet: install it on the devices that trust the CA (`pkiaas ca certificate export`), then start using it with `pkiaas ca certificate use`; null when there is none, or if the server is too old to say |
+| `nextCertificate.serial` | string | its serial number (hex) |
+| `nextCertificate.validTo` | string | when it expires (ISO 8601, UTC) |
 | `activeCertificates` | integer or null | how many certificates the CA issued that have neither expired nor been revoked |
 | `urls` | object or null | the CA's public services; null until the CA is signed |
 | `urls.certificate` | string | the CA's certificate (DER), as the certificates it issues name it (AIA caIssuers) |
@@ -5603,8 +6128,11 @@ pkiaas windows [flags]
 Commands:
 
 - [`pkiaas windows credential`](reference.md#pkiaas-windows-credential)
+- [`pkiaas windows directory`](reference.md#pkiaas-windows-directory)
+- [`pkiaas windows installer`](reference.md#pkiaas-windows-installer)
 - [`pkiaas windows issuance`](reference.md#pkiaas-windows-issuance)
 - [`pkiaas windows policy`](reference.md#pkiaas-windows-policy)
+- [`pkiaas windows proxy`](reference.md#pkiaas-windows-proxy)
 - [`pkiaas windows template`](reference.md#pkiaas-windows-template)
 
 ## pkiaas windows credential
@@ -6016,6 +6544,137 @@ Side effects:
 - with `--new-secret`, gives it a new password and writes it to `--out` (owner-only), or to standard output with `--out` - or a terminal; the old password stops working
 - the CA's log records the change
 
+## pkiaas windows directory
+
+Search Active Directory for users, groups and computers, through a CA's Kerberos enrollment proxy.
+
+```
+pkiaas windows directory [flags]
+```
+
+Commands:
+
+- [`pkiaas windows directory list`](reference.md#pkiaas-windows-directory-list)
+
+## pkiaas windows directory list
+
+Search Active Directory for users, groups and computers by name.
+
+```
+pkiaas windows directory list --search TEXT [--type user|group|computer] [--ca NAME|ID] [flags]
+```
+
+Search the Active Directory domain of a CA's Kerberos enrollment proxy for users, security groups and computers whose
+names start with `--search` (1 to 100 characters; account name, display name, first or last name), by default the
+active CA's; `--type` limits it to one of user, group or computer. Distribution groups aren't listed: Kerberos tickets
+never carry them. Each entry has the SID and type that `pkiaas windows template permission update` takes. It changes
+nothing, but runs a search on the proxy server: an enabled proxy of the CA that searches the directory (installed
+with DIRECTORYSEARCH=on) and polled in the last minute answers it, within seconds.
+
+At most 25 entries come back; truncated says more matched: give a longer `--search` or `--type`. When every proxy of
+the CA has directory search turned off, it fails with windows_directory_search_off: get the SIDs elsewhere (e.g.
+Get-ADGroup in PowerShell). When no proxy answers, it fails with windows_proxy_job_unavailable, and the CLI doesn't
+retry it by itself. A user can search 300 times an hour; it needs the right to change the CA.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--search` | string | text the names start with, 1 to 100 characters |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--type` | string | only users, only groups or only computers: user, group or computer |
+
+Examples:
+
+```sh
+pkiaas windows directory list --search "Domain Comp"
+pkiaas windows directory list --search kiosk --type computer --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA whose proxy searched |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `search` | string | the text the names start with, as `--search` gave it |
+| `type` | string or null | the `--type` the search was limited to; null for all types |
+| `entries` | object[] | what the proxy found, at most 25, as it found them |
+| `entries[].name` | string | its display name in AD |
+| `entries[].sid` | string | its security identifier (SID), which `pkiaas windows template permission update --sid` takes |
+| `entries[].type` | string | user, group or computer, which `--type` takes |
+| `truncated` | boolean | more matched than one answer holds (25 entries within 10 KB): give a longer `--search`, or `--type`, to see the rest |
+| `proxy` | object | the Kerberos enrollment proxy that searched its domain |
+| `proxy.id` | string | the proxy's ID |
+| `proxy.name` | string | the proxy's name |
+
+Side effects:
+
+- runs a read-only Active Directory search on one of the CA's Kerberos enrollment proxies; changes nothing
+
+## pkiaas windows installer
+
+Show where the server serves the Kerberos enrollment proxy's program and installer.
+
+```
+pkiaas windows installer [flags]
+```
+
+Commands:
+
+- [`pkiaas windows installer show`](reference.md#pkiaas-windows-installer-show)
+
+## pkiaas windows installer show
+
+Show the Kerberos enrollment proxy's download addresses and SHA-256.
+
+```
+pkiaas windows installer show [--server URL] [flags]
+```
+
+Show the Kerberos enrollment proxy release the server offers: the addresses of its program
+(windows-enrollment-proxy.exe) and its installer (the MSI), their SHA-256 from the server's SHA256SUMS, and PowerShell
+lines that download both on the proxy server and check them. It needs no login.
+
+The order of a proxy's setup: download both; run the program's 'key create' as administrator on the proxy server,
+which prints the key's thumbprint; `pkiaas windows proxy create --thumbprint THUMBPRINT --out FILE`; then the MSI
+with TOKENFILE=FILE. A proxy that is installed updates itself with its own 'update' command.
+
+This command calls the PKIaaS server.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows installer show
+pkiaas windows installer show --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `server` | string | the PKIaaS server that serves them |
+| `version` | string | the proxy release the server offers |
+| `program` | object | windows-enrollment-proxy.exe: run its 'key create' on the proxy server, as administrator, before the install |
+| `program.name` | string | the file's name |
+| `program.url` | string | where to download it (no login needed) |
+| `program.sha256` | string | its SHA-256, lower-case hex, from the server's SHA256SUMS |
+| `installer` | object | the MSI, which installs the program and its service: msiexec /i FILE /qn TOKENFILE=… (see the proxy's docs) |
+| `installer.name` | string | the file's name |
+| `installer.url` | string | where to download it (no login needed) |
+| `installer.sha256` | string | its SHA-256, lower-case hex, from the server's SHA256SUMS |
+| `powershell` | string | PowerShell lines that download both into the current folder on the proxy server and check their SHA-256, deleting a file that doesn't match |
+
 ## pkiaas windows issuance
 
 List who received certificates through a CA's Windows enrollment policies.
@@ -6033,7 +6692,7 @@ Commands:
 List who received certificates through Windows enrollment, newest first.
 
 ```
-pkiaas windows issuance list [--policy NAME|ID] [--credential ID] [--template NAME|ID] [--method METHOD] [--sid SID] [--since TIME] [--until TIME] [--limit N] [--ca NAME|ID] [flags]
+pkiaas windows issuance list [--policy NAME|ID] [--credential ID] [--template NAME|ID] [--method METHOD] [--sid SID] [--proxy NAME|ID] [--since TIME] [--until TIME] [--limit N] [--ca NAME|ID] [flags]
 ```
 
 List the certificate requests Windows clients made through a CA's Windows enrollment policies, by default the
@@ -6044,9 +6703,10 @@ the certificate they renew, and carry the credential of the first issuance they 
 Filters narrow the list and combine with AND: `--policy` (name in any case or ID), `--credential` (an ID from `pkiaas
 windows credential list`: its issuances and the renewals that descend from them), `--template` (name in any case or
 ID), `--method` (password, certificate, renewal, kerberos or adPassword), `--sid` (the AD security identifier of the
-user or computer that logged in, with Kerberos or AD password logins), `--since` TIME and `--until` TIME (an RFC 3339
-time, a date, midnight in this computer's time zone, or how long ago: 90m, 24h, 7d). It lists the first `--limit`
-(default 50, at most 1000); total says how many match. It changes nothing.
+user or computer that logged in, with Kerberos or AD password logins), `--proxy` (the Kerberos enrollment proxy that
+relayed the request, by name in any case or ID), `--since` TIME and `--until` TIME (an RFC 3339 time, a date, midnight
+in this computer's time zone, or how long ago: 90m, 24h, 7d). It lists the first `--limit` (default 50, at most
+1000); total says how many match. It changes nothing.
 
 This command calls the PKIaaS server and needs a login.
 
@@ -6059,6 +6719,7 @@ Flags:
 | `--limit` | int | how many issuances to list (1-1000). Default: `50`. |
 | `--method` | string | only issuances whose client logged in this way: password, certificate, renewal, kerberos, adPassword |
 | `--policy` | string | only issuances through this Windows enrollment policy (name or ID) |
+| `--proxy` | string | only issuances relayed by this Kerberos enrollment proxy of the CA (name or ID) |
 | `--server` | string | the PKIaaS server (default: the last one you logged in to) |
 | `--sid` | string | only issuances to the user or computer with this AD security identifier (SID), with Kerberos or AD password logins |
 | `--since` | string | only requests made at TIME or later: RFC 3339, a date, or how long ago (90m, 24h, 7d) |
@@ -6133,7 +6794,7 @@ Commands:
 Create a Windows enrollment policy.
 
 ```
-pkiaas windows policy create --name NAME [--friendly-name NAME] [--templates NAME|ID,...] [--revoke-on-renewal NAME|ID,...] [--allow-password on|off] [--allow-certificate on|off] [--allow-renewal on|off] [--refresh-hours N] [--enabled on|off] [--dry-run] [--ca NAME|ID] [--idempotency-key KEY] [flags]
+pkiaas windows policy create --name NAME [--friendly-name NAME] [--templates NAME|ID,...] [--revoke-on-renewal NAME|ID,...] [--allow-password on|off] [--allow-certificate on|off] [--allow-renewal on|off] [--allow-kerberos on|off] [--refresh-hours N] [--enabled on|off] [--dry-run] [--ca NAME|ID] [--idempotency-key KEY] [flags]
 ```
 
 Create a Windows enrollment (CEP/CES) policy in a CA, by default the active CA. Windows clients are given its CEP
@@ -6146,10 +6807,11 @@ or repeated; each needs Windows settings (`pkiaas windows template update`), and
 
 Logins: `--allow-password` (default on) lets clients log in with a credential of the policy (`pkiaas windows
 credential create`); `--allow-renewal` (default on) lets them renew a certificate by signing with its key, without
-a login; `--allow-certificate` (default on) lets them log in with a certificate from the CA, for renewals. On servers
-that have Kerberos enrollment, domain-joined clients can also log in with their AD account through a Kerberos
-enrollment proxy in their domain; AD password logins aren't available yet. `--refresh-hours` is how long Windows keeps
-the policy before asking again (default 8, as AD CS). `--enabled` off creates it switched off.
+a login; `--allow-certificate` (default on) lets them log in with a certificate from the CA, for renewals;
+`--allow-kerberos` (default off) lets domain-joined clients log in with their AD account through a Kerberos
+enrollment proxy in their domain, and needs an enabled proxy that serves the CA (`pkiaas windows proxy create`).
+AD password logins aren't available yet. `--refresh-hours` is how long Windows keeps the policy before asking again
+(default 8, as AD CS). `--enabled` off creates it switched off.
 
 `--dry-run` checks the flags and the templates, shows what would be created, and sends nothing. Each run is a new
 policy, unless it has the `--idempotency-key` of an earlier run (any text, e.g. a UUID) and the same flags: within
@@ -6163,6 +6825,7 @@ Flags:
 | Flag | Type | Description |
 |---|---|---|
 | `--allow-certificate` | string | on\|off: clients may log in with a certificate from the CA (renewals only). Default: `on`. |
+| `--allow-kerberos` | string | on\|off: domain-joined clients may log in with Kerberos, relayed by a Kerberos enrollment proxy that serves the CA (on needs an enabled one). Default: `off`. |
 | `--allow-password` | string | on\|off: clients may log in with a credential of the policy (username and password). Default: `on`. |
 | `--allow-renewal` | string | on\|off: clients may renew a certificate by signing with its key (key-based renewal). Default: `on`. |
 | `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
@@ -6200,7 +6863,7 @@ With `--json`, the result is an object with these fields:
 | `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
 | `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
 | `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
-| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA; only on servers that have Kerberos enrollment |
+| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA |
 | `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
 | `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
 | `templates[].id` | string | the template's ID |
@@ -6213,7 +6876,7 @@ With `--json`, the result is an object with these fields:
 | `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
 | `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
 | `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
-| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off, on a server without Kerberos enrollment, and until a proxy of the CA registers |
+| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off and until a proxy of the CA registers |
 | `urls.cep.kerberos[].url` | string | the CEP URL, the proxy's address with /policies/<policy ID>/cep |
 | `urls.cep.kerberos[].proxies` | object[] | the proxies registered at this address, by name |
 | `urls.cep.kerberos[].proxies[].id` | string | the proxy's ID, which the 'windows proxy' commands take |
@@ -6282,7 +6945,7 @@ With `--json`, the result is an object with these fields:
 | `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
 | `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
 | `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
-| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA; only on servers that have Kerberos enrollment |
+| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA |
 | `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
 | `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
 | `templates[].id` | string | the template's ID |
@@ -6295,7 +6958,7 @@ With `--json`, the result is an object with these fields:
 | `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
 | `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
 | `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
-| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off, on a server without Kerberos enrollment, and until a proxy of the CA registers |
+| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off and until a proxy of the CA registers |
 | `urls.cep.kerberos[].url` | string | the CEP URL, the proxy's address with /policies/<policy ID>/cep |
 | `urls.cep.kerberos[].proxies` | object[] | the proxies registered at this address, by name |
 | `urls.cep.kerberos[].proxies[].id` | string | the proxy's ID, which the 'windows proxy' commands take |
@@ -6363,7 +7026,7 @@ With `--json`, the result is an object with these fields:
 | `policies[].allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
 | `policies[].allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
 | `policies[].allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
-| `policies[].allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA; only on servers that have Kerberos enrollment |
+| `policies[].allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA |
 | `policies[].allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
 | `policies[].templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
 | `policies[].templates[].id` | string | the template's ID |
@@ -6376,7 +7039,7 @@ With `--json`, the result is an object with these fields:
 | `policies[].urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
 | `policies[].urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
 | `policies[].urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
-| `policies[].urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off, on a server without Kerberos enrollment, and until a proxy of the CA registers |
+| `policies[].urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off and until a proxy of the CA registers |
 | `policies[].urls.cep.kerberos[].url` | string | the CEP URL, the proxy's address with /policies/<policy ID>/cep |
 | `policies[].urls.cep.kerberos[].proxies` | object[] | the proxies registered at this address, by name |
 | `policies[].urls.cep.kerberos[].proxies[].id` | string | the proxy's ID, which the 'windows proxy' commands take |
@@ -6506,7 +7169,7 @@ With `--json`, the result is an object with these fields:
 | `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
 | `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
 | `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
-| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA; only on servers that have Kerberos enrollment |
+| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA |
 | `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
 | `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
 | `templates[].id` | string | the template's ID |
@@ -6519,7 +7182,7 @@ With `--json`, the result is an object with these fields:
 | `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
 | `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
 | `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
-| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off, on a server without Kerberos enrollment, and until a proxy of the CA registers |
+| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off and until a proxy of the CA registers |
 | `urls.cep.kerberos[].url` | string | the CEP URL, the proxy's address with /policies/<policy ID>/cep |
 | `urls.cep.kerberos[].proxies` | object[] | the proxies registered at this address, by name |
 | `urls.cep.kerberos[].proxies[].id` | string | the proxy's ID, which the 'windows proxy' commands take |
@@ -6594,6 +7257,7 @@ With `--json`, the result is an object with these fields:
 | `settings.allowPassword` | boolean | password logins |
 | `settings.allowCertificate` | boolean | certificate logins |
 | `settings.allowRenewal` | boolean | key-based renewal |
+| `settings.allowKerberos` | boolean | Kerberos logins, through a Kerberos enrollment proxy |
 | `settings.enabled` | boolean | whether it was enabled; a restore keeps the policy's enabled as it is |
 | `settings.templates` | object[] | the templates it offered (names as the CA has them now; null for a template deleted since) |
 | `settings.templates[].id` | string | the template's ID |
@@ -6651,7 +7315,7 @@ With `--json`, the result is an object with these fields:
 | `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
 | `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
 | `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
-| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA; only on servers that have Kerberos enrollment |
+| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA |
 | `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
 | `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
 | `templates[].id` | string | the template's ID |
@@ -6664,7 +7328,7 @@ With `--json`, the result is an object with these fields:
 | `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
 | `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
 | `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
-| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off, on a server without Kerberos enrollment, and until a proxy of the CA registers |
+| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off and until a proxy of the CA registers |
 | `urls.cep.kerberos[].url` | string | the CEP URL, the proxy's address with /policies/<policy ID>/cep |
 | `urls.cep.kerberos[].proxies` | object[] | the proxies registered at this address, by name |
 | `urls.cep.kerberos[].proxies[].id` | string | the proxy's ID, which the 'windows proxy' commands take |
@@ -6687,7 +7351,7 @@ With `--json`, the result is an object with these fields:
 Change a Windows enrollment policy's settings or templates.
 
 ```
-pkiaas windows policy update NAME|ID [--name NAME] [--friendly-name NAME] [--templates NAME|ID,...] [--revoke-on-renewal NAME|ID,...] [--allow-password on|off] [--allow-certificate on|off] [--allow-renewal on|off] [--refresh-hours N] [--enabled on|off] [--dry-run] [--ca NAME|ID] [flags]
+pkiaas windows policy update NAME|ID [--name NAME] [--friendly-name NAME] [--templates NAME|ID,...] [--revoke-on-renewal NAME|ID,...] [--allow-password on|off] [--allow-certificate on|off] [--allow-renewal on|off] [--allow-kerberos on|off] [--refresh-hours N] [--enabled on|off] [--dry-run] [--ca NAME|ID] [flags]
 ```
 
 Change a Windows enrollment policy of a CA, by default the active CA's, by its name in any case or its ID. Only
@@ -6709,6 +7373,7 @@ Flags:
 | Flag | Type | Description |
 |---|---|---|
 | `--allow-certificate` | string | on\|off: clients may log in with a certificate from the CA (renewals only) |
+| `--allow-kerberos` | string | on\|off: domain-joined clients may log in with Kerberos, relayed by a Kerberos enrollment proxy that serves the CA (on needs an enabled one) |
 | `--allow-password` | string | on\|off: clients may log in with a credential of the policy (username and password) |
 | `--allow-renewal` | string | on\|off: clients may renew a certificate by signing with its key (key-based renewal) |
 | `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
@@ -6745,7 +7410,7 @@ With `--json`, the result is an object with these fields:
 | `allowPassword` | boolean | clients may log in with a credential of the policy (username and password) |
 | `allowCertificate` | boolean | clients may log in with a certificate from the CA (renewals only) |
 | `allowRenewal` | boolean | clients may renew a certificate by signing with its key (key-based renewal), without a login |
-| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA; only on servers that have Kerberos enrollment |
+| `allowKerberos` | boolean | domain-joined Windows clients may log in with Kerberos (their AD account), relayed by a Kerberos enrollment proxy in their domain that serves the CA |
 | `allowAdPassword` | boolean | AD password logins; always false until an enrollment proxy is available |
 | `templates` | object[] | the templates the policy offers; Windows sees each only while it is compatible with its Windows settings (see incompatibleTemplates in 'show') |
 | `templates[].id` | string | the template's ID |
@@ -6758,7 +7423,7 @@ With `--json`, the result is an object with these fields:
 | `urls.cep` | object | the policy's CEP URLs: Windows is given one of them, and finds CES in the policy it answers |
 | `urls.cep.password` | string | the CEP URL to give Windows for username and password logins (a credential of the policy) |
 | `urls.cep.certificate` | string | the CEP URL for logins with a certificate from the CA |
-| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off, on a server without Kerberos enrollment, and until a proxy of the CA registers |
+| `urls.cep.kerberos` | object[] | the CEP URLs to give domain members for Kerberos logins (Windows integrated): one per address of the CA's registered Kerberos enrollment proxies, as proxies that share one name behind a load balancer share one; empty while Kerberos logins are off and until a proxy of the CA registers |
 | `urls.cep.kerberos[].url` | string | the CEP URL, the proxy's address with /policies/<policy ID>/cep |
 | `urls.cep.kerberos[].proxies` | object[] | the proxies registered at this address, by name |
 | `urls.cep.kerberos[].proxies[].id` | string | the proxy's ID, which the 'windows proxy' commands take |
@@ -6782,6 +7447,442 @@ Side effects:
 - Windows clients see the change in their next policy answer; credentials limited to templates it stops offering lose them
 - the CA's log records the change
 
+## pkiaas windows proxy
+
+List the Kerberos enrollment proxies that serve a CA, show one, create, update or delete one.
+
+```
+pkiaas windows proxy [flags]
+```
+
+Commands:
+
+- [`pkiaas windows proxy create`](reference.md#pkiaas-windows-proxy-create)
+- [`pkiaas windows proxy delete`](reference.md#pkiaas-windows-proxy-delete)
+- [`pkiaas windows proxy list`](reference.md#pkiaas-windows-proxy-list)
+- [`pkiaas windows proxy show`](reference.md#pkiaas-windows-proxy-show)
+- [`pkiaas windows proxy update`](reference.md#pkiaas-windows-proxy-update)
+
+## pkiaas windows proxy create
+
+Create a Kerberos enrollment proxy, and save its registration token.
+
+```
+pkiaas windows proxy create --name NAME [--thumbprint THUMBPRINT] [--serves NAME|ID,...] --out FILE|- [--force] [--ca NAME|ID] [--idempotency-key KEY] [flags]
+```
+
+Create a Kerberos enrollment proxy: the Windows service in your domain that relays domain computers' and users'
+Kerberos enrollment to the Windows enrollment policies of the CAs it serves. First run
+'windows-enrollment-proxy.exe key create' on the proxy server: it makes the proxy's signing key and prints its
+thumbprint, which `--thumbprint` takes (not the Windows thumbprint of an HTTPS certificate). `--name` is what admins
+call it (1 to 255 characters; names aren't unique). `--serves` is the whole list of CAs it serves, by name in any case
+or ID, comma-separated or repeated; quote a name that has a comma in it (`--serves` '"Acme, Inc. CA",Partner CA') or
+give its ID (default: just the CA `--ca` names, by default the active CA); `--ca` must be among
+them, and you need the right to change each.
+
+The registration token is a secret that the server makes and shows only once, to this command: save it with `--out`
+FILE, which writes it alone on one line, readable by you only (an existing file is replaced only with `--force`).
+Without `--out` it goes to standard output only when that is a terminal; in a pipe or captured output, or with
+`--json`, the command fails with secret_destination before it creates anything. `--out` - sends it to standard output
+anyway; the proxy's details then go to standard error, and there is no result. The result never holds the token: it
+says where it went (tokenFile). Give the file to the proxy's installer (TOKENFILE) within 60 minutes: the token
+registers only the key with that thumbprint, once, and then the proxy is enabled.
+
+Without `--thumbprint` the token registers the first key that proves it holds it, within 15 minutes, and needs
+proxy 0.4.0 or later: anyone who reads it meanwhile can register their own key. Agents and scripts give `--thumbprint`.
+
+A Windows enrollment policy of the CA takes the Kerberos logins the proxy relays only with Kerberos turned on:
+`pkiaas windows policy update POLICY --allow-kerberos on`. Which AD users, groups and computers may enroll for a
+template is `pkiaas windows template permission update`.
+
+Each run is a new proxy, unless it has the `--idempotency-key` of an earlier run and the same flags: within 24 hours
+that gives the same proxy, but never its token again, so the command fails with secret_shown and writes nothing;
+give it a new token then (`pkiaas windows proxy update ID --new-secret --thumbprint THUMBPRINT --out FILE`). A
+user can make 20 registration tokens an hour.
+
+This command calls the PKIaaS server and needs a login.
+
+Its output (the proxy registration token) is a secret: it goes to `--out FILE`, to `--out -`, or to a terminal, never into a pipe without `--out -` or into a `--json` result (error `secret_destination`).
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA); the proxy is created through it, and it must be among `--serves` |
+| `--force` | bool | replace the `--out` file if it exists |
+| `--idempotency-key` | string | repeat an earlier run with this key instead of creating a second proxy (default: a new random key) |
+| `--name` | string | what admins call the proxy, 1 to 255 characters; names aren't unique |
+| `-o`, `--out` | string | the file to write (default: standard output, as with -) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--serves` | string, repeatable | the whole list of CAs the proxy serves, by name (any case) or ID, comma-separated or repeated, a name with a comma quoted (default: the `--ca` CA) |
+| `--thumbprint` | string | the JWK thumbprint of the proxy's signing key, as 'windows-enrollment-proxy.exe key create' prints it; leave it out for a token a person pastes into the installer's pages (15 minutes) |
+
+Examples:
+
+```sh
+pkiaas windows proxy create --name "Head office" --thumbprint NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs --out head-office.token
+pkiaas windows proxy create --name "Head office" --thumbprint NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs --serves "Example CA,Example Issuing CA" --out head-office.token --json
+pkiaas windows proxy create --name Branch --thumbprint NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs --ca "Example CA" --out -
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the command worked through (`--ca`), one of those the proxy serves |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the proxy's ID, which the 'windows proxy' commands and `--proxy` take (as does its name) |
+| `name` | string | what admins call the proxy; names aren't unique |
+| `enabled` | boolean | a disabled proxy relays nothing and searches nothing; registering it again (a new registration token) enables it |
+| `disabledAt` | string or null | when it was first disabled; null while enabled |
+| `cas` | object[] | the CAs it serves: Windows enrollment policies of these CAs take the Kerberos logins it relays (`--serves` sets them) |
+| `cas[].id` | string | the CA's ID, which `--ca` and `--serves` take |
+| `cas[].name` | string or null | the CA's name; null for a CA this login can't see |
+| `baseUrl` | string or null | the https:// URL Windows clients reach it at, as its last registration said; null before it registered |
+| `version` | string or null | its software version, as its last poll said; null before one |
+| `protocolVersion` | integer or null | the version of the platform's protocol it speaks, as its last poll said; null before one |
+| `capabilities` | string[] | the jobs it runs, as its last poll said: directory-search = it searches Active Directory (`pkiaas windows directory list`) |
+| `directorySearch` | boolean or null | capabilities has directory-search: it was installed with DIRECTORYSEARCH=on; null before its first poll, when it isn't known yet |
+| `lastSeenAt` | string or null | its last poll, RFC 3339 UTC; null if it never polled. A running proxy polls all the time, so one not seen for over a minute is offline |
+| `tlsStatus` | string | the HTTPS certificate it serves Windows clients, as its last poll said: ok; expiring (within 30 days: renew it on the proxy server); expired or none (Windows clients can't connect); unknown (it never polled) |
+| `tlsNotAfter` | string or null | when that certificate expires, RFC 3339 UTC; in the past when it has expired and the proxy serves none; null when the proxy has neither or never polled |
+| `tlsIssuer` | string or null | that certificate's issuer |
+| `keys` | object[] | its registered signing keys, oldest first; the one without retiredAt is active |
+| `keys[].thumbprint` | string | the signing key's JWK thumbprint (RFC 7638, SHA-256, base64url), as 'windows-enrollment-proxy.exe key create' printed it on the proxy server |
+| `keys[].alg` | string | the JWS algorithm of its signatures, e.g. ML-DSA-65 or ES256 |
+| `keys[].createdAt` | string | when it was registered, RFC 3339 UTC |
+| `keys[].retiredAt` | string or null | when it stopped being accepted (a later registration or key rotation); null for the active key |
+| `registration` | object or null | the registration token waiting to be used (never the token itself); null if none |
+| `registration.bound` | boolean | true: the token registers only the key thumbprint names (a scripted install); false: it registers the first key that proves it holds it (the installer's pages) |
+| `registration.thumbprint` | string or null | the signing key the unused registration token registers, and no other; null for a token without `--thumbprint` |
+| `registration.expiresAt` | string | when the token stops working, RFC 3339 UTC (60 minutes after it was made, 15 for a token without `--thumbprint`) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when its settings last changed, RFC 3339 UTC |
+| `tokenFile` | string | the `--out` file the one-time registration token was written to, alone on one line, readable by its owner only; it is shown only this once. Give the file to the proxy's installer (TOKENFILE) on the proxy server within 60 minutes (15 without `--thumbprint`), without reading it |
+| `idempotencyKey` | string | the Idempotency-Key it was sent with: the same command with `--idempotency-key` and this key, within 24 hours, creates no second proxy, but fails with secret_shown, since the token is shown only once |
+
+Side effects:
+
+- creates a Kerberos enrollment proxy for the CAs it serves on the server, with a registration token that registers its signing key within 60 minutes (without `--thumbprint`: the first key that proves it holds it, within 15 minutes); with the `--idempotency-key` of an earlier run (within 24 hours), nothing new
+- with `--out` FILE, writes the token to the file, readable by the owner only; with `--out` - or to a terminal, writes it to standard output, the details to standard error, and no result
+- the logs of the CAs it serves record it
+
+## pkiaas windows proxy delete
+
+Delete a Kerberos enrollment proxy.
+
+```
+pkiaas windows proxy delete PROXY [--yes] [--ca NAME|ID] [flags]
+```
+
+Delete a Kerberos enrollment proxy that serves a CA, by default the active CA, by its name in any case or its ID,
+for every CA it serves: it relays no enrollment and searches nothing any more, and its keys stop working.
+Certificates issued through it stay valid. To stop it for a while instead, use `pkiaas windows proxy update PROXY
+--enabled off`. Uninstall the service on the proxy server too.
+
+It shows the proxy and asks to confirm; without a terminal, `--yes` is needed. It deletes the proxy as it was
+shown: if someone changed it in between, nothing is deleted and it fails with windows_changed. When the
+CLI retries the delete after a lost answer and the proxy is gone, it is reported as deleted; run again later, the
+command fails with not_found.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--yes` | bool | delete without asking |
+
+Examples:
+
+```sh
+pkiaas windows proxy delete "Head office"
+pkiaas windows proxy delete 3vq8k2m9x4c7b1n5 --yes --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the command worked through (`--ca`), one of those the proxy serves |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the proxy's ID, which the 'windows proxy' commands and `--proxy` take (as does its name) |
+| `name` | string | what admins call the proxy; names aren't unique |
+| `enabled` | boolean | a disabled proxy relays nothing and searches nothing; registering it again (a new registration token) enables it |
+| `disabledAt` | string or null | when it was first disabled; null while enabled |
+| `cas` | object[] | the CAs it serves: Windows enrollment policies of these CAs take the Kerberos logins it relays (`--serves` sets them) |
+| `cas[].id` | string | the CA's ID, which `--ca` and `--serves` take |
+| `cas[].name` | string or null | the CA's name; null for a CA this login can't see |
+| `baseUrl` | string or null | the https:// URL Windows clients reach it at, as its last registration said; null before it registered |
+| `version` | string or null | its software version, as its last poll said; null before one |
+| `protocolVersion` | integer or null | the version of the platform's protocol it speaks, as its last poll said; null before one |
+| `capabilities` | string[] | the jobs it runs, as its last poll said: directory-search = it searches Active Directory (`pkiaas windows directory list`) |
+| `directorySearch` | boolean or null | capabilities has directory-search: it was installed with DIRECTORYSEARCH=on; null before its first poll, when it isn't known yet |
+| `lastSeenAt` | string or null | its last poll, RFC 3339 UTC; null if it never polled. A running proxy polls all the time, so one not seen for over a minute is offline |
+| `tlsStatus` | string | the HTTPS certificate it serves Windows clients, as its last poll said: ok; expiring (within 30 days: renew it on the proxy server); expired or none (Windows clients can't connect); unknown (it never polled) |
+| `tlsNotAfter` | string or null | when that certificate expires, RFC 3339 UTC; in the past when it has expired and the proxy serves none; null when the proxy has neither or never polled |
+| `tlsIssuer` | string or null | that certificate's issuer |
+| `keys` | object[] | its registered signing keys, oldest first; the one without retiredAt is active |
+| `keys[].thumbprint` | string | the signing key's JWK thumbprint (RFC 7638, SHA-256, base64url), as 'windows-enrollment-proxy.exe key create' printed it on the proxy server |
+| `keys[].alg` | string | the JWS algorithm of its signatures, e.g. ML-DSA-65 or ES256 |
+| `keys[].createdAt` | string | when it was registered, RFC 3339 UTC |
+| `keys[].retiredAt` | string or null | when it stopped being accepted (a later registration or key rotation); null for the active key |
+| `registration` | object or null | the registration token waiting to be used (never the token itself); null if none |
+| `registration.bound` | boolean | true: the token registers only the key thumbprint names (a scripted install); false: it registers the first key that proves it holds it (the installer's pages) |
+| `registration.thumbprint` | string or null | the signing key the unused registration token registers, and no other; null for a token without `--thumbprint` |
+| `registration.expiresAt` | string | when the token stops working, RFC 3339 UTC (60 minutes after it was made, 15 for a token without `--thumbprint`) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when its settings last changed, RFC 3339 UTC |
+| `deleted` | boolean | true: the proxy is deleted, for every CA it served: it relays and searches nothing any more; certificates issued through it stay |
+
+Side effects:
+
+- deletes the proxy on the server for every CA it serves: it relays no Kerberos enrollment and searches nothing any more; certificates issued through it stay
+- the logs of the CAs it served record the delete
+
+## pkiaas windows proxy list
+
+List the Kerberos enrollment proxies that serve a CA.
+
+```
+pkiaas windows proxy list [--limit N] [--ca NAME|ID] [flags]
+```
+
+List the Kerberos enrollment proxies that serve a CA, by default the active CA, by name. A proxy is a Windows service
+in your domain that relays domain computers' and users' Kerberos enrollment to the Windows enrollment policies of
+the CAs it serves, and searches Active Directory for `pkiaas windows directory list`. One proxy may serve several
+CAs; it is listed under each. The ID is what the other 'windows proxy' commands take (as is the name).
+
+It lists the first `--limit` proxies (default 50, at most 1000); total says how many there are. It changes nothing.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--limit` | int | how many proxies to list (1-1000). Default: `50`. |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows proxy list
+pkiaas windows proxy list --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA whose proxies are listed |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `total` | integer | how many proxies serve the CA; more than are listed when it exceeds `--limit` |
+| `proxies` | object[] | the first `--limit` proxies, by name |
+| `proxies[].id` | string | the proxy's ID, which the 'windows proxy' commands and `--proxy` take (as does its name) |
+| `proxies[].name` | string | what admins call the proxy; names aren't unique |
+| `proxies[].enabled` | boolean | a disabled proxy relays nothing and searches nothing; registering it again (a new registration token) enables it |
+| `proxies[].disabledAt` | string or null | when it was first disabled; null while enabled |
+| `proxies[].cas` | object[] | the CAs it serves: Windows enrollment policies of these CAs take the Kerberos logins it relays (`--serves` sets them) |
+| `proxies[].cas[].id` | string | the CA's ID, which `--ca` and `--serves` take |
+| `proxies[].cas[].name` | string or null | the CA's name; null for a CA this login can't see |
+| `proxies[].baseUrl` | string or null | the https:// URL Windows clients reach it at, as its last registration said; null before it registered |
+| `proxies[].version` | string or null | its software version, as its last poll said; null before one |
+| `proxies[].protocolVersion` | integer or null | the version of the platform's protocol it speaks, as its last poll said; null before one |
+| `proxies[].capabilities` | string[] | the jobs it runs, as its last poll said: directory-search = it searches Active Directory (`pkiaas windows directory list`) |
+| `proxies[].directorySearch` | boolean or null | capabilities has directory-search: it was installed with DIRECTORYSEARCH=on; null before its first poll, when it isn't known yet |
+| `proxies[].lastSeenAt` | string or null | its last poll, RFC 3339 UTC; null if it never polled. A running proxy polls all the time, so one not seen for over a minute is offline |
+| `proxies[].tlsStatus` | string | the HTTPS certificate it serves Windows clients, as its last poll said: ok; expiring (within 30 days: renew it on the proxy server); expired or none (Windows clients can't connect); unknown (it never polled) |
+| `proxies[].tlsNotAfter` | string or null | when that certificate expires, RFC 3339 UTC; in the past when it has expired and the proxy serves none; null when the proxy has neither or never polled |
+| `proxies[].tlsIssuer` | string or null | that certificate's issuer |
+| `proxies[].keys` | object[] | its registered signing keys, oldest first; the one without retiredAt is active |
+| `proxies[].keys[].thumbprint` | string | the signing key's JWK thumbprint (RFC 7638, SHA-256, base64url), as 'windows-enrollment-proxy.exe key create' printed it on the proxy server |
+| `proxies[].keys[].alg` | string | the JWS algorithm of its signatures, e.g. ML-DSA-65 or ES256 |
+| `proxies[].keys[].createdAt` | string | when it was registered, RFC 3339 UTC |
+| `proxies[].keys[].retiredAt` | string or null | when it stopped being accepted (a later registration or key rotation); null for the active key |
+| `proxies[].registration` | object or null | the registration token waiting to be used (never the token itself); null if none |
+| `proxies[].registration.bound` | boolean | true: the token registers only the key thumbprint names (a scripted install); false: it registers the first key that proves it holds it (the installer's pages) |
+| `proxies[].registration.thumbprint` | string or null | the signing key the unused registration token registers, and no other; null for a token without `--thumbprint` |
+| `proxies[].registration.expiresAt` | string | when the token stops working, RFC 3339 UTC (60 minutes after it was made, 15 for a token without `--thumbprint`) |
+| `proxies[].createdAt` | string | when it was created, RFC 3339 UTC |
+| `proxies[].updatedAt` | string | when its settings last changed, RFC 3339 UTC |
+
+## pkiaas windows proxy show
+
+Show a Kerberos enrollment proxy: its CAs, state, HTTPS certificate and keys.
+
+```
+pkiaas windows proxy show PROXY [--ca NAME|ID] [flags]
+```
+
+Show a Kerberos enrollment proxy that serves a CA, by default the active CA, by its name in any case or its ID from
+`pkiaas windows proxy list`: the CAs it serves, the URL Windows clients reach it at, when it last polled the
+platform, its version, whether it searches Active Directory, the HTTPS certificate it serves (flagged within 30 days
+of its expiry, expired, or none), its signing keys, and a registration token waiting to be used (never the token).
+A name that more than one proxy has is refused (proxy_ambiguous): give the ID then. It changes nothing.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows proxy show "Head office"
+pkiaas windows proxy show 3vq8k2m9x4c7b1n5 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the command worked through (`--ca`), one of those the proxy serves |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the proxy's ID, which the 'windows proxy' commands and `--proxy` take (as does its name) |
+| `name` | string | what admins call the proxy; names aren't unique |
+| `enabled` | boolean | a disabled proxy relays nothing and searches nothing; registering it again (a new registration token) enables it |
+| `disabledAt` | string or null | when it was first disabled; null while enabled |
+| `cas` | object[] | the CAs it serves: Windows enrollment policies of these CAs take the Kerberos logins it relays (`--serves` sets them) |
+| `cas[].id` | string | the CA's ID, which `--ca` and `--serves` take |
+| `cas[].name` | string or null | the CA's name; null for a CA this login can't see |
+| `baseUrl` | string or null | the https:// URL Windows clients reach it at, as its last registration said; null before it registered |
+| `version` | string or null | its software version, as its last poll said; null before one |
+| `protocolVersion` | integer or null | the version of the platform's protocol it speaks, as its last poll said; null before one |
+| `capabilities` | string[] | the jobs it runs, as its last poll said: directory-search = it searches Active Directory (`pkiaas windows directory list`) |
+| `directorySearch` | boolean or null | capabilities has directory-search: it was installed with DIRECTORYSEARCH=on; null before its first poll, when it isn't known yet |
+| `lastSeenAt` | string or null | its last poll, RFC 3339 UTC; null if it never polled. A running proxy polls all the time, so one not seen for over a minute is offline |
+| `tlsStatus` | string | the HTTPS certificate it serves Windows clients, as its last poll said: ok; expiring (within 30 days: renew it on the proxy server); expired or none (Windows clients can't connect); unknown (it never polled) |
+| `tlsNotAfter` | string or null | when that certificate expires, RFC 3339 UTC; in the past when it has expired and the proxy serves none; null when the proxy has neither or never polled |
+| `tlsIssuer` | string or null | that certificate's issuer |
+| `keys` | object[] | its registered signing keys, oldest first; the one without retiredAt is active |
+| `keys[].thumbprint` | string | the signing key's JWK thumbprint (RFC 7638, SHA-256, base64url), as 'windows-enrollment-proxy.exe key create' printed it on the proxy server |
+| `keys[].alg` | string | the JWS algorithm of its signatures, e.g. ML-DSA-65 or ES256 |
+| `keys[].createdAt` | string | when it was registered, RFC 3339 UTC |
+| `keys[].retiredAt` | string or null | when it stopped being accepted (a later registration or key rotation); null for the active key |
+| `registration` | object or null | the registration token waiting to be used (never the token itself); null if none |
+| `registration.bound` | boolean | true: the token registers only the key thumbprint names (a scripted install); false: it registers the first key that proves it holds it (the installer's pages) |
+| `registration.thumbprint` | string or null | the signing key the unused registration token registers, and no other; null for a token without `--thumbprint` |
+| `registration.expiresAt` | string | when the token stops working, RFC 3339 UTC (60 minutes after it was made, 15 for a token without `--thumbprint`) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when its settings last changed, RFC 3339 UTC |
+
+## pkiaas windows proxy update
+
+Change a Kerberos enrollment proxy, or give it a new registration token.
+
+```
+pkiaas windows proxy update PROXY [--name NAME] [--enabled on|off] [--serves NAME|ID,...] [--new-secret [--thumbprint THUMBPRINT] --out FILE|- [--force] [--idempotency-key KEY]] [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Change a Kerberos enrollment proxy that serves a CA, by default the active CA, by its name in any case or its ID.
+Only the settings whose flags are given change: `--name` renames it; `--enabled` off stops it relaying and searching
+at once (registering it again enables it); `--serves` replaces the whole list of CAs it serves (names in any case or
+IDs; without `--serves` the list stays). `--ca` must be among the CAs it serves before and after the change: to stop
+serving the CA `--ca` names, run the command through another of its CAs. You need the right to change every CA it
+serves, before and after.
+
+`--new-secret` `--thumbprint` THUMBPRINT gives it a new one-time registration token, for the signing key with that
+thumbprint ('windows-enrollment-proxy.exe key create' prints it; the current key's thumbprint re-registers the same
+key, e.g. after a reinstall or a new URL); an earlier unused token stops working. Registering with it retires every
+other key of the proxy. It goes where `--out` says, as for `pkiaas windows proxy create` (ADR 0019 rules: `--out` FILE,
+`--out` -, or a terminal; never a `--json` result). A lost token is never shown again: make a new one.
+
+Without `--thumbprint` the token registers the first key that proves it holds it, within 15 minutes, and needs
+proxy 0.4.0 or later: anyone who reads it meanwhile can register their own key. Agents and scripts give `--thumbprint`.
+
+The command reads the proxy, changes the settings given, and sends them all back with the version it read. If
+someone changed it in between, nothing is saved and it fails with windows_changed: run it again. When it already
+has the settings given, nothing is sent. `--dry-run` sends nothing and shows what would change, old → new.
+
+This command calls the PKIaaS server and needs a login.
+
+Its output (the proxy registration token, with --new-secret) is a secret: it goes to `--out FILE`, to `--out -`, or to a terminal, never into a pipe without `--out -` or into a `--json` result (error `secret_destination`).
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA); the proxy must serve it before and after the change |
+| `--dry-run` | bool | send nothing; show what would change |
+| `--enabled` | string | on\|off: a disabled proxy relays nothing and searches nothing |
+| `--force` | bool | replace the `--out` file if it exists |
+| `--idempotency-key` | string | with `--new-secret`: repeat an earlier run with this key instead of making another token (default: a new random key) |
+| `--name` | string | the proxy's new name, 1 to 255 characters |
+| `--new-secret` | bool | give the proxy a new registration token, shown once (to `--out`), for `--thumbprint` or, without it, for any key (15 minutes); an unused earlier one stops working |
+| `-o`, `--out` | string | the file to write (default: standard output, as with -) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--serves` | string, repeatable | the whole list of CAs the proxy serves, by name (any case) or ID, comma-separated or repeated, a name with a comma quoted; replaces the list |
+| `--thumbprint` | string | with `--new-secret`: the JWK thumbprint of the proxy's signing key, as 'windows-enrollment-proxy.exe key create' prints it; leave it out for a token a person pastes into the installer's pages (15 minutes) |
+
+Examples:
+
+```sh
+pkiaas windows proxy update "Head office" --enabled off
+pkiaas windows proxy update "Head office" --serves "Example CA,Example Issuing CA" --dry-run
+pkiaas windows proxy update 3vq8k2m9x4c7b1n5 --new-secret --thumbprint NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs --out head-office.token --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the command worked through (`--ca`), one of those the proxy serves |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `id` | string | the proxy's ID, which the 'windows proxy' commands and `--proxy` take (as does its name) |
+| `name` | string | what admins call the proxy; names aren't unique |
+| `enabled` | boolean | a disabled proxy relays nothing and searches nothing; registering it again (a new registration token) enables it |
+| `disabledAt` | string or null | when it was first disabled; null while enabled |
+| `cas` | object[] | the CAs it serves: Windows enrollment policies of these CAs take the Kerberos logins it relays (`--serves` sets them) |
+| `cas[].id` | string | the CA's ID, which `--ca` and `--serves` take |
+| `cas[].name` | string or null | the CA's name; null for a CA this login can't see |
+| `baseUrl` | string or null | the https:// URL Windows clients reach it at, as its last registration said; null before it registered |
+| `version` | string or null | its software version, as its last poll said; null before one |
+| `protocolVersion` | integer or null | the version of the platform's protocol it speaks, as its last poll said; null before one |
+| `capabilities` | string[] | the jobs it runs, as its last poll said: directory-search = it searches Active Directory (`pkiaas windows directory list`) |
+| `directorySearch` | boolean or null | capabilities has directory-search: it was installed with DIRECTORYSEARCH=on; null before its first poll, when it isn't known yet |
+| `lastSeenAt` | string or null | its last poll, RFC 3339 UTC; null if it never polled. A running proxy polls all the time, so one not seen for over a minute is offline |
+| `tlsStatus` | string | the HTTPS certificate it serves Windows clients, as its last poll said: ok; expiring (within 30 days: renew it on the proxy server); expired or none (Windows clients can't connect); unknown (it never polled) |
+| `tlsNotAfter` | string or null | when that certificate expires, RFC 3339 UTC; in the past when it has expired and the proxy serves none; null when the proxy has neither or never polled |
+| `tlsIssuer` | string or null | that certificate's issuer |
+| `keys` | object[] | its registered signing keys, oldest first; the one without retiredAt is active |
+| `keys[].thumbprint` | string | the signing key's JWK thumbprint (RFC 7638, SHA-256, base64url), as 'windows-enrollment-proxy.exe key create' printed it on the proxy server |
+| `keys[].alg` | string | the JWS algorithm of its signatures, e.g. ML-DSA-65 or ES256 |
+| `keys[].createdAt` | string | when it was registered, RFC 3339 UTC |
+| `keys[].retiredAt` | string or null | when it stopped being accepted (a later registration or key rotation); null for the active key |
+| `registration` | object or null | the registration token waiting to be used (never the token itself); null if none |
+| `registration.bound` | boolean | true: the token registers only the key thumbprint names (a scripted install); false: it registers the first key that proves it holds it (the installer's pages) |
+| `registration.thumbprint` | string or null | the signing key the unused registration token registers, and no other; null for a token without `--thumbprint` |
+| `registration.expiresAt` | string | when the token stops working, RFC 3339 UTC (60 minutes after it was made, 15 for a token without `--thumbprint`) |
+| `createdAt` | string | when it was created, RFC 3339 UTC |
+| `updatedAt` | string | when its settings last changed, RFC 3339 UTC |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the proxy is as it is now |
+| `changes` | object[] | the settings that changed (or would, with `--dry-run`): name, enabled, cas; empty if none |
+| `changes[].field` | string | the setting, as the result names it |
+| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
+| `changes[].to` | string | its value after, as from |
+| `newSecret` | boolean, optional | true with `--new-secret`: the proxy got a new registration token for `--thumbprint`, or for any key without it (or would, with `--dry-run`); an earlier unused token stopped working |
+| `tokenFile` | string, optional | with `--new-secret`: the `--out` file the new registration token was written to, alone on one line, readable by its owner only; shown only this once |
+| `idempotencyKey` | string, optional | with `--new-secret`: the Idempotency-Key the token was asked with; a rerun with it makes no other token, but fails with secret_shown |
+
+Side effects:
+
+- changes the proxy's settings on the server, only those given; nothing when it already has them, or with `--dry-run`
+- with `--new-secret`, makes a new registration token for `--thumbprint` (without it, for any key, 15 minutes) and writes it to `--out` (owner-only), or to standard output with `--out` - or a terminal; an unused earlier token stops working
+- the logs of the CAs it serves record the change
+
 ## pkiaas windows template
 
 A template's Windows enrollment settings: show, set or remove them, and their revisions.
@@ -6793,6 +7894,7 @@ pkiaas windows template [flags]
 Commands:
 
 - [`pkiaas windows template delete`](reference.md#pkiaas-windows-template-delete)
+- [`pkiaas windows template permission`](reference.md#pkiaas-windows-template-permission)
 - [`pkiaas windows template revision`](reference.md#pkiaas-windows-template-revision)
 - [`pkiaas windows template show`](reference.md#pkiaas-windows-template-show)
 - [`pkiaas windows template update`](reference.md#pkiaas-windows-template-update)
@@ -6861,6 +7963,150 @@ Side effects:
 
 - removes the template's Windows settings on the server (it keeps its OID), kept as a revision; Windows isn't offered it any more
 - the CA's log records it
+
+## pkiaas windows template permission
+
+Who may request a template, or autoenroll for it, through a Kerberos enrollment proxy: list them, add, change or remove one.
+
+```
+pkiaas windows template permission [flags]
+```
+
+Commands:
+
+- [`pkiaas windows template permission list`](reference.md#pkiaas-windows-template-permission-list)
+- [`pkiaas windows template permission update`](reference.md#pkiaas-windows-template-permission-update)
+
+## pkiaas windows template permission list
+
+List who may request a template, or autoenroll for it, through a Kerberos enrollment proxy.
+
+```
+pkiaas windows template permission list TEMPLATE [--ca NAME|ID] [flags]
+```
+
+List a template's Kerberos enrollment permissions: one entry per AD principal (user, group or computer, by its SID),
+saying whether it may request certificates of the template (enroll) and autoenroll for it, allow, deny or none.
+TEMPLATE is its name in any case or its ID, in the CA `--ca` names (by default the active CA). It changes nothing.
+
+A user or computer may request the template through a Kerberos enrollment proxy when an entry for its SID, or for
+one of its groups, allows enroll and no entry denies it: a deny wins over every allow, as in AD CS. With no entries,
+nobody may. Autoenroll works the same way and needs enroll allowed too. User templates are offered to users and
+computer templates to computers.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows template permission list Workstation
+pkiaas windows template permission list f5IK8ghmT0 --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `permissions` | object[] | one entry per principal, by SID in numeric order. A user or computer may use the template when an entry for it or one of its groups allows it and none denies it; with no entries, nobody may |
+| `permissions[].sid` | string | the principal's AD security identifier (SID), with an upper-case S- |
+| `permissions[].type` | string | what the SID names in AD: user, group or computer |
+| `permissions[].displayName` | string or null | what admins call the principal (AD's name or a label of their own); shown only, never checked; null for none |
+| `permissions[].enroll` | string | allow: the principal may request certificates of the template through a Kerberos enrollment proxy; deny: it may not, whatever other entries allow (deny wins); none: this entry says nothing about it |
+| `permissions[].autoenroll` | string | allow: Windows autoenrollment requests the template for the principal (it needs enroll allowed too, from this entry or another); deny: it doesn't, whatever other entries allow; none: this entry says nothing about it |
+
+## pkiaas windows template permission update
+
+Add, change or remove one principal's Kerberos enrollment permission on a template.
+
+```
+pkiaas windows template permission update TEMPLATE --sid SID [--type user|group|computer] [--name NAME] [--enroll allow|deny|none] [--autoenroll allow|deny|none] [--remove] [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Set one AD principal's Kerberos enrollment permission on a template: whether the user, group or computer with the
+SID `--sid` may request certificates of the template (`--enroll`) and autoenroll for it (`--autoenroll`) through a
+Kerberos enrollment proxy: allow, deny or none (this entry says nothing). TEMPLATE is its name in any case or its
+ID, in the CA `--ca` names (by default the active CA). `pkiaas windows directory list --search NAME` finds SIDs.
+
+A principal without an entry gets one: `--type` (user, group or computer: what the SID names in AD) is needed then,
+and `--enroll` or `--autoenroll`; `--name` is what admins call it (AD's name or a label; "" removes it), shown only. For
+a principal with an entry, only the flags given change. An entry must allow or deny something, and autoenroll
+allow needs enroll allow in the same entry, as in AD CS; anything else is refused before anything is sent.
+`--remove` takes the principal's entry out (nothing to do when it has none).
+
+A user or computer may request the template through a Kerberos enrollment proxy when an entry for its SID, or for
+one of its groups, allows enroll and no entry denies it: a deny wins over every allow, as in AD CS. With no entries,
+nobody may. Autoenroll works the same way and needs enroll allowed too. User templates are offered to users and
+computer templates to computers.
+
+The command reads the permissions, changes the one entry, and sends the whole list back with the version it read.
+If someone changed them in between, nothing is saved and it fails with windows_changed: run it again. When the
+entry already is as given, nothing is sent. `--dry-run` sends nothing and shows what would change.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--autoenroll` | string | allow\|deny\|none: whether Windows autoenrollment requests the template for it (allow needs `--enroll` allow) |
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--dry-run` | bool | send nothing; show what would change |
+| `--enroll` | string | allow\|deny\|none: whether it may request certificates of the template (a deny wins) |
+| `--name` | string | what admins call the principal (AD's name or a label), shown only; "" removes it |
+| `--remove` | bool | take the principal's entry out |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--sid` | string | the AD security identifier (SID) of the user, group or computer, e.g. S-1-5-21-1004336348-1177238915-682003330-515 |
+| `--type` | string | what the SID names in AD: user, group or computer (needed for a new entry) |
+
+Examples:
+
+```sh
+pkiaas windows template permission update Workstation --sid S-1-5-21-1004336348-1177238915-682003330-515 --type group --name "Domain Computers" --enroll allow --autoenroll allow
+pkiaas windows template permission update Workstation --sid S-1-5-21-1004336348-1177238915-682003330-1104 --type computer --name 'KIOSK01$' --enroll deny --dry-run
+pkiaas windows template permission update f5IK8ghmT0 --sid S-1-5-21-1004336348-1177238915-682003330-515 --remove --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA the template belongs to |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `template` | object | the template |
+| `template.id` | string | the template's ID |
+| `template.name` | string or null | the template's name |
+| `permissions` | object[] | one entry per principal, by SID in numeric order. A user or computer may use the template when an entry for it or one of its groups allows it and none denies it; with no entries, nobody may |
+| `permissions[].sid` | string | the principal's AD security identifier (SID), with an upper-case S- |
+| `permissions[].type` | string | what the SID names in AD: user, group or computer |
+| `permissions[].displayName` | string or null | what admins call the principal (AD's name or a label of their own); shown only, never checked; null for none |
+| `permissions[].enroll` | string | allow: the principal may request certificates of the template through a Kerberos enrollment proxy; deny: it may not, whatever other entries allow (deny wins); none: this entry says nothing about it |
+| `permissions[].autoenroll` | string | allow: Windows autoenrollment requests the template for the principal (it needs enroll allowed too, from this entry or another); deny: it doesn't, whatever other entries allow; none: this entry says nothing about it |
+| `sid` | string | the principal `--sid` named |
+| `action` | string | added: the principal got an entry; changed: its entry changed; removed: its entry was removed; unchanged: nothing to change, so nothing was sent. With `--dry-run`, what would happen |
+| `changes` | object[] | the principal's settings that changed (or would): type, displayName, enroll, autoenroll; from is empty for an added entry, to for a removed one |
+| `changes[].field` | string | the setting, as the result names it |
+| `changes[].from` | string | its value before, as text (lists comma-separated, switches on or off) |
+| `changes[].to` | string | its value after, as from |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and permissions are as they are now |
+
+Side effects:
+
+- adds, changes or removes the principal's entry in the template's Kerberos enrollment permissions on the server; nothing when it is as given already, or with `--dry-run`
+- Windows clients see the change in their next policy answer; the CA's log records it
 
 ## pkiaas windows template revision
 
@@ -7138,9 +8384,8 @@ Every change raises the minor revision, so Windows sees it in its next policy an
 in between, nothing is saved and it fails with windows_changed. Settings already stored change nothing.
 
 Two complete documents, for Windows enrollment through a Kerberos enrollment proxy, the names built from Active
-Directory (a subject from the directory needs a server with Kerberos enrollment). Change commonName, and keep
-periodDays (days before expiry that Windows renews) shorter than the certificates last. A computer certificate, as
-AD CS's Computer template:
+Directory. Change commonName, and keep periodDays (days before expiry that Windows renews) shorter than the
+certificates last. A computer certificate, as AD CS's Computer template:
 
   {
     "template": { "commonName": "KerberosComputer", "subjectType": "computer", "schemaVersion": 4, "supersedes": [] },

@@ -54,9 +54,9 @@ Then provision the HSM:
 
 1. Export the provisioning certificate: run the command in the result (`nextStep` with `--json`), for example `pkiaas ca export --provisioning-certificate --ca "Example HSM Root CA" --out provisioning.crt`. `--format der` saves it as DER instead of PEM.
 2. Give the file to the IoT-HSM agent's provisioning wizard, which takes it as the template for the HSM's own certificate (see [IoT-HSM Configuration](../iot-hsm/configuration.md)).
-3. Import the HSM's certificate on the website ("Import Signed Certificate" on the Manage CAs page), as [IoT-HSM Configuration](../iot-hsm/configuration.md) describes. `pkiaas ca import` doesn't take it yet: for a CA whose key is on an IoT HSM it fails with `ca_on_hsm`.
+3. Import the HSM's certificate, for example with `pkiaas ca import --ca "Example HSM Root CA" --cert hsm.crt`. The first run stores the certificate. Click **Reload** at the top of the IoT-HSM home page, then run the same command again to finish the import. You can also import it on the website, as [IoT-HSM Configuration](../iot-hsm/configuration.md) describes.
 
-The HSM's certificate is imported twice, with an agent restart between. After the first import and until the second, `--provisioning-certificate` exports the HSM's certificate instead. Once the CA is signed, it has no provisioning certificate to export and the command fails with `conflict` (exit code 5). A CA whose key is on the platform has none either (`ca_not_hsm`, exit code 5), and an IoT HSM CA has no CSR (`ca export --csr` fails with `ca_on_hsm`, exit code 5).
+After the first import and until the second, `--provisioning-certificate` exports the HSM's certificate instead. Once the CA is signed, it has no provisioning certificate to export and the command fails with `conflict` (exit code 5). A CA whose key is on the platform has none either (`ca_not_hsm`, exit code 5), and an IoT HSM CA has no CSR (`ca export --csr` fails with `ca_on_hsm`, exit code 5).
 
 ## Import a Signed Certificate
 `pkiaas ca import` imports the certificate another CA signed for a CA made with `--csr-only`, as the website's Import Signed Certificate page does. Once it's imported, the CA is signed and can issue certificates.
@@ -75,10 +75,19 @@ Imported the signed certificate of CA Example Issuing CA (a1B2c3D4e5): the CA is
 - **Missing issuers:** an issuer that neither file holds is fetched by the server from the address in the certificate it issued (Authority Information Access, "CA Issuers"). If it can't be fetched, the command fails with `chain_not_found` (exit code 1): give the signing CA's certificate and those above it, up to the root, with `--chain-file`.
 - **Checked before anything changes:** the certificate must be a CA certificate (basicConstraints CA:TRUE) for the CA's key, valid now, and usable to sign certificates, and its chain must lead to a self-signed root. A certificate that isn't fails with `ca_certificate_refused` (exit code 1), and the message says what to change; usually the signing CA has to sign the CSR again. If the server can't run the check right now, the command fails with `ca_check_unavailable` (exit code 1): run it again in a minute.
 - **What changes:** the certificate becomes the CA's, with its chain; the CA gets its OCSP certificate; the CA's name becomes the certificate's common name; and the CA's log records the import, or why the certificate was refused.
-- **Safe to repeat:** running the command again with the same certificate changes nothing on a signed CA. If an import stopped after the certificate was stored (`ca_import_unfinished`, exit code 1), running it again finishes it. If another import of the same CA ran at the same time (`ca_import_conflict`, exit code 5), check the CA with `pkiaas ca show`. A signed CA's certificate is never replaced (`conflict`).
+- **Safe to repeat:** running the command again with the same certificate changes nothing on a signed CA. If an import stopped after the certificate was stored (`ca_import_unfinished`, exit code 1), running it again finishes it. If another import of the same CA ran at the same time (`ca_import_conflict`, exit code 5), check the CA with `pkiaas ca show`. On a signed CA, a certificate that expires later renews the CA (see [Renew a CA](certificate-authorities.md#renew-a-ca)).
 - **Who can:** importing needs the modify privilege in the CA. You can import 20 CA certificates an hour, refused ones included; beyond that the command fails with `http_429` and says when to try again.
 
 With `--json`, the result is the CA as `pkiaas ca show --json` shows it, with `signed` true.
+
+## Renew a CA
+`pkiaas ca list` marks CAs that expire soon or have expired. How to renew one depends on who issued its certificate.
+
+* **Root CA** - `pkiaas ca renew` creates the new certificate. The CA uses it once you run `pkiaas ca certificate use <SERIAL>`, so you can install it on your devices first. See [Renew a Root CA](../certificate-authorities/renew/root-ca.md).
+* **Intermediate CA** - Export the CSR with `pkiaas ca export --csr`, have the CA that issued it sign it, and import the certificate with `pkiaas ca import`. See [Renew an Intermediate CA](../certificate-authorities/renew/intermediate-ca.md).
+* **Chain of an intermediate CA** - `pkiaas ca chain update` replaces the stored certificates above the CA after one of them was renewed.
+
+`pkiaas ca certificate list` shows the certificates a CA uses and used, and `pkiaas ca certificate export <SERIAL>` saves one of them. On a terminal, `ca renew`, `ca import` and `ca certificate use` ask you to type the name of the CA before they change its certificate. `ca chain update` only asks when the new chain needs your attention, for example because devices get it over SCEP. In a script, look at the result of `--dry-run` first and then add `--yes`.
 
 ## Change a CA's Settings
 `pkiaas ca update` changes the settings of the active CA (or the one `--ca` names), as the website's [Edit CA](../certificate-authorities/edit.md) page does. Only the settings whose flags you give change, and you need the modify privilege in the CA. `pkiaas ca show` lists the settings as they are now.

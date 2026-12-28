@@ -27,3 +27,5 @@ Finally, click "Save Template" to enable the integration.
 
 ## Create and assign SCEP certificate profiles in Intune
 After the integration is enabled, the remainder of the configuration is done in Intune. Follow the steps at [https://learn.microsoft.com/en-us/intune/device-configuration/certificates/scep-profiles](https://learn.microsoft.com/en-us/intune/device-configuration/certificates/scep-profiles){:target="_blank"} to create and assign SCEP certificate profiles in Intune. Be sure to have the template SCEP URL handy while configuring the SCEP certificate profile. See [SCEP Overview](overview.md#scep-url) for help finding the URL for the template.
+
+The SCEP certificate profile names the root certificate of the CA. Before that certificate is renewed, read [Renew a CA Used with Intune](../certificate-authorities/renew/intune.md).
