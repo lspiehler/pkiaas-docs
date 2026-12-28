@@ -54,9 +54,9 @@ Then provision the HSM:
 
 1. Export the provisioning certificate: run the command in the result (`nextStep` with `--json`), for example `pkiaas ca export --provisioning-certificate --ca "Example HSM Root CA" --out provisioning.crt`. `--format der` saves it as DER instead of PEM.
 2. Give the file to the IoT-HSM agent's provisioning wizard, which takes it as the template for the HSM's own certificate (see [IoT-HSM Configuration](../iot-hsm/configuration.md)).
-3. Import the HSM's certificate on the website ("Import Signed Certificate" on the Manage CAs page), as [IoT-HSM Configuration](../iot-hsm/configuration.md) describes. `pkiaas ca import` doesn't take it yet: for a CA whose key is on an IoT HSM it fails with `ca_on_hsm`.
+3. Import the HSM's certificate, for example with `pkiaas ca import --ca "Example HSM Root CA" --cert hsm.crt`. The first run stores the certificate. Click **Reload** at the top of the IoT-HSM home page, then run the same command again to finish the import. You can also import it on the website, as [IoT-HSM Configuration](../iot-hsm/configuration.md) describes.
 
-The HSM's certificate is imported twice, with an agent restart between. After the first import and until the second, `--provisioning-certificate` exports the HSM's certificate instead. Once the CA is signed, it has no provisioning certificate to export and the command fails with `conflict` (exit code 5). A CA whose key is on the platform has none either (`ca_not_hsm`, exit code 5), and an IoT HSM CA has no CSR (`ca export --csr` fails with `ca_on_hsm`, exit code 5).
+After the first import and until the second, `--provisioning-certificate` exports the HSM's certificate instead. Once the CA is signed, it has no provisioning certificate to export and the command fails with `conflict` (exit code 5). A CA whose key is on the platform has none either (`ca_not_hsm`, exit code 5), and an IoT HSM CA has no CSR (`ca export --csr` fails with `ca_on_hsm`, exit code 5).
 
 ## Import a Signed Certificate
 `pkiaas ca import` imports the certificate another CA signed for a CA made with `--csr-only`, as the website's Import Signed Certificate page does. Once it's imported, the CA is signed and can issue certificates.
