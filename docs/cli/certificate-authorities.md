@@ -75,10 +75,19 @@ Imported the signed certificate of CA Example Issuing CA (a1B2c3D4e5): the CA is
 - **Missing issuers:** an issuer that neither file holds is fetched by the server from the address in the certificate it issued (Authority Information Access, "CA Issuers"). If it can't be fetched, the command fails with `chain_not_found` (exit code 1): give the signing CA's certificate and those above it, up to the root, with `--chain-file`.
 - **Checked before anything changes:** the certificate must be a CA certificate (basicConstraints CA:TRUE) for the CA's key, valid now, and usable to sign certificates, and its chain must lead to a self-signed root. A certificate that isn't fails with `ca_certificate_refused` (exit code 1), and the message says what to change; usually the signing CA has to sign the CSR again. If the server can't run the check right now, the command fails with `ca_check_unavailable` (exit code 1): run it again in a minute.
 - **What changes:** the certificate becomes the CA's, with its chain; the CA gets its OCSP certificate; the CA's name becomes the certificate's common name; and the CA's log records the import, or why the certificate was refused.
-- **Safe to repeat:** running the command again with the same certificate changes nothing on a signed CA. If an import stopped after the certificate was stored (`ca_import_unfinished`, exit code 1), running it again finishes it. If another import of the same CA ran at the same time (`ca_import_conflict`, exit code 5), check the CA with `pkiaas ca show`. A signed CA's certificate is never replaced (`conflict`).
+- **Safe to repeat:** running the command again with the same certificate changes nothing on a signed CA. If an import stopped after the certificate was stored (`ca_import_unfinished`, exit code 1), running it again finishes it. If another import of the same CA ran at the same time (`ca_import_conflict`, exit code 5), check the CA with `pkiaas ca show`. On a signed CA, a certificate that expires later renews the CA (see [Renew a CA](certificate-authorities.md#renew-a-ca)).
 - **Who can:** importing needs the modify privilege in the CA. You can import 20 CA certificates an hour, refused ones included; beyond that the command fails with `http_429` and says when to try again.
 
 With `--json`, the result is the CA as `pkiaas ca show --json` shows it, with `signed` true.
+
+## Renew a CA
+`pkiaas ca list` marks CAs that expire soon or have expired. How to renew one depends on who issued its certificate.
+
+* **Root CA** - `pkiaas ca renew` creates the new certificate. The CA uses it once you run `pkiaas ca certificate use <SERIAL>`, so you can install it on your devices first. See [Renew a Root CA](../certificate-authorities/renew/root-ca.md).
+* **Intermediate CA** - Export the CSR with `pkiaas ca export --csr`, have the CA that issued it sign it, and import the certificate with `pkiaas ca import`. See [Renew an Intermediate CA](../certificate-authorities/renew/intermediate-ca.md).
+* **Chain of an intermediate CA** - `pkiaas ca chain update` replaces the stored certificates above the CA after one of them was renewed.
+
+`pkiaas ca certificate list` shows the certificates a CA uses and used, and `pkiaas ca certificate export <SERIAL>` saves one of them. On a terminal, `ca renew`, `ca import` and `ca certificate use` ask you to type the name of the CA before they change its certificate. `ca chain update` only asks when the new chain needs your attention, for example because devices get it over SCEP. In a script, look at the result of `--dry-run` first and then add `--yes`.
 
 ## Change a CA's Settings
 `pkiaas ca update` changes the settings of the active CA (or the one `--ca` names), as the website's [Edit CA](../certificate-authorities/edit.md) page does. Only the settings whose flags you give change, and you need the modify privilege in the CA. `pkiaas ca show` lists the settings as they are now.

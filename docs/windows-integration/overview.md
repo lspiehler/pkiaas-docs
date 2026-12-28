@@ -44,4 +44,6 @@ Computers set up before enrollment policies were introduced used the CA's classi
 6. [Move from the Classic Addresses](move-from-classic-addresses.md), for computers set up before enrollment policies
 7. [Kerberos Enrollment Proxy](kerberos-enrollment-proxy.md), for domain computers and users that log in with Active Directory
 
+Before you renew the CA itself, read [Renew a CA Used for Windows Enrollment](../certificate-authorities/renew/windows-enrollment.md).
+
 If something doesn't work, see [Troubleshooting](troubleshooting.md).
