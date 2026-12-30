@@ -43,6 +43,7 @@ Computers set up before enrollment policies were introduced used the CA's classi
 5. [Autoenrollment and Renewal](autoenrollment-and-renewal.md)
 6. [Move from the Classic Addresses](move-from-classic-addresses.md), for computers set up before enrollment policies
 7. [Kerberos Enrollment Proxy](kerberos-enrollment-proxy.md), for domain computers and users that log in with Active Directory
+8. [TPM, Smart Card and YubiKey Certificates](tpm-and-smart-cards.md), for keys in a TPM or on a smart card, and for smart card logon
 
 Before you renew the CA itself, read [Renew a CA Used for Windows Enrollment](../certificate-authorities/renew/windows-enrollment.md).
 

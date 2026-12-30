@@ -97,6 +97,12 @@ nav:
       - Add the Policy on Windows: windows-integration/add-enrollment-policy.md
       - Request Certificates: windows-integration/request-certificates.md
       - Autoenrollment and Renewal: windows-integration/autoenrollment-and-renewal.md
+      - TPM and Smart Cards:
+          - Overview: windows-integration/tpm-and-smart-cards.md
+          - TPM Keys: windows-integration/tpm-and-smart-cards/tpm.md
+          - Smart Card and YubiKey Certificates: windows-integration/tpm-and-smart-cards/smart-cards.md
+          - Smart Card Logon: windows-integration/tpm-and-smart-cards/smart-card-logon.md
+          - Block a Revoked Smart Card: windows-integration/tpm-and-smart-cards/revoke-smart-card-logon.md
       - Kerberos Enrollment Proxy:
           - Deploy a Proxy: windows-integration/kerberos-enrollment-proxy.md
           - Active Directory: windows-integration/kerberos-proxy/active-directory.md

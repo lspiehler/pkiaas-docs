@@ -17,7 +17,7 @@ Publish it to Active Directory as an enterprise admin, so every domain member tr
 certutil -dspublish -f root.cer RootCA
 ```
 
-You can also add it in a Group Policy object under **Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Public Key Policies -> Trusted Root Certification Authorities**. Only certificates used to log in to Active Directory, such as smart card or certificate logon, also need `certutil -dspublish -f root.cer NTAuthCA`. Enrollment through the proxy doesn't need it. Both are lasting changes to the forest. `-dspublish … RootCA` also adds the certificate to the **AIA** container. To take it away later, delete the CA's entry from both as an enterprise admin:
+You can also add it in a Group Policy object under **Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Public Key Policies -> Trusted Root Certification Authorities**. Only certificates used to log in to Active Directory, such as smart card or certificate logon, also need `certutil -dspublish -f root.cer NTAuthCA`. See [Smart Card Logon](../tpm-and-smart-cards/smart-card-logon.md). Enrollment through the proxy doesn't need it. Both are lasting changes to the forest. `-dspublish … RootCA` also adds the certificate to the **AIA** container. To take it away later, delete the CA's entry from both as an enterprise admin:
 
 ```powershell
 $pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNamingContext
