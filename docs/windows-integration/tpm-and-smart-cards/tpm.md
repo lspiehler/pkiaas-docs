@@ -54,4 +54,4 @@ An ECDSA key can sign but can't encrypt. Two settings on two different pages mus
 
 In the file for `pkiaas windows template update`, `key.purpose` is `signature`, `key.algorithm` is `ECDSA_P256` or `ECDSA_P384`, and `key.size` is `null`.
 
-ECDSA_P256 was tested outside a domain with enrollment and renewal with a new key, and ECDSA_P384 with enrollment only. Before you choose ECDSA, check that the programs that use the certificate accept it.
+Before you choose ECDSA, check that the programs that use the certificate accept it.

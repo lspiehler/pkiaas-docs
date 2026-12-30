@@ -11,7 +11,7 @@ Turn on this setting in a Group Policy object that applies to the computers.
 
 Without it, Windows signs the user in with the logon it remembers and asks the domain controller afterwards. A user with a revoked card then still reaches the desktop, but gets no Kerberos tickets for the network.
 
-You can also check **Revoke on renewal** for the user template on the policy's **Templates** tab. Each renewal then revokes the certificate it replaces, so you have only one to revoke when a card is lost. This wasn't tested with a smart card.
+You can also check **Revoke on renewal** for the user template on the policy's **Templates** tab. Each renewal then revokes the certificate it replaces, so you have only one to revoke when a card is lost.
 
 ## When a card is lost
 1. If nobody may sign in with the account, disable it in Active Directory.
@@ -54,4 +54,4 @@ You can also check **Revoke on renewal** for the user template on the policy's *
 * **Security log** - Event 4768 with result code `0x3E` means that the domain controller refused the certificate. The event is logged only after you turn it on as in [Check](smart-card-logon.md#6-check).
 * **System log** - Event 21 from Kerberos-Key-Distribution-Center says "The certificate is revoked."
 
-How long a domain controller really keeps an answer wasn't tested, so delete the answers instead of waiting. The Group Policy setting was tested through the registry value it writes. Disabling the account and signing in offline weren't tested with PKIaaS.io certificates either. Both are standard Windows behavior.
+Delete the remembered answers instead of waiting for them to expire.

@@ -70,7 +70,7 @@ Click "Save". The **Security** tab appears after the first save.
 
 6. Run `Restart-Service kdc` so that the domain controller uses the certificate at once.
 
-These steps were tested on a domain controller that had no other certificate for this. If yours already has one from AD CS, it may keep using that one. This works too, as long as your computers trust its issuer.
+If a domain controller already has a certificate for this from AD CS, it may keep using that one. This works too, as long as your computers trust its issuer.
 
 A domain controller without a usable certificate logs event 19 or 29 from Kerberos-Key-Distribution-Center in its **System** log.
 
@@ -107,5 +107,3 @@ Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4768 } -MaxEvents 20
 ```
 
 Event 4768 with result code `0x0` and pre-authentication type 16 is a successful smart card logon. It shows the issuer and serial number of the user's certificate.
-
-These steps were tested with a root CA that issues the certificates itself. An intermediate CA wasn't tested.

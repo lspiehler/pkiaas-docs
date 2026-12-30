@@ -17,16 +17,24 @@ Publish it to Active Directory as an enterprise admin, so every domain member tr
 certutil -dspublish -f root.cer RootCA
 ```
 
-You can also add it in a Group Policy object under **Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Public Key Policies -> Trusted Root Certification Authorities**. Only certificates used to log in to Active Directory, such as smart card or certificate logon, also need `certutil -dspublish -f root.cer NTAuthCA`. See [Smart Card Logon](../tpm-and-smart-cards/smart-card-logon.md). Enrollment through the proxy doesn't need it. These are lasting changes to the forest. `-dspublish … RootCA` also adds the certificate to the **AIA** container. To take it away later, delete the CA's entry from both containers as an enterprise admin:
+You can also add it in a Group Policy object under **Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Public Key Policies -> Trusted Root Certification Authorities**. Only certificates used to log in to Active Directory, such as smart card or certificate logon, also need `certutil -dspublish -f root.cer NTAuthCA`. See [Smart Card Logon](../tpm-and-smart-cards/smart-card-logon.md). Enrollment through the proxy doesn't need it. These are lasting changes to the forest. `-dspublish … RootCA` also adds the certificate to the **AIA** container. To take it away later, delete the CA's entry from both containers as an enterprise admin. `<CA name>` is the name in the CA's certificate.
 
 ```powershell
 $pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNamingContext
 foreach ($c in 'Certification Authorities', 'AIA') { ([ADSI]"LDAP://CN=<CA name>,CN=$c,$pks").DeleteTree() }
 ```
 
-If you also published it to `NTAuthCA`, remove it there too. Otherwise certificates from the CA can still log in. Run `pkiview.msc` from the AD CS management tools, right-click **Enterprise PKI**, select **Manage AD Containers**, and remove the CA's certificate on the **NTAuthCertificates** tab. Don't delete the NTAuthCertificates object itself, because it holds the certificates of all your CAs. This removal wasn't tested.
+If you also published it to `NTAuthCA`, remove it there too. Otherwise certificates from the CA can still log in. The first command lists the CAs, and the second removes the one with this thumbprint. The other CAs stay.
 
-To check, run `certutil -enterprise -verifystore Root <the CA's serial or name>` on a domain member after its first autoenrollment in step 3 below. Windows fetches the certificates from AD at that point, not at `gpupdate`.
+```powershell
+$nt = "ldap:///CN=NTAuthCertificates,${pks}?cACertificate?base?objectClass=certificationAuthority"
+certutil -store $nt
+certutil -delstore $nt <the CA's thumbprint>
+```
+
+Then run `gpupdate /force` on the domain controllers.
+
+To check that a domain member trusts the CA, run `certutil -enterprise -verifystore Root <the CA's serial or name>` on a domain member after its first autoenrollment in step 3 below. Windows fetches the certificates from AD at that point, not at `gpupdate`.
 
 ## 2. Give domain members the address
 The Kerberos CEP URL is `https://<proxy name>/policies/<policy ID>/cep`. `pkiaas windows policy show <policy>` lists it, and so does the policy's **Connection** tab on PKIaaS.io.

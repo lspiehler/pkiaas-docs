@@ -50,7 +50,7 @@ Windows checks at sign-in and then every 8 hours. When a certificate is needed o
 3. Click **Enroll** and enter the PIN once.
 4. Click **Finish**.
 
-The notification is easy to miss. It stays for about 7 seconds and isn't kept in the notification center, and it comes back at the next check. Tell your users what it looks like. To show it again at once, run `certutil -user -pulse` as the user.
+The notification is easy to miss. It stays for about 7 seconds and isn't kept in the notification center, and it comes back at the next check. Windows doesn't show it while **Do not disturb** is on. Tell your users what it looks like. To show it again at once, run `certutil -user -pulse` as the user.
 
 **Note:** Get the first certificate this way too, and not with `Get-Certificate`. Windows doesn't renew a card certificate that was requested with `Get-Certificate`. It enrolls a second one next to it.
 
@@ -85,7 +85,7 @@ certreq -user -enroll -policyserver <CERTIFICATE_CEP_URL> -cert <thumbprint> ren
 2. Enter the PIN.
 3. Click **Enroll**, then **Finish**.
 
-This was tested with a new key for each renewal. The new key takes another slot on the YubiKey, and the old key stays on it.
+A renewal with a new key takes another slot on the YubiKey, and the old key stays on it.
 
 If the template doesn't allow key-based renewal, Windows first shows an error with `0x800b0110`. Click **Continue** and choose the certificate again, and the renewal goes on. The same error appears when the certificate isn't in its **Renewal period** yet. The CA's log then says when the period starts.
 
