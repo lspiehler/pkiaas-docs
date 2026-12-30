@@ -12,6 +12,7 @@ Log in to PKIaaS.io, choose the CA in the top bar and navigate to **Windows (CEP
 | Tab | Field | Value | In the file |
 | --- | --- | --- | --- |
 | General | **For** | Computers | `template.subjectType` is `computer` |
+| General | **Compatibility** | Windows Server 2008 or later | `template.schemaVersion` is `3` or `4` |
 | Request Handling | **Allow private key to be exported** | Unchecked | `key.exportable` is `false` |
 | Request Handling | **Allow autoenrollment** | Checked | `enrollment.autoenroll` is `true` |
 | Cryptography | **Provider category** | Key Storage Provider | `key.providerCategory` is `ksp` |
@@ -24,8 +25,8 @@ Click "Save", and add the template to your enrollment policy on the policy's **T
 When the key is allowed to be exported, enrollment fails on the computer with `NTE_NOT_SUPPORTED 0x80090029` and no request reaches PKIaaS.io.
 
 ## 2. Enroll
-* **On a domain** - Use the [Kerberos enrollment proxy](../kerberos-enrollment-proxy.md). In the template's Windows settings, choose **Build from this Active Directory information** on the **Subject Name** tab and check **DNS name** under the alternate subject name. On the **Security** tab, allow **Enroll** and **Autoenroll** for the group of computers, such as **Domain Computers**. Windows then gets the first certificate and every renewal on its own.
-* **Outside a domain** - Choose **Supply in the request** on the **Subject Name** tab and follow [Autoenrollment and Renewal](../autoenrollment-and-renewal.md#computers). You request the first certificate by hand, and Windows renews it on its own.
+* **On a domain** - Use the [Kerberos enrollment proxy](../kerberos-enrollment-proxy.md). In the template's Windows settings, choose **Build from this Active Directory information** on the **Subject Name** tab and check **DNS name** under the alternate subject name. Click "Save". On the **Security** tab, allow **Enroll** and **Autoenroll** for the group of computers, such as **Domain Computers**. Windows then gets the first certificate and every renewal on its own.
+* **Outside a domain** - Choose **Supply in the request** on the **Subject Name** tab, click "Save" and follow [Autoenrollment and Renewal](../autoenrollment-and-renewal.md#computers). You request the first certificate by hand, and Windows renews it on its own. The names come from the request here, so don't use a CA that Active Directory trusts for [Smart Card Logon](smart-card-logon.md#1-trust-the-ca-in-active-directory).
 
 With RSA keys, renewal works with a new key and with **Renew with the same key** checked. Outside a domain it also works with and without **Allow key based renewal**. A new key is made in the TPM too.
 

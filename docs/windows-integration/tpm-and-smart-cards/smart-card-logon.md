@@ -11,17 +11,22 @@ With smart card logon, users sign in to Windows with a smart card or YubiKey and
 * Domain controllers and computers that can reach the CA's OCSP and CRL addresses, because they check whether certificates are revoked.
 
 ## 1. Trust the CA in Active Directory
-Active Directory must trust the CA twice, once as a root and once for logons. Export the CA's certificate and publish it as an enterprise admin. This is done once per forest.
+Active Directory must trust the CA twice, once as a root and once for logons. This is done once per forest. Export the CA's certificate where you use the CLI.
 
 ```
 pkiaas ca export --ca "Example CA" --format der --out root.cer
+```
+
+Copy the file to a computer in the domain and publish it there as an enterprise admin.
+
+```
 certutil -dspublish -f root.cer RootCA
 certutil -dspublish -f root.cer NTAuthCA
 ```
 
 `NTAuthCA` must get the certificate of the CA that issues the user certificates. Then run `gpupdate /force` on the domain controllers and the computers.
 
-**Note:** From now on, a certificate from this CA can sign in to your domain as the account it names. Don't let people enroll for a template of this CA that takes its names from the request and has **Client Authentication** or **Smart Card Logon**, because they could ask for a certificate in someone else's name.
+**Note:** From now on, a certificate from this CA can sign in to your domain as the account it names, even as a domain admin. Make sure that nobody you don't trust with that can get a certificate with a name of their choice from this CA. That includes Windows templates with **Supply in the request**, public certificate requests, SCEP, and certificates requested on the website or with the CLI. The dangerous certificates are those with **Client Authentication**, **Smart Card Logon**, PKINIT Client Authentication or Any Purpose, and those without an extended key usage. The safest choice is a CA that you use only for this domain.
 
 ## 2. Give the domain controllers a certificate
 A domain controller needs its own certificate before it accepts smart cards.
@@ -44,9 +49,11 @@ Navigate to **Windows (CEP/CES) -> Templates**, add Windows settings to the temp
 | Cryptography | **Providers** | Only **Microsoft Software Key Storage Provider** |
 | Subject Name | **Build from this Active Directory information** | **DNS name** checked under the alternate subject name |
 
+Click "Save". The **Security** tab appears after the first save.
+
 ### Enroll the domain controllers
 1. On the template's **Security** tab, allow **Enroll** and **Autoenroll** for the **Domain Controllers** group.
-2. Add the template to an enrollment policy that allows Kerberos logins.
+2. Add the template to an enrollment policy that allows Kerberos logins. If your domain controllers already use a policy, add it to that one, because the commands for the next step set only one policy per computer.
 3. Give the domain controllers the policy's Kerberos address and turn on autoenrollment. See [Group Policy and Autoenrollment](../kerberos-proxy/group-policy.md#2-give-domain-members-the-address), and use a Group Policy object that applies to the domain controllers.
 4. On each domain controller, run these commands in PowerShell as administrator.
 
@@ -73,8 +80,11 @@ Use a separate certificate template for the users. On its **Key Usage** tab, che
 Then set up its Windows settings as in [Smart Card and YubiKey Certificates](smart-cards.md#2-set-up-the-template), including the steps under [On a domain](smart-cards.md#on-a-domain). On the **Subject Name** tab, set these fields so that the domain controller can find the user's account.
 
 * **Build from this Active Directory information** - Choose it.
+* **DNS name** - Uncheck it. Users don't have one and enrollment fails with it.
 * **User principal name (UPN)** - Check it.
 * **Add the security identifier (SID) extension for strong mapping** - Check it.
+
+Click "Save" when you are done.
 
 ## 4. Prepare the computers
 Install the [card's driver](smart-cards.md#1-install-the-cards-driver) on every computer where users sign in with the card. The **Smart Card** service must be running.

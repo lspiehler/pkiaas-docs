@@ -31,7 +31,7 @@ The **Windows (CEP/CES) -> Issuances** page lists the certificates Windows clien
 2. **Autoenrollment is on**: `Get-CertificateAutoEnrollmentPolicy -Scope Applied -context Machine` says `Enabled`.
 3. **The certificate is still valid**: an expired certificate can't log in for its renewal. Request a new one by hand (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#1-get-the-first-certificate)).
 4. **The policy allows it**: **Client certificate** logins on the policy's **General** tab (and **Key-based renewal** if the template allows it), and port 4433 reachable from the client.
-5. **What Windows did**: run `certutil -pulse` (as the user, `certutil -user -pulse`) and read the **Application** event log. Events 64 and 65 say the policy was loaded and which certificate logged in, 20 that a certificate was renewed; 67, 68 and 15 say loading the policy failed, with the reason. Events 82, 80, 76 and 13 mean the enrollment server refused the request: the CA log says why. Windows logs only failures unless this value is set, as administrator:
+5. **What Windows did**: run `certutil -pulse` (as the user, `certutil -user -pulse`) and read the **Application** event log. Events 64 and 65 say the policy was loaded and which certificate logged in, 20 that a certificate was renewed; 67, 68 and 15 say loading the policy failed, with the reason. Events 82, 80, 76 and 13 mean the enrollment server refused the request: the CA log says why. With `NTE_SILENT_CONTEXT` in them, nothing reached the server. Windows logs only failures unless this value is set, as administrator:
 
     ```powershell
     New-Item HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment -Force | Out-Null

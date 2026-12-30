@@ -17,12 +17,14 @@ Publish it to Active Directory as an enterprise admin, so every domain member tr
 certutil -dspublish -f root.cer RootCA
 ```
 
-You can also add it in a Group Policy object under **Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Public Key Policies -> Trusted Root Certification Authorities**. Only certificates used to log in to Active Directory, such as smart card or certificate logon, also need `certutil -dspublish -f root.cer NTAuthCA`. See [Smart Card Logon](../tpm-and-smart-cards/smart-card-logon.md). Enrollment through the proxy doesn't need it. Both are lasting changes to the forest. `-dspublish … RootCA` also adds the certificate to the **AIA** container. To take it away later, delete the CA's entry from both as an enterprise admin:
+You can also add it in a Group Policy object under **Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Public Key Policies -> Trusted Root Certification Authorities**. Only certificates used to log in to Active Directory, such as smart card or certificate logon, also need `certutil -dspublish -f root.cer NTAuthCA`. See [Smart Card Logon](../tpm-and-smart-cards/smart-card-logon.md). Enrollment through the proxy doesn't need it. These are lasting changes to the forest. `-dspublish … RootCA` also adds the certificate to the **AIA** container. To take it away later, delete the CA's entry from both containers as an enterprise admin:
 
 ```powershell
 $pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNamingContext
 foreach ($c in 'Certification Authorities', 'AIA') { ([ADSI]"LDAP://CN=<CA name>,CN=$c,$pks").DeleteTree() }
 ```
+
+If you also published it to `NTAuthCA`, remove it there too. Otherwise certificates from the CA can still log in. Run `pkiview.msc` from the AD CS management tools, right-click **Enterprise PKI**, select **Manage AD Containers**, and remove the CA's certificate on the **NTAuthCertificates** tab. Don't delete the NTAuthCertificates object itself, because it holds the certificates of all your CAs.
 
 To check, run `certutil -enterprise -verifystore Root <the CA's serial or name>` on a domain member after its first autoenrollment in step 3 below. Windows fetches the certificates from AD at that point, not at `gpupdate`.
 

@@ -29,7 +29,7 @@ A computer or user can have several certificates from the same CA, for example o
 Outside a domain, Windows logs in with the oldest valid certificate it has from the CA and tries no other. That login renews every certificate of the policy that is due. Keep these points in mind.
 
 * **Use one template per certificate** - Windows keeps one certificate per template. When two certificates come from the same template, renewing one of them removes both old ones, and the name of the other one is lost.
-* **Use one policy per computer** - The login doesn't renew certificates that came from another policy of the same CA.
+* **Use one policy per computer** - When the oldest certificate came from another policy of the same CA, Windows usually can't log in with it, and then nothing from that CA renews through this policy. This wasn't tested on Windows.
 * **Delete revoked certificates** - When the oldest certificate is revoked, Windows can't log in and nothing from that CA renews on the computer. The CA's log names the certificate. Delete it from the **Personal** store and the next check renews the others.
 * **Renew smart cards by hand** - A certificate on a smart card isn't renewed when another certificate logs in.
 
