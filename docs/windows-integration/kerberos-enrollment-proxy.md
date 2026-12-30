@@ -48,6 +48,7 @@ To check, run `certutil -pulse` on a domain member, and `pkiaas windows issuance
 
 ## More
 * **High availability** - Run several proxies behind a load balancer, or several policy servers. See [High availability](kerberos-proxy/high-availability.md).
+* **TPM and smart cards** - Keep keys in a TPM or on a smart card, and sign in to Windows with the card. See [TPM, Smart Card and YubiKey Certificates](tpm-and-smart-cards.md).
 * **Troubleshooting** - The proxy's events and what clients show are in [Troubleshooting](kerberos-proxy/troubleshooting.md).
 * **Update** - Open PowerShell with **Run as administrator** and run `windows-enrollment-proxy.exe update`. It installs the newest version PKIaaS.io offers after checking its SHA-256. `update --check` only reports.
 * **Uninstall** - Uninstall the proxy in **Settings -> Apps**. This unregisters it, deletes its keys, settings and firewall rule, and disables it on PKIaaS.io. Versions 0.4.0 to 0.5.2 can't be uninstalled there and say that only an administrator can remove the proxy, even if you are one. To uninstall one of those, open PowerShell with **Run as administrator** and run:

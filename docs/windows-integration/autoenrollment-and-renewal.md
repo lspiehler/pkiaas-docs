@@ -151,7 +151,7 @@ User certificates work the same way. On a computer that isn't joined to a domain
 
 3. **Autoenrollment for users**, as administrator: `Set-CertificateAutoEnrollmentPolicy -EnableAll -context User`. Then, as the user: `gpupdate /target:user /force`.
 
-`Get-CertificateEnrollmentPolicyServer -Scope All -context User`, run as the user, lists the client certificate address. `certutil -user -pulse`, run as the user, renews now when the certificate is due. User autoenrollment runs only while the user is logged on.
+`Get-CertificateEnrollmentPolicyServer -Scope All -context User`, run as the user, lists the client certificate address. `certutil -user -pulse`, run as the user, renews now when the certificate is due. User autoenrollment runs only while the user is logged on. A certificate on a smart card or YubiKey needs the PIN and doesn't renew this way. See [TPM, Smart Card and YubiKey Certificates](tpm-and-smart-cards.md).
 
 ## Change a credential's password
 Click **New password** on the policy's **Credentials** tab (or `pkiaas windows credential update <ID> --policy <policy> --new-secret --out <file>`). The old password stops working at once: logins with it are refused with `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005`, and the CA log says `wrong password for credential "<name>"`.

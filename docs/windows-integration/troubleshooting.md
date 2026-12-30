@@ -23,7 +23,7 @@ The **Windows (CEP/CES) -> Issuances** page lists the certificates Windows clien
 | `WS_E_ENDPOINT_ACCESS_DENIED 0x803d0005` | A wrong username or password, or a refused key-based renewal. Read the CA log for which. |
 | `CERT_E_WRONG_USAGE 0x800b0110` | A key-based renewal the template doesn't allow, or one made before the certificate's renewal period. |
 | `WS_E_ENDPOINT_UNREACHABLE 0x803d0010`, WinHttp 12029 | The address can't be reached: check the address, DNS, firewalls and proxies. For client certificate logins, port 4433 must be reachable. |
-| `NTE_SILENT_CONTEXT 0x80090022` | Autoenrollment can't log in to a username and password address: Windows keeps no password for it. Add the policy's client certificate address (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md)). |
+| `NTE_SILENT_CONTEXT 0x80090022` | Autoenrollment can't log in to a username and password address: Windows keeps no password for it. Add the policy's client certificate address (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md)). With a smart card, Windows can't ask for the PIN. See [TPM, Smart Card and YubiKey Certificates](tpm-and-smart-cards.md). |
 | `ERROR_NO_SUCH_DOMAIN 0x8007054b` | Normal on a computer that isn't joined to a domain, and harmless. |
 
 ## Renewals stop
@@ -31,7 +31,7 @@ The **Windows (CEP/CES) -> Issuances** page lists the certificates Windows clien
 2. **Autoenrollment is on**: `Get-CertificateAutoEnrollmentPolicy -Scope Applied -context Machine` says `Enabled`.
 3. **The certificate is still valid**: an expired certificate can't log in for its renewal. Request a new one by hand (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md#1-get-the-first-certificate)).
 4. **The policy allows it**: **Client certificate** logins on the policy's **General** tab (and **Key-based renewal** if the template allows it), and port 4433 reachable from the client.
-5. **What Windows did**: run `certutil -pulse` (as the user, `certutil -user -pulse`) and read the **Application** event log. Events 64 and 65 say the policy was loaded and which certificate logged in, 20 that a certificate was renewed; 67, 68 and 15 say loading the policy failed, with the reason. Events 82, 80, 76 and 13 mean the enrollment server refused the request: the CA log says why. Windows logs only failures unless this value is set, as administrator:
+5. **What Windows did**: run `certutil -pulse` (as the user, `certutil -user -pulse`) and read the **Application** event log. Events 64 and 65 say the policy was loaded and which certificate logged in, 20 that a certificate was renewed; 67, 68 and 15 say loading the policy failed, with the reason. Events 82, 80, 76 and 13 mean the enrollment server refused the request: the CA log says why. With `NTE_SILENT_CONTEXT` in them, nothing reached the server. Windows logs only failures unless this value is set, as administrator:
 
     ```powershell
     New-Item HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment -Force | Out-Null

@@ -10,3 +10,5 @@ All that is required to use a YubiKey as an HSM with IoT-HSM is to plug it into 
 ![YubiKey on IoT-HSM home page](../images/yubikey.png)
 
 Next, see the [configuration documentation](configuration.md) to continue configuring the YubiKey with IoT-HSM.
+
+This page is about the key of a certificate authority. For user certificates on a YubiKey and smart card logon to Windows, see [TPM, Smart Card and YubiKey Certificates](../windows-integration/tpm-and-smart-cards.md).
