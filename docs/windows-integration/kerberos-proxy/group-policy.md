@@ -24,7 +24,7 @@ $pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNami
 foreach ($c in 'Certification Authorities', 'AIA') { ([ADSI]"LDAP://CN=<CA name>,CN=$c,$pks").DeleteTree() }
 ```
 
-If you also published it to `NTAuthCA`, remove it there too. Otherwise certificates from the CA can still log in. Run `pkiview.msc` from the AD CS management tools, right-click **Enterprise PKI**, select **Manage AD Containers**, and remove the CA's certificate on the **NTAuthCertificates** tab. Don't delete the NTAuthCertificates object itself, because it holds the certificates of all your CAs.
+If you also published it to `NTAuthCA`, remove it there too. Otherwise certificates from the CA can still log in. Run `pkiview.msc` from the AD CS management tools, right-click **Enterprise PKI**, select **Manage AD Containers**, and remove the CA's certificate on the **NTAuthCertificates** tab. Don't delete the NTAuthCertificates object itself, because it holds the certificates of all your CAs. This removal wasn't tested.
 
 To check, run `certutil -enterprise -verifystore Root <the CA's serial or name>` on a domain member after its first autoenrollment in step 3 below. Windows fetches the certificates from AD at that point, not at `gpupdate`.
 
