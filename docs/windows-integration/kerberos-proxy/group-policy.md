@@ -24,9 +24,10 @@ $pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNami
 foreach ($c in 'Certification Authorities', 'AIA') { ([ADSI]"LDAP://CN=<CA name>,CN=$c,$pks").DeleteTree() }
 ```
 
-If you also published it to `NTAuthCA`, remove it there too. Otherwise certificates from the CA can still log in. The first command lists the CAs, and the second removes the one with this thumbprint. The other CAs stay.
+If you also published it to `NTAuthCA`, remove it there too. Otherwise certificates from the CA can still log in. `-store` lists the CAs, and `-delstore` removes the one with this thumbprint. The other CAs stay.
 
 ```powershell
+$pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNamingContext
 $nt = "ldap:///CN=NTAuthCertificates,${pks}?cACertificate?base?objectClass=certificationAuthority"
 certutil -store $nt
 certutil -delstore $nt <the CA's thumbprint>

@@ -32,24 +32,14 @@ certutil -dspublish -f root.cer NTAuthCA
 A domain controller needs its own certificate before it accepts smart cards.
 
 ### The certificate template
-Navigate to **Certificate Templates -> Manage Templates**, and create a template or edit one. Set these fields on the **Key Usage** tab.
+1. Navigate to **Certificate Templates -> Create Template** and enter a name.
+2. Choose **Domain Controller** as the "Starter Template" and click "Create Template".
+3. Navigate to **Windows (CEP/CES) -> Templates**, click "Add", choose the new template and click "Continue".
+4. The Windows settings are already filled in for domain controllers. Click "Save".
 
-* **Key Usage** - Check **Digital Signature** and **Key Encipherment**.
-* **Extended Key Usage** - Check **Client Authentication**, **Server Authentication** and **Smart Card Logon**.
-* **Custom EKU OIDs** - Enter `1.3.6.1.5.2.3.5`, which is KDC Authentication.
+The **Security** tab appears after the first save.
 
-### Its Windows settings
-Navigate to **Windows (CEP/CES) -> Templates**, add Windows settings to the template and set these fields. The file for a computer certificate in [With the command line](../windows-template-settings.md#with-the-command-line) is a good start.
-
-| Tab | Field | Value |
-| --- | --- | --- |
-| General | **For** | Computers |
-| Request Handling | **Allow autoenrollment** | Checked |
-| Cryptography | **Algorithm name** and **Minimum key size** | RSA, 2048 |
-| Cryptography | **Providers** | Only **Microsoft Software Key Storage Provider** |
-| Subject Name | **Build from this Active Directory information** | **DNS name** checked under the alternate subject name |
-
-Click "Save". The **Security** tab appears after the first save.
+If you use your own template instead, check **Digital Signature** and **Key Encipherment** on its **Key Usage** tab. Under **Extended Key Usage**, check **Client Authentication**, **Server Authentication** and **Smart Card Logon**, and enter `1.3.6.1.5.2.3.5`, which is KDC Authentication, under **Custom EKU OIDs**. The Windows settings are then filled in the same way, unless the template already has some or sets its own subject.
 
 ### Enroll the domain controllers
 1. On the template's **Security** tab, allow **Enroll** and **Autoenroll** for the **Domain Controllers** group.
@@ -75,16 +65,17 @@ If a domain controller already has a certificate for this from AD CS, it may kee
 A domain controller without a usable certificate logs event 19 or 29 from Kerberos-Key-Distribution-Center in its **System** log.
 
 ## 3. Set up the user template
-Use a separate certificate template for the users. On its **Key Usage** tab, check **Digital Signature** and **Key Encipherment**, and under **Extended Key Usage** check **Client Authentication** and **Smart Card Logon**.
+Use a separate certificate template for the users.
 
-Then set up its Windows settings as in [Smart Card and YubiKey Certificates](smart-cards.md#2-set-up-the-template), including the steps under [On a domain](smart-cards.md#on-a-domain). On the **Subject Name** tab, set these fields so that the domain controller can find the user's account.
+1. Navigate to **Certificate Templates -> Create Template** and enter a name.
+2. Choose **Smart Card Logon** as the "Starter Template" and click "Create Template".
+3. Navigate to **Windows (CEP/CES) -> Templates**, click "Add", choose the new template and click "Continue".
+4. The Windows settings are already filled in for users with a smart card or YubiKey. The certificate gets the user's UPN and security identifier (SID) from Active Directory, so that the domain controller can find the account. Click "Save".
+5. On the **Security** tab, allow **Enroll** and **Autoenroll** for the group of users who have a card.
+6. Add the template to an enrollment policy that allows Kerberos logins.
+7. Give the users the policy's Kerberos address and turn on autoenrollment under **User Configuration**. See [Group Policy and Autoenrollment](../kerberos-proxy/group-policy.md#2-give-domain-members-the-address).
 
-* **Build from this Active Directory information** - Choose it.
-* **DNS name** - Uncheck it. Users don't have one and enrollment fails with it.
-* **User principal name (UPN)** - Check it.
-* **Add the security identifier (SID) extension for strong mapping** - Check it.
-
-Click "Save" when you are done.
+If you use your own template instead, check **Digital Signature** and **Key Encipherment** on its **Key Usage** tab, and **Client Authentication** and **Smart Card Logon** under **Extended Key Usage**. The Windows settings are then filled in the same way, unless the template already has some or sets its own subject.
 
 ## 4. Prepare the computers
 Install the [card's driver](smart-cards.md#1-install-the-cards-driver) on every computer where users sign in with the card. The **Smart Card** service must be running.

@@ -32,7 +32,7 @@ You can also check **Revoke on renewal** for the user template on the policy's *
     Start-ScheduledTask -TaskName ClearRevocationCache
     ```
 
-    After a few seconds, check that it worked and remove the task. `LastTaskResult` should be `0`.
+    After a few seconds, check that the task ran and remove it. `LastTaskResult` should be `0`, which is the result of the last of the three commands.
 
     ```powershell
     Get-ScheduledTaskInfo -TaskName ClearRevocationCache

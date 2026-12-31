@@ -34,7 +34,7 @@ The **Windows (CEP/CES) -> Issuances** page lists the certificates Windows clien
 5. **What Windows did**: run `certutil -pulse` (as the user, `certutil -user -pulse`) and read the **Application** event log. Events 64 and 65 say the policy was loaded and which certificate logged in, 20 that a certificate was renewed; 67, 68 and 15 say loading the policy failed, with the reason. Events 82, 80, 76 and 13 mean the enrollment server refused the request: the CA log says why. With `NTE_SILENT_CONTEXT` in them, nothing reached the server. Windows logs only failures unless this value is set, as administrator:
 
     ```powershell
-    New-Item HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment -Force | Out-Null
+    if (-not (Test-Path HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment)) { New-Item HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment | Out-Null }
     Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Cryptography\AutoEnrollment -Name AEEventLogLevel -Value 0 -Type DWord
     ```
 
