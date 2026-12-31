@@ -30,7 +30,7 @@ If you also published it to `NTAuthCA`, remove it there too. Otherwise certifica
 $pks = 'CN=Public Key Services,CN=Services,' + (Get-ADRootDSE).configurationNamingContext
 $nt = "ldap:///CN=NTAuthCertificates,${pks}?cACertificate?base?objectClass=certificationAuthority"
 certutil -store $nt
-certutil -delstore $nt <the CA's thumbprint>
+certutil -delstore $nt '<thumbprint of the CA>'
 ```
 
 Then run `gpupdate /force` on the domain controllers.
