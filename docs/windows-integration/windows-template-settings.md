@@ -9,7 +9,7 @@ To manage Windows settings, log in to PKIaaS.io, choose the CA in the top bar an
 ![Windows Templates list](../images/win-templates-list.png)
 
 ## Add Windows settings to a template
-Click "Add", choose the template and click "Continue". Its settings page opens with suggested settings; nothing is saved until you click "Save". The template gets its OID on the first save.
+Click "Add", choose the template and click "Continue". Its settings page opens with suggested settings, which fit smart card users or domain controllers if you made the template from the **Smart Card Logon** or **Domain Controller** starter. Nothing is saved until you click "Save". The template gets its OID on the first save.
 
 Every save is tried first by signing a test certificate with a throwaway CA, so settings that would break issuing are refused when they are saved, with what is wrong and how to fix it. A save raises the template's minor revision.
 

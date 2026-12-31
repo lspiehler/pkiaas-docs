@@ -7950,13 +7950,15 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment, or for a template with the usage Smart Card Logon or KDC Authentication those of a smart card user or a domain controller; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
 | `validityDays` | integer or null | how many days the template makes certificates valid for; null when it sets none in days. While validityLimitDays is set, certificates are valid for at most that many days |
 | `validityLimitDays` | integer or null | the most days certificates are valid for while no subscription covers the CA, when that is fewer than validityDays (or the template has no day count); null when the limit shortens nothing. A CA's owner subscribes from their profile page |
 | `renewalWarning` | string or null | set while validityLimitDays shortens the template's certificates and the renewal period is at least as long as they are valid: Windows then renews them by its own rule, near the end of their life. A warning: the settings are saved and offered; null otherwise |
+| `smartCardWarning` | string or null | set while a user template has autoenrollment on, one of Microsoft's smart card providers first in key.providers and enrollment.userInteraction off: Windows can't ask for the PIN then, so automatic enrollment and renewal fail and the user sees nothing. A warning: the settings are saved and offered; null otherwise |
+| `keySizeWarning` | string or null | set while Microsoft's TPM provider is first in key.providers and key.size is over 2048 bits (RSA): with many TPMs Windows then makes a 2048-bit key without an error, and the certificate is issued with it. A warning: the settings are saved and offered; null otherwise |
 | `deleted` | boolean | true: the template's Windows settings are removed (it keeps its OID); Windows isn't offered it any more. settings are the ones removed (settingsSaved true), or for settings removed already the ones to start from (settingsSaved false) |
 
 Side effects:
@@ -8228,13 +8230,15 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment, or for a template with the usage Smart Card Logon or KDC Authentication those of a smart card user or a domain controller; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
 | `validityDays` | integer or null | how many days the template makes certificates valid for; null when it sets none in days. While validityLimitDays is set, certificates are valid for at most that many days |
 | `validityLimitDays` | integer or null | the most days certificates are valid for while no subscription covers the CA, when that is fewer than validityDays (or the template has no day count); null when the limit shortens nothing. A CA's owner subscribes from their profile page |
 | `renewalWarning` | string or null | set while validityLimitDays shortens the template's certificates and the renewal period is at least as long as they are valid: Windows then renews them by its own rule, near the end of their life. A warning: the settings are saved and offered; null otherwise |
+| `smartCardWarning` | string or null | set while a user template has autoenrollment on, one of Microsoft's smart card providers first in key.providers and enrollment.userInteraction off: Windows can't ask for the PIN then, so automatic enrollment and renewal fail and the user sees nothing. A warning: the settings are saved and offered; null otherwise |
+| `keySizeWarning` | string or null | set while Microsoft's TPM provider is first in key.providers and key.size is over 2048 bits (RSA): with many TPMs Windows then makes a 2048-bit key without an error, and the certificate is issued with it. A warning: the settings are saved and offered; null otherwise |
 | `dryRun` | boolean, optional | true for `--dry-run`: the server checked the settings as a save would and saved nothing; the result is the template as saving them would leave it (a template that never had settings has no OID or revision yet: only the save gives them) |
 | `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal; all of them when the template had none; empty if none |
 
@@ -8305,13 +8309,16 @@ pkiaas windows template show TEMPLATE [--ca NAME|ID] [flags]
 Show what Windows enrollment (CEP/CES) offers for a template: its Windows settings, its OID and the revision Windows
 sees, how many days its certificates are valid (at most validityLimitDays while no subscription covers the CA, with
 renewalWarning when the renewal period is then at least as long), and whether the template is compatible with its
-Windows settings as it is now (compatibility; a policy offers a template to Windows only while it is). TEMPLATE is
-its name in any case or its ID, in the CA `--ca` names (by default the active CA).
+Windows settings as it is now (compatibility; a policy offers a template to Windows only while it is). Settings that
+are offered but fail unnoticed on Windows have a warning: smartCardWarning (automatic enrollment with one of
+Microsoft's smart card providers and no prompt for the PIN) and keySizeWarning (an RSA key larger than many TPMs
+make). TEMPLATE is its name in any case or its ID, in the CA `--ca` names (by default the active CA).
 
 With `--json`, the result's settings field is the document `pkiaas windows template update --file` takes: save the
 result to a file, edit its settings, and give the file to update. For a template without Windows settings
-(settingsSaved false), settings are the ones to start from: a computer certificate with an RSA key and
-autoenrollment, named after the template (`pkiaas windows template update --help` has complete examples).
+(settingsSaved false), settings are the ones to start from, named after the template: a computer certificate with an
+RSA key and autoenrollment, or for a template with the usage Smart Card Logon or KDC Authentication those of a smart
+card user or a domain controller (`pkiaas windows template update --help` has complete examples).
 
 This command calls the PKIaaS server and needs a login.
 
@@ -8345,13 +8352,15 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment, or for a template with the usage Smart Card Logon or KDC Authentication those of a smart card user or a domain controller; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
 | `validityDays` | integer or null | how many days the template makes certificates valid for; null when it sets none in days. While validityLimitDays is set, certificates are valid for at most that many days |
 | `validityLimitDays` | integer or null | the most days certificates are valid for while no subscription covers the CA, when that is fewer than validityDays (or the template has no day count); null when the limit shortens nothing. A CA's owner subscribes from their profile page |
 | `renewalWarning` | string or null | set while validityLimitDays shortens the template's certificates and the renewal period is at least as long as they are valid: Windows then renews them by its own rule, near the end of their life. A warning: the settings are saved and offered; null otherwise |
+| `smartCardWarning` | string or null | set while a user template has autoenrollment on, one of Microsoft's smart card providers first in key.providers and enrollment.userInteraction off: Windows can't ask for the PIN then, so automatic enrollment and renewal fail and the user sees nothing. A warning: the settings are saved and offered; null otherwise |
+| `keySizeWarning` | string or null | set while Microsoft's TPM provider is first in key.providers and key.size is over 2048 bits (RSA): with many TPMs Windows then makes a 2048-bit key without an error, and the certificate is issued with it. A warning: the settings are saved and offered; null otherwise |
 
 ## pkiaas windows template update
 
@@ -8378,6 +8387,9 @@ each problem.
 
 `--dry-run` has the server check the settings as a save would, with every check and signing trial, and save nothing:
 it shows which sections would change, or fails as the save would. A save after it is checked again.
+
+Settings that are accepted but fail unnoticed on Windows are saved with a warning (smartCardWarning, keySizeWarning
+and renewalWarning in the result; null when there is none). `--dry-run` gives the same warnings.
 
 Every change raises the minor revision, so Windows sees it in its next policy answer, and is kept as a revision
 (`pkiaas windows template revision list`). The command sends the version it read: if someone changed the settings
@@ -8470,13 +8482,15 @@ With `--json`, the result is an object with these fields:
 | `minorRevision` | integer or null | the template revision Windows sees, minor part: every change of the Windows settings raises it |
 | `readable` | boolean | false when a later release of the server saved settings this one can't read; settings is null then |
 | `settingsSaved` | boolean | true: settings are the template's Windows settings (with dryRun, the ones it would have); false: the template has none, and settings are the ones to start from |
-| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment; null when the server gives none, or can't read the settings saved |
+| `settings` | object or null | the Windows settings, as the API has them (the document `pkiaas windows template update --file` takes): template (Windows name, type), key, subject, enrollment and renewal sections. For a template without any (settingsSaved false), the settings to start from, as the web app's form starts: a computer certificate, an RSA key, autoenrollment, or for a template with the usage Smart Card Logon or KDC Authentication those of a smart card user or a domain controller; null when the server gives none, or can't read the settings saved |
 | `compatibility` | object or null | whether the template is compatible with its Windows settings as it is now; null without settings |
 | `compatibility.compatible` | boolean | whether the template is compatible with its Windows settings as it is now; Windows enrollment policies offer it to Windows only while it is |
 | `compatibility.problems` | string[] | why it is incompatible, one sentence each; empty when compatible |
 | `validityDays` | integer or null | how many days the template makes certificates valid for; null when it sets none in days. While validityLimitDays is set, certificates are valid for at most that many days |
 | `validityLimitDays` | integer or null | the most days certificates are valid for while no subscription covers the CA, when that is fewer than validityDays (or the template has no day count); null when the limit shortens nothing. A CA's owner subscribes from their profile page |
 | `renewalWarning` | string or null | set while validityLimitDays shortens the template's certificates and the renewal period is at least as long as they are valid: Windows then renews them by its own rule, near the end of their life. A warning: the settings are saved and offered; null otherwise |
+| `smartCardWarning` | string or null | set while a user template has autoenrollment on, one of Microsoft's smart card providers first in key.providers and enrollment.userInteraction off: Windows can't ask for the PIN then, so automatic enrollment and renewal fail and the user sees nothing. A warning: the settings are saved and offered; null otherwise |
+| `keySizeWarning` | string or null | set while Microsoft's TPM provider is first in key.providers and key.size is over 2048 bits (RSA): with many TPMs Windows then makes a 2048-bit key without an error, and the certificate is issued with it. A warning: the settings are saved and offered; null otherwise |
 | `dryRun` | boolean, optional | true for `--dry-run`: the server checked the settings as a save would and saved nothing; the result is the template as saving them would leave it (a template that never had settings has no OID or revision yet: only the save gives them) |
 | `changed` | string[] | the sections of the settings that changed (or would, with `--dry-run`): template, key, subject, enrollment, renewal; all of them when the template had none; empty if none |
 

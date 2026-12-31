@@ -4,7 +4,7 @@ description: Put Windows user certificates from PKIaaS.io on a smart card or Yub
 ---
 With a smart card or a YubiKey, the private key of a user's certificate is made on the card and never leaves it. The user enters the card's PIN to enroll, to renew and to use the certificate. Back to [TPM, Smart Card and YubiKey Certificates](../tpm-and-smart-cards.md).
 
-To sign in to Windows with the card, start with [Smart Card Logon](smart-card-logon.md), which uses the domain steps on this page.
+To sign in to Windows with the card, start with [Smart Card Logon](smart-card-logon.md). Its starter template fills in the settings on this page for you.
 
 ## 1. Install the card's driver
 Install the card vendor's driver on every computer where the card is used. For a YubiKey, that is the [YubiKey Smart Card Minidriver](https://www.yubico.com/support/download/smart-card-drivers-tools/). Without it, Windows shows the YubiKey only as "Identity Device (NIST SP 800-73 [PIV])".
@@ -14,7 +14,7 @@ Before you give the card to a user, change its default PIN. For a YubiKey, use Y
 If you want to unblock a YubiKey after too many wrong PINs, also set your own PUK before its first use on Windows, with `ykman piv access change-puk`. The driver blocks a PUK that still has the default value. A YubiKey with a blocked PIN and PUK must be reset, which deletes its certificates and keys. See [Setting PIN Unblock Code](https://docs.yubico.com/software/yubikey/tools/minidriver/md_set_pin_unblock.html) from Yubico.
 
 ## 2. Set up the template
-Log in to PKIaaS.io, choose the CA in the top bar and navigate to **Windows (CEP/CES) -> Templates**. Open the template, or click "Add" to give one Windows settings, and set these fields. The last column is the field in the file for `pkiaas windows template update`, which is described in [With the command line](../windows-template-settings.md#with-the-command-line).
+Log in to PKIaaS.io, choose the CA in the top bar and navigate to **Windows (CEP/CES) -> Templates**. Open the template, or click "Add" to give one Windows settings. If you made the template from the **Smart Card Logon** starter, these fields and those under [On a domain](#on-a-domain) are already filled in. Otherwise set them yourself. The last column is the field in the file for `pkiaas windows template update`, which is described in [With the command line](../windows-template-settings.md#with-the-command-line).
 
 | Tab | Field | Value | In the file |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ With the [Kerberos enrollment proxy](../kerberos-enrollment-proxy.md), Windows t
     * **Allow autoenrollment** - Windows enrolls and renews without a request by hand. In the file, `enrollment.autoenroll` is `true`.
     * **Prompt the user during enrollment** - Windows can't ask for the PIN without it, so enrollment and renewal fail and the user sees nothing. In the file, `enrollment.userInteraction` is `true`.
     * **Renew with the same key** - Every new key takes another slot on the YubiKey, and the old keys stay on it. The same key keeps the card from filling up. In the file, `key.reuseKeyOnRenewal` is `true`.
-2. On the **Subject Name** tab, choose **Build from this Active Directory information** and the names you want in the certificate. Uncheck **DNS name**, because users don't have one and enrollment fails with it. In the file, `subject.altNames.dns` is `false`. Then click "Save".
+2. On the **Subject Name** tab, choose **Build from this Active Directory information** and the names you want in the certificate. Make sure **DNS name** is unchecked, because users don't have one and enrollment fails with it. In the file, `subject.altNames.dns` is `false`. Then click "Save".
 3. On the **Security** tab, allow **Enroll** and **Autoenroll** for the group of users who have a card.
 4. Give the users the policy's Kerberos address and turn on autoenrollment under **User Configuration**. See [Group Policy and Autoenrollment](../kerberos-proxy/group-policy.md#2-give-domain-members-the-address).
 
