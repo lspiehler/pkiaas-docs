@@ -14,12 +14,12 @@ Most TPMs contain a certificate from their manufacturer, and the CA must trust t
 PKIaaS.io trusts AMD, Atmel, Infineon, Intel, NationZ, Nuvoton, Qualcomm, and STMicroelectronics by default. To stop trusting a manufacturer, uncheck it and click "Save".
 
 ### Virtual TPMs
-The certificate in a virtual TPM doesn't come from a TPM manufacturer. Some virtualization hosts issue one themselves. To trust these virtual TPMs, click "Add" under **Your Root Certificates** and add the root certificate of the host. A virtual TPM without a certificate cannot be used with key attestation.
+The certificate in a virtual TPM doesn't come from a TPM manufacturer. Some virtualization hosts issue one themselves. To trust these virtual TPMs, click "Add" under **Your Root Certificates** and add the root certificate of the host. A virtual TPM without a certificate cannot prove its keys.
 
 To find out who issued the certificate in a computer's TPM, run this command in PowerShell as an administrator.
 
 ```powershell
-(Get-TpmEndorsementKeyInfo).ManufacturerCertificates | Format-List Subject, Issuer, NotAfter
+Get-TpmEndorsementKeyInfo | ForEach-Object { $_.ManufacturerCertificates; $_.AdditionalCertificates } | Format-List Subject, Issuer, NotAfter
 ```
 
 ### Command Line
@@ -70,10 +70,10 @@ The `pkiaas windows issuance list` command shows the same information.
 ## Show the Proof in the Certificate
 Other systems cannot see the **Issuances** page. To let them see in the certificate that its key was proven, check **Include an issuance policy in certificates whose key is proven** on the **Cryptography** tab. PKIaaS.io then adds Microsoft's certificate policy `1.3.6.1.4.1.311.21.31` to certificates with a proven key. Windows shows it as "Endorsement Key Certificate Verified".
 
-**Note:** Do not add this policy to the certificate policies of the template or the CA. Certificates without a proven key would then contain it too.
+**Note:** Do not add this policy to the certificate policies of the template or the CA, because certificates without a proven key would then contain it too. With **Required, if client is capable**, PKIaaS.io does not offer such a template to Windows.
 
 ## Renewal
-Windows creates a new key in the TPM for each renewal and proves it automatically.
+Windows creates a new key for each renewal. If the TPM created the key, Windows proves it automatically.
 
 A certificate with a proven key can only be renewed with another proven key. If the computer can no longer prove its key, for example because you stopped trusting the manufacturer, PKIaaS.io refuses the renewal. The existing certificate stays valid until it expires. With **Required, if client is capable**, the computer can still request a new certificate, which is then marked as not proven.
 
@@ -85,7 +85,7 @@ When PKIaaS.io refuses a request because of key attestation, Windows shows the e
 | `no trusted maker vouches for its TPM` | Make sure the manufacturer of the TPM is checked on the **Trusted Hardware** page. For a virtual TPM, add the root certificate of the host. |
 | `the request has none` | The TPM didn't create the key. Check the providers in the template, and make sure `Get-Tpm` shows `TpmReady` as `True`. |
 | `its TPM sent no certificate from its maker` | This TPM has no certificate and cannot prove its keys. Use **Required, if client is capable** to give this computer a certificate. |
-| `is outside its validity` | The certificate of the TPM or its manufacturer has expired or is not valid yet. Use **Required, if client is capable** to give this computer a certificate. |
+| `the TPM's certificate, or its maker's, is outside its validity` | The certificate of the TPM or its manufacturer has expired or is not valid yet. Use **Required, if client is capable** to give this computer a certificate. |
 | `its TPM made a key that can be broken (ROCA, CVE-2017-15361)` | Update the firmware of the TPM, then clear the TPM. |
 
 **Note:** Clearing a TPM deletes all of its keys, including those of BitLocker and Windows Hello. Be sure to have the BitLocker recovery key before you clear it.
