@@ -24,6 +24,7 @@ The **Windows (CEP/CES) -> Issuances** page lists the certificates Windows clien
 | `CERT_E_WRONG_USAGE 0x800b0110` | A key-based renewal the template doesn't allow, or one made before the certificate's renewal period. |
 | `WS_E_ENDPOINT_UNREACHABLE 0x803d0010`, WinHttp 12029 | The address can't be reached: check the address, DNS, firewalls and proxies. For client certificate logins, port 4433 must be reachable. |
 | `NTE_SILENT_CONTEXT 0x80090022` | Autoenrollment can't log in to a username and password address: Windows keeps no password for it. Add the policy's client certificate address (see [Autoenrollment and Renewal](autoenrollment-and-renewal.md)). With a smart card, Windows can't ask for the PIN. See [TPM, Smart Card and YubiKey Certificates](tpm-and-smart-cards.md). |
+| `0x8009481a` | The template requires key attestation, and the computer was not able to prove that its key was created in a TPM. The reason can be found in the CA log. See [Key Attestation](tpm-and-smart-cards/key-attestation.md#troubleshooting) for more information. |
 | `ERROR_NO_SUCH_DOMAIN 0x8007054b` | Normal on a computer that isn't joined to a domain, and harmless. |
 
 ## Renewals stop

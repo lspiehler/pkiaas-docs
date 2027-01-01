@@ -19,3 +19,6 @@ In order to issue an ML-DSA certificate, a CSR must be generated with an ML-DSA 
 
 ## Issue an ML-DSA Certificate
 Navigate to **Certificate Templates -> Manage Templates**, and click on the desired template. From the menu select **Submit CSR**. Paste the contents of a certificate signing request (CSR) generated with an ML-DSA private key and click **Submit**. Navigate to **X509 Certificates -> Pending Requests** to review and approve the request. Click on the pending request to view the details, optionally override requested attributes or validity, and click **Sign** to issue the certificate. Navigate to **X509 Certificates -> Issued Certificates** to view and download the issued certificate.
+
+## Issue ML-DSA Certificates to Windows
+ML-DSA certificates can also be issued to Windows 11 and Windows Server 2025 clients and renewed automatically. See [ML-DSA Certificates on Windows](../windows-integration/ml-dsa.md) for more information.

@@ -135,17 +135,20 @@ pkiaas
     │   ├── list               --ca=STRING --limit=INT
     │   ├── show PROXY         --ca=STRING
     │   └── update PROXY       --ca=STRING --dry-run --enabled=STRING --force --idempotency-key=STRING --name=STRING --new-secret --out=STRING --serves=STRING --thumbprint=STRING
-    └── template
-        ├── delete TEMPLATE    --ca=STRING --yes
-        ├── permission
-        │   ├── list TEMPLATE  --ca=STRING
-        │   └── update TEMPLATE --autoenroll=STRING --ca=STRING --dry-run --enroll=STRING --name=STRING --remove --sid=STRING --type=STRING
-        ├── revision
-        │   ├── list TEMPLATE  --ca=STRING --limit=INT
-        │   ├── restore TEMPLATE N --ca=STRING --dry-run
-        │   └── show TEMPLATE N --ca=STRING
-        ├── show TEMPLATE      --ca=STRING
-        └── update TEMPLATE    --ca=STRING --dry-run --file=STRING
+    ├── template
+    │   ├── delete TEMPLATE    --ca=STRING --yes
+    │   ├── permission
+    │   │   ├── list TEMPLATE  --ca=STRING
+    │   │   └── update TEMPLATE --autoenroll=STRING --ca=STRING --dry-run --enroll=STRING --name=STRING --remove --sid=STRING --type=STRING
+    │   ├── revision
+    │   │   ├── list TEMPLATE  --ca=STRING --limit=INT
+    │   │   ├── restore TEMPLATE N --ca=STRING --dry-run
+    │   │   └── show TEMPLATE N --ca=STRING
+    │   ├── show TEMPLATE      --ca=STRING
+    │   └── update TEMPLATE    --ca=STRING --dry-run --file=STRING
+    └── trusted-hardware
+        ├── show               --ca=STRING
+        └── update             --add-root=STRING --ca=STRING --distrust=STRING --dry-run --remove-root=STRING --root-name=STRING --trust=STRING
 ```
 
 ## Global flags
@@ -6134,6 +6137,7 @@ Commands:
 - [`pkiaas windows policy`](reference.md#pkiaas-windows-policy)
 - [`pkiaas windows proxy`](reference.md#pkiaas-windows-proxy)
 - [`pkiaas windows template`](reference.md#pkiaas-windows-template)
+- [`pkiaas windows trusted-hardware`](reference.md#pkiaas-windows-trusted-hardware)
 
 ## pkiaas windows credential
 
@@ -6770,6 +6774,14 @@ With `--json`, the result is an object with these fields:
 | `issuances[].proxy` | object or null | the enrollment proxy that relayed the request; null without one, or once it is deleted or no longer serves the CA |
 | `issuances[].proxy.id` | string | the proxy's ID |
 | `issuances[].proxy.name` | string | the proxy's name |
+| `issuances[].keyProof` | string | proven: the client proved that its key is in trusted hardware, as the template asks (key.attestation); notProven: it didn't, and the template issues such certificates too (key.attestation ifCapable); notRequested: the template asked for no proof; empty from a server without key attestation |
+| `issuances[].provenBy` | object or null | what proved the key; null unless keyProof is proven |
+| `issuances[].provenBy.hardware` | string | the kind of hardware the key is in: tpm |
+| `issuances[].provenBy.voucher` | string | who vouched for it: maker (its maker, on the server's built-in list) or own (a root certificate of the CA's own) |
+| `issuances[].provenBy.name` | string | the maker's name, or the name of the CA's root certificate |
+| `issuances[].notProven` | object or null | why the key isn't proven; null unless keyProof is notProven |
+| `issuances[].notProven.reason` | string | noProof (the request had none, e.g. no TPM), unknownTpmMaker (no trusted maker vouches for the TPM), noTpmCertificate, expiredTpmCert or unsupportedTpm |
+| `issuances[].notProven.detail` | string | what happened, in words for a person |
 | `issuances[].clientIp` | string | the client's IP address |
 
 ## pkiaas windows policy
@@ -8433,7 +8445,13 @@ The values each field takes:
   template.subjectType        computer or user
   template.schemaVersion      2 (a legacy CSP, RSA only), 3 (a key storage provider) or 4 (either)
   template.supersedes         OIDs of the CA's Windows templates this one replaces
-  key.algorithm               RSA, ECDSA_P256, ECDSA_P384, ECDSA_P521, ECDH_P256, ECDH_P384 or ECDH_P521
+  key.algorithm               RSA, ECDSA_P256, ECDSA_P384, ECDSA_P521, ECDH_P256, ECDH_P384, ECDH_P521, ML-DSA-44,
+                              ML-DSA-65 or ML-DSA-87. ML-DSA needs Windows 11 or Windows Server 2025 with current
+                              updates, key.purpose signature, key.hash null, a template whose key usage has no
+                              keyEncipherment, and another provider than Microsoft Platform Crypto Provider. Windows
+                              can't log in with an ML-DSA certificate: a policy with allowCertificate refuses it in a
+                              template with Client Authentication or Any Purpose, or without an extended key usage. Use
+                              RSA or ECDSA for the certificate that logs in, and ML-DSA in another template
   key.size                    RSA only: the key size Windows makes, at least the template's smallest; null for that
   key.purpose                 signature, encryption or signatureAndEncryption
   key.providerCategory        ksp (key storage provider) or legacyCsp
@@ -8441,6 +8459,19 @@ The values each field takes:
   key.permissions             null to leave them to Windows, or [{"account": "networkService", "localService" or a
                               SID, "access": "read" or "fullControl"}]
   key.hash                    sha256, sha384, sha512, or null for Windows' default
+  key.attestation             leave it out for none, or "required": a computer gets a certificate only when its TPM proves
+                              that the key was made in it and can't leave it, at every renewal too. It needs algorithm
+                              RSA, schemaVersion 3 or 4, providers ["Microsoft Platform Crypto Provider"], and exportable
+                              and reuseKeyOnRenewal false. "ifCapable" (Required, if client is capable): a computer that
+                              can't prove its key, because it has no TPM or no trusted maker vouches for its TPM, gets a
+                              certificate too, listed as not proven; a false proof is refused, and so is renewing a
+                              proven certificate without a proof. It needs schemaVersion 4 and Microsoft Platform Crypto
+                              Provider as the first provider; add a second one for computers without a TPM.
+                              `pkiaas windows trusted-hardware` has the TPM makers the CA trusts, and `pkiaas windows
+                              issuance list` who vouched for each key, or why it isn't proven
+  key.includeAttestationPolicy
+                              leave it out, or true with key.attestation: a certificate whose key is proven gets
+                              Microsoft's certificate policy 1.3.6.1.4.1.311.21.31, so other systems can tell
   subject.source              request (names from the request, as the template allows) or directory (built from
                               the account in Active Directory, with nameFormat none, commonName,
                               fullDistinguishedName or dnsAsCommonName, and emailInSubject, altNames, sidExtension)
@@ -8500,4 +8531,139 @@ Side effects:
 - with `--dry-run`, the server checks the settings as a save would and saves nothing; nothing is logged
 - on a save, the first settings give the template its Windows OID; every change raises the minor revision and is kept as a revision
 - on a save, Windows clients see the change in their next policy answer; the CA's log records it
+
+## pkiaas windows trusted-hardware
+
+Whose TPMs a CA trusts when a Windows template requires key attestation: show the makers and root certificates, or change them.
+
+```
+pkiaas windows trusted-hardware [flags]
+```
+
+Commands:
+
+- [`pkiaas windows trusted-hardware show`](reference.md#pkiaas-windows-trusted-hardware-show)
+- [`pkiaas windows trusted-hardware update`](reference.md#pkiaas-windows-trusted-hardware-update)
+
+## pkiaas windows trusted-hardware show
+
+Show the TPM makers and root certificates a CA trusts for key attestation.
+
+```
+pkiaas windows trusted-hardware show [--ca NAME|ID] [flags]
+```
+
+Show whose TPMs the CA `--ca` names (by default the active CA) trusts: each maker on the server's built-in list,
+trusted or not, and the CA's own root certificates. It changes nothing.
+
+A Windows template whose settings have key.attestation "required" (`pkiaas windows template update --help`) gives a
+computer a certificate only when its TPM proves that the key was made in it and can't leave it. Who vouches for the
+TPM decides whether the CA accepts the proof: a maker on the server's built-in list that the CA trusts, or a root
+certificate you add, for virtual TPMs and for makers that aren't on the list.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+
+Examples:
+
+```sh
+pkiaas windows trusted-hardware show
+pkiaas windows trusted-hardware show --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `tpm` | object | what vouches for keys in a TPM |
+| `tpm.makers` | object[] | the TPM makers on the server's built-in list |
+| `tpm.makers[].name` | string | the maker's name, which `--trust` and `--distrust` take |
+| `tpm.makers[].trusted` | boolean | whether keys in this maker's TPMs are accepted |
+| `tpm.roots` | object[] | the CA's own root certificates, for virtual TPMs and makers that aren't on the list |
+| `tpm.roots[].name` | string | the name it was added under, shown with every key it vouched for; `--remove-root` takes it |
+| `tpm.roots[].subject` | string | the certificate's subject |
+| `tpm.roots[].notAfter` | string | when the certificate expires, RFC 3339 UTC |
+| `tpm.roots[].sha256` | string | the certificate's SHA-256 fingerprint, in lower-case hex |
+| `tpm.roots[].certificate` | string | the certificate, PEM |
+
+## pkiaas windows trusted-hardware update
+
+Change the TPM makers and root certificates a CA trusts for key attestation.
+
+```
+pkiaas windows trusted-hardware update [--trust MAKER,…] [--distrust MAKER,…] [--add-root FILE --root-name NAME] [--remove-root NAME]… [--dry-run] [--ca NAME|ID] [flags]
+```
+
+Change whose TPMs the CA `--ca` names (by default the active CA) trusts; what no flag names stays as it is.
+`--trust` and `--distrust` take makers on the server's built-in list (`pkiaas windows trusted-hardware show` lists them);
+all of them are trusted until you distrust one. `--add-root` adds a root certificate of your own from a file (PEM or
+DER, - for standard input) under the name `--root-name`, and `--remove-root` removes one by its name.
+
+A change applies from the next request on. A computer whose TPM comes from a maker or root that is no longer trusted gets no new
+certificate from a template that requires key attestation, renewals included; certificates issued before stay valid.
+From a template that requires it only if the client is capable (ifCapable), it gets certificates listed as not proven,
+but can't renew proven ones.
+Running it again with the same flags changes nothing.
+
+A Windows template whose settings have key.attestation "required" (`pkiaas windows template update --help`) gives a
+computer a certificate only when its TPM proves that the key was made in it and can't leave it. Who vouches for the
+TPM decides whether the CA accepts the proof: a maker on the server's built-in list that the CA trusts, or a root
+certificate you add, for virtual TPMs and for makers that aren't on the list.
+
+This command calls the PKIaaS server and needs a login.
+
+Flags:
+
+| Flag | Type | Description |
+|---|---|---|
+| `--add-root` | string | add the root certificate in this file, PEM or DER (- for standard input); needs `--root-name` |
+| `--ca` | string | the CA to work in, by its name (any case) or ID from `pkiaas ca list` (default: `PKIAAS_CA`, else the active CA) |
+| `--distrust` | string, repeatable | no longer trust these makers, comma-separated |
+| `--dry-run` | bool | send nothing; show what would change |
+| `--remove-root` | string, repeatable | remove the root certificate with this name; repeat it for more |
+| `--root-name` | string | the name for the root certificate `--add-root` adds |
+| `--server` | string | the PKIaaS server (default: the last one you logged in to) |
+| `--trust` | string, repeatable | trust these makers on the built-in list, comma-separated |
+
+Examples:
+
+```sh
+pkiaas windows trusted-hardware update --add-root vtpm-root.pem --root-name "Lab virtual TPMs"
+pkiaas windows trusted-hardware update --distrust NationZ,Atmel --dry-run
+pkiaas windows trusted-hardware update --remove-root "Lab virtual TPMs" --ca "Example CA" --json
+```
+
+With `--json`, the result is an object with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `ca` | object | the CA |
+| `ca.id` | string | the ID of the CA that issued the certificate, which `--ca` takes |
+| `ca.name` | string or null | the CA's name (its certificate's common name) |
+| `tpm` | object | what vouches for keys in a TPM |
+| `tpm.makers` | object[] | the TPM makers on the server's built-in list |
+| `tpm.makers[].name` | string | the maker's name, which `--trust` and `--distrust` take |
+| `tpm.makers[].trusted` | boolean | whether keys in this maker's TPMs are accepted |
+| `tpm.roots` | object[] | the CA's own root certificates, for virtual TPMs and makers that aren't on the list |
+| `tpm.roots[].name` | string | the name it was added under, shown with every key it vouched for; `--remove-root` takes it |
+| `tpm.roots[].subject` | string | the certificate's subject |
+| `tpm.roots[].notAfter` | string | when the certificate expires, RFC 3339 UTC |
+| `tpm.roots[].sha256` | string | the certificate's SHA-256 fingerprint, in lower-case hex |
+| `tpm.roots[].certificate` | string | the certificate, PEM |
+| `changes` | string[] | what changed (or would, with `--dry-run`), one line each; empty when everything was as given already, so nothing was sent |
+| `dryRun` | boolean, optional | true for `--dry-run`: nothing was sent, and the trusted hardware is as it is now |
+
+Side effects:
+
+- changes the hardware the CA trusts for key attestation on the server; nothing when it is as given already, or with `--dry-run`
+- applies from the next Windows request on; the CA's log records each change
 

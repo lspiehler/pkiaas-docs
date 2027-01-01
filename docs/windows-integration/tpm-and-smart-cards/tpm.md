@@ -43,6 +43,8 @@ The output should show `Provider = Microsoft Platform Crypto Provider` and `Priv
 certutil -csp "Microsoft Platform Crypto Provider" -key
 ```
 
+PKIaaS.io can also verify this automatically before a certificate is issued. See [Key Attestation](key-attestation.md) for more information.
+
 ## Key size
 Many TPMs make RSA keys of at most 2048 bits. When the template asks for 3072, Windows makes a 2048-bit key without an error and PKIaaS.io issues the certificate. Adding **Microsoft Software Key Storage Provider** below the TPM doesn't help, because Windows still uses the TPM with 2048 bits. For a stronger key in the TPM, use ECDSA.
 
@@ -54,4 +56,4 @@ An ECDSA key can sign but can't encrypt. Two settings on two different pages mus
 
 In the file for `pkiaas windows template update`, `key.purpose` is `signature`, `key.algorithm` is `ECDSA_P256` or `ECDSA_P384`, and `key.size` is `null`.
 
-Before you choose ECDSA, check that the programs that use the certificate accept it.
+Before you choose ECDSA, check that the programs that use the certificate accept it. [Key attestation](key-attestation.md) is not supported for ECDSA keys.
