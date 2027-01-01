@@ -32,9 +32,10 @@ The tab also shows the template's OID, revision and validity period, and the pol
 
 ## Cryptography
 * **Provider category** - Key Storage Provider, or Legacy Cryptographic Service Provider. Schema 2 always uses a legacy provider, schema 3 always a key storage provider, and ECDSA keys need a key storage provider.
-* **Algorithm name** and **Minimum key size** - the key Windows clients make. For RSA, leaving the size empty uses the smallest the template accepts. For ECDSA, the curve sets the size.
+* **Algorithm name** and **Minimum key size** - the key Windows clients make. For RSA, leaving the size empty uses the smallest the template accepts. For ECDSA, the curve sets the size, and for ML-DSA, the size is set by the algorithm. See [ML-DSA Certificates](ml-dsa.md) before selecting ML-DSA, because Windows cannot use these certificates to log in to an enrollment policy.
 * **Providers** - **Requests can use any provider available on the subject's computer**, or **Requests must use one of the following providers**: Windows tries the checked providers in the order shown. Another provider, such as a vendor's smart card or HSM provider, can be added by name. To keep keys in a TPM or on a smart card, see [TPM, Smart Card and YubiKey Certificates](tpm-and-smart-cards.md).
-* **Request hash** - the hash Windows signs the request with.
+* **Key attestation** - require computers to prove that the key was created in a TPM. See [Key Attestation](tpm-and-smart-cards/key-attestation.md).
+* **Request hash** - the hash Windows signs the request with. This option is not used for ML-DSA.
 
 To see the providers installed on a Windows computer, run `certutil -csplist`. On a computer without a smart card reader, it ends with `E_NOTIMPL` at "Microsoft Smart Card Key Storage Provider"; the list before it is complete.
 
@@ -60,8 +61,7 @@ A computer certificate with names built from AD, like the **Computer** template 
   "enrollment": { "autoenroll": true, "managerApproval": false, "userInteraction": false,
                   "removeInvalidCertificates": false, "includeSymmetricAlgorithms": false },
   "renewal": { "periodDays": 6, "keyBasedRenewal": false, "requireValidCertificate": false,
-               "subjectFromOldCertificate": false },
-  "issuance": { "policies": [] }
+               "subjectFromOldCertificate": false }
 }
 ```
 
@@ -78,8 +78,7 @@ A user certificate with names built from AD, like the **User** template in AD CS
   "enrollment": { "autoenroll": true, "managerApproval": false, "userInteraction": false,
                   "removeInvalidCertificates": false, "includeSymmetricAlgorithms": false },
   "renewal": { "periodDays": 6, "keyBasedRenewal": false, "requireValidCertificate": false,
-               "subjectFromOldCertificate": false },
-  "issuance": { "policies": [] }
+               "subjectFromOldCertificate": false }
 }
 ```
 

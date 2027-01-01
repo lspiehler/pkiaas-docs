@@ -8,6 +8,7 @@ You choose where the key is made in the template's Windows settings. Everything 
 
 ## Choose a guide
 * **[TPM Keys](tpm-and-smart-cards/tpm.md)** - Keep computer certificates in the TPM, with RSA or ECDSA keys.
+* **[Key Attestation](tpm-and-smart-cards/key-attestation.md)** - Verify that the private key of a certificate was created in the TPM before the certificate is issued.
 * **[Smart Card and YubiKey Certificates](tpm-and-smart-cards/smart-cards.md)** - Put user certificates on a smart card or YubiKey and renew them, on a domain and outside one.
 * **[Smart Card Logon](tpm-and-smart-cards/smart-card-logon.md)** - Sign in to Active Directory with a smart card or YubiKey, including the certificate your domain controllers need.
 * **[Block a Revoked Smart Card](tpm-and-smart-cards/revoke-smart-card-logon.md)** - Make sure a revoked smart card can't sign in any more.
@@ -34,7 +35,7 @@ Outside a domain, Windows logs in with the oldest valid certificate it has from 
 * **Renew smart cards by hand** - A certificate on a smart card isn't renewed when another certificate logs in.
 
 ## Limits
-* **Attestation isn't supported** - Windows enrollment on PKIaaS.io can't verify that a key is in a TPM or on a smart card. The template tells Windows where to make the key, and PKIaaS.io trusts the computer to do that.
+* **Key attestation is only supported for TPMs** - PKIaaS.io can verify that a key was created in a TPM by using [key attestation](tpm-and-smart-cards/key-attestation.md). It is not able to verify that a key was created on a smart card.
 * **Windows decides when to renew** - Windows starts near the end of a certificate's life, even when the template's **Renewal period** is longer. See [How renewal works](autoenrollment-and-renewal.md#how-renewal-works).
 * **Many TPMs stop at RSA 2048** - Windows doesn't report an error when a template asks for more. See [Key size](tpm-and-smart-cards/tpm.md#key-size).
 * **Windows can't ask for a PIN in the background** - A smart card certificate never renews without the user.

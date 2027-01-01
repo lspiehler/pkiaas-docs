@@ -100,9 +100,11 @@ nav:
       - TPM and Smart Cards:
           - Overview: windows-integration/tpm-and-smart-cards.md
           - TPM Keys: windows-integration/tpm-and-smart-cards/tpm.md
+          - Key Attestation: windows-integration/tpm-and-smart-cards/key-attestation.md
           - Smart Card and YubiKey Certificates: windows-integration/tpm-and-smart-cards/smart-cards.md
           - Smart Card Logon: windows-integration/tpm-and-smart-cards/smart-card-logon.md
           - Block a Revoked Smart Card: windows-integration/tpm-and-smart-cards/revoke-smart-card-logon.md
+      - ML-DSA Certificates: windows-integration/ml-dsa.md
       - Kerberos Enrollment Proxy:
           - Deploy a Proxy: windows-integration/kerberos-enrollment-proxy.md
           - Active Directory: windows-integration/kerberos-proxy/active-directory.md
